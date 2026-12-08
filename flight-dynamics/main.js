@@ -2,6 +2,7 @@
 // the results. Each calculator card works on its own; results refresh as you type and on Calculate.
 import { ENVIRONMENTS, DEFAULT_ENV, body as findBody, bodiesOf, surfaceGravity } from '../celestial-bodies.js';
 import * as C from './calc.js';
+import { setupPlanner } from './planner.js?v=1';
 
 const DEFAULT_BODY = 'kerbin';
 const CUSTOM = 'custom';
@@ -358,6 +359,9 @@ setupCard(document.getElementById('rocket'), ({ form, get, scale }) => {
         summary: `Available delta-v ${formatNumber(r.dv)} metres per second.`,
     };
 });
+
+/* Transfer window planner */
+cards.push(setupPlanner({ parseNumber, formatNumber, env: () => ENV }));
 
 // For automated checks
 window.__flightDynamics = { parseNumber, formatNumber, calc: C };

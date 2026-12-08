@@ -467,6 +467,41 @@
     font-size: 0.9rem;
 }
 
+/* Transfer window planner */
+#planner .fdc-card-head h2 { margin-bottom: 0.25rem; font-size: 1.6rem; text-align: left; }
+.fdc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; align-items: start; }
+.fdc-status { margin: 0; color: var(--amber); }
+.fdc-no-result .fdc-result, .fdc-no-result .fdc-plan table, .fdc-no-result .fdc-pork > :not(figcaption) { display: none; }
+.fdc-subhead { margin: 1rem 0 0.6rem; color: var(--panel-text); font-size: 0.95rem; font-weight: 600; }
+.fdc-subhead:first-child { margin-top: 0; }
+#planner .fdc-primary .fdc-num { font-size: 1.2rem; }
+.fdc-d-prograde { fill: none; stroke: var(--good); stroke-width: 2.5; }
+.fdc-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; padding: 0 1.4rem 1.2rem; align-items: start; }
+.fdc-plan figure { margin: 0; }
+.fdc-table { overflow-x: auto; }
+.fdc-table table { width: 100%; border-collapse: collapse; font: 0.82rem/1.4 var(--mono); }
+.fdc-table th, .fdc-table td { white-space: nowrap; padding: 0.45rem 0.3rem; border-bottom: 1px solid var(--panel-line); text-align: right; }
+.fdc-table thead th { color: var(--panel-muted); font-size: 0.72rem; font-weight: 600; }
+.fdc-table th:first-child { text-align: left; }
+.fdc-table button { padding: 0.25rem 0.4rem; border: 1px solid var(--panel-line); border-radius: 4px; background: none; color: var(--readout); font: inherit; text-align: left; cursor: pointer; }
+.fdc-table button[aria-pressed="true"] { border-color: var(--readout); background: rgba(154, 208, 255, 0.16); color: #fff; }
+.fdc-best { display: block; margin-top: 0.15rem; color: var(--good); font-size: 0.7rem; }
+.fdc-pork-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem; }
+.fdc-pork canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--panel-line); cursor: crosshair; }
+.fdc-pork-x, .fdc-pork-y, .fdc-legend { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; color: var(--panel-muted); font: 0.72rem/1.5 var(--mono); }
+.fdc-pork-y { flex-direction: column; align-items: flex-end; text-align: right; max-width: 5.5rem; }
+.fdc-legend { margin-top: 0.5rem; }
+.fdc-pork .fdc-note { margin-top: 0.4rem; font-size: 0.72rem; }
+.fdc-legend i { flex: 1; height: 0.5rem; border-radius: 4px; background: linear-gradient(90deg, #7ce8b2, #9ad0ff, #4a6fbe, #3c3478, #16162e); }
+
+@media (max-width: 860px) {
+    .fdc-plan { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+    .fdc-plan { padding-left: 1rem; padding-right: 1rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .fdc-changed .fdc-num {
         animation: none;

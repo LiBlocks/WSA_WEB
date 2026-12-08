@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flight Dynamics Center | Woody Space Agency</title>
     <script src="page-init.js?v=13"></script>
-    <script src="i18n.js?v=8"></script>
+    <script src="i18n.js?v=9"></script>
     <script src="ui-boot.js?v=1"></script>
     <link rel="stylesheet" href="intro.css?v=12">
     <script src="intro.js?v=14"></script>
     <link rel="stylesheet" href="styles.css?v=19">
-    <link rel="stylesheet" href="flight-dynamics.css?v=2">
+    <link rel="stylesheet" href="flight-dynamics.css?v=3">
     <link rel="stylesheet" href="liquid-glass.css?v=21">
     <link rel="stylesheet" href="assistant.css?v=2">
     <link rel="stylesheet" href="ui2.css?v=1">
@@ -52,7 +52,7 @@
             <p class="fdc-kicker">WSA Engineering Tools</p>
             <h1 style="margin-bottom: 0.5rem;">WSA Flight Dynamics Center</h1>
             <p style="font-size: 1.1rem; color: var(--text-secondary); max-width: 820px;">
-                Five quick calculators for mission planning: circular orbits, escape speed, Hohmann transfers, thrust-to-weight and the rocket equation. Pick a body from WSA's KSP installation or enter your own, and every result shows its formula and assumptions.
+                A transfer window planner and five quick calculators for mission planning: circular orbits, escape speed, Hohmann transfers, thrust-to-weight and the rocket equation. Pick a body from WSA's KSP installation or enter your own, and every result shows its formula and assumptions.
             </p>
         </div>
     </section>
@@ -60,6 +60,7 @@
     <section class="fdc-section">
         <div class="container">
             <nav class="fdc-index" aria-label="Calculators">
+                <a href="#planner">Transfer window planner</a>
                 <span class="fdc-index-label">Orbital mechanics</span>
                 <a href="#circular">Circular orbit</a>
                 <a href="#escape">Escape velocity</a>
@@ -78,6 +79,111 @@
                 <p class="fdc-env-small">Each system is kept separate, so a calculation never mixes stock, Outer Planets Mod and KSRSS values. For another planet pack, choose a custom body and enter its μ and radius.</p>
             </div>
             <noscript><p class="fdc-noscript">The calculators need JavaScript to run.</p></noscript>
+
+            <!-- Transfer window planner -->
+            <article class="fdc-card fdc-no-result" id="planner" aria-labelledby="planner-title">
+                <div class="fdc-card-head">
+                    <h2 id="planner-title">Transfer Window Planner</h2>
+                    <p>When to leave, how long the trip takes and what to burn, from the real orbits of the Kerbol system.</p>
+                </div>
+                <form class="fdc-body" novalidate>
+                    <div class="fdc-inputs">
+                        <div class="fdc-pair">
+                            <div class="fdc-field"><label for="planner-from">From</label><select id="planner-from" name="from"></select></div>
+                            <div class="fdc-field"><label for="planner-to">To</label><select id="planner-to" name="to"></select></div>
+                        </div>
+                        <div class="fdc-pair">
+                            <div class="fdc-field"><label for="planner-year">Current year</label><input id="planner-year" name="year" inputmode="numeric" autocomplete="off" value="1"></div>
+                            <div class="fdc-field"><label for="planner-day">Current day</label><input id="planner-day" name="day" inputmode="numeric" autocomplete="off" value="1"></div>
+                        </div>
+                        <div class="fdc-field">
+                            <label for="planner-calendar">Game clock</label>
+                            <select id="planner-calendar" name="calendar">
+                                <option value="kerbin">Kerbin time: 6-hour days, 426 a year</option>
+                                <option value="earth">Earth time: 24-hour days, 365 a year</option>
+                            </select>
+                            <p class="fdc-help">Match the time setting in your game. Windows are searched from the start of this day.</p>
+                        </div>
+                        <div class="fdc-field">
+                            <label for="planner-park">Parking orbit altitude</label>
+                            <div class="fdc-input-unit"><input id="planner-park" name="park" inputmode="decimal" autocomplete="off" value="100"><span class="fdc-unit">km</span></div>
+                        </div>
+                        <div class="fdc-field">
+                            <label for="planner-arrival">On arrival</label>
+                            <select id="planner-arrival" name="arrival">
+                                <option value="orbit">Burn into a circular orbit</option>
+                                <option value="none">Flyby or aerocapture: no burn</option>
+                            </select>
+                        </div>
+                        <div class="fdc-field">
+                            <label for="planner-capture">Arrival orbit altitude</label>
+                            <div class="fdc-input-unit"><input id="planner-capture" name="capture" inputmode="decimal" autocomplete="off" value="100"><span class="fdc-unit">km</span></div>
+                        </div>
+                        <div class="fdc-actions"><button type="submit" class="btn btn-primary btn-small">Find windows</button></div>
+                    </div>
+                    <div class="fdc-output">
+                        <p class="fdc-status" data-p="status" role="status"></p>
+                        <div class="fdc-result">
+                            <dl class="fdc-readouts">
+                                <div class="fdc-primary"><dt>Leave</dt><dd data-out="depart"></dd></div>
+                                <div class="fdc-primary"><dt>Arrive</dt><dd data-out="arrive"></dd></div>
+                                <div><dt>Wait from today</dt><dd data-out="wait"></dd></div>
+                                <div><dt>Flight time</dt><dd data-out="flight"></dd></div>
+                            </dl>
+                            <h3 class="fdc-subhead">The burn</h3>
+                            <figure class="fdc-diagram" aria-hidden="true"><svg viewBox="-100 -100 200 200" data-p="burn"></svg><figcaption>Seen from above the pole</figcaption></figure>
+                            <dl class="fdc-readouts">
+                                <div class="fdc-primary"><dt>Maneuver node: prograde</dt><dd data-out="prograde"></dd></div>
+                                <div class="fdc-primary"><dt>Maneuver node: normal</dt><dd data-out="normal"></dd></div>
+                                <div><dt>Ejection angle</dt><dd data-out="angle"></dd></div>
+                                <div><dt>Phase angle when you leave</dt><dd data-out="phase"></dd></div>
+                                <div><dt>Ejection Δv</dt><dd data-out="ejection"></dd></div>
+                                <div><dt>Capture Δv</dt><dd data-out="capture"></dd></div>
+                                <div class="fdc-primary"><dt>Total Δv</dt><dd data-out="total"></dd></div>
+                                <div><dt>Speed relative to the target on arrival</dt><dd data-out="approach"></dd></div>
+                            </dl>
+                            <p class="fdc-note" data-p="note"></p>
+                        </div>
+                    </div>
+                </form>
+                <div class="fdc-plan" data-p="plot-box">
+                    <div class="fdc-output">
+                        <h3 class="fdc-subhead">Next windows</h3>
+                        <div class="fdc-table">
+                            <table>
+                                <thead><tr><th scope="col">Leave</th><th scope="col">Flight</th><th scope="col">Eject</th><th scope="col">Capture</th><th scope="col">Total m/s</th></tr></thead>
+                                <tbody data-p="windows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <figure class="fdc-output fdc-pork">
+                        <figcaption class="fdc-subhead">Porkchop plot: tap to try another date</figcaption>
+                        <div class="fdc-pork-plot">
+                        <div class="fdc-pork-y"><span data-p="y-to"></span><span>Flight time</span><span data-p="y-from"></span></div>
+                        <canvas data-p="plot" tabindex="0" role="application" aria-label="Total delta-v by departure date and flight time. Arrow keys move the chosen transfer; hold Shift for bigger steps."></canvas>
+                        </div>
+                        <div class="fdc-pork-x"><span data-p="x-from"></span><span>Departure</span><span data-p="x-to"></span></div>
+                        <div class="fdc-legend"><span data-p="legend-min"></span><i></i><span data-p="legend-max"></span></div>
+                        <p class="fdc-note">Black: no usable path from an equatorial parking orbit.</p>
+                        <p class="visually-hidden" aria-live="polite" data-p="live"></p>
+                    </figure>
+                </div>
+                <details class="fdc-formula">
+                    <summary>Method, data and limits</summary>
+                    <div class="fdc-formula-body">
+                        <p class="fdc-eq">M = M<sub>0</sub> + √(μ/a³) (t − t<sub>0</sub>) = E − e sin E</p>
+                        <p class="fdc-eq">Δv<sub>eject</sub> from v<sub>p</sub> = √(v<sub>SOI</sub>² + 2μ/r − 2μ/r<sub>SOI</sub>)</p>
+                        <ul>
+                            <li>Each planet is placed on its real orbit at the chosen time (Kepler's equation). Lambert's problem gives the path that links the departure and arrival points in the chosen flight time, and the plot repeats that for 30,000 date and flight-time pairs.</li>
+                            <li>Patched conics, as KSP flies: the burn starts from a circular equatorial parking orbit and leaves the sphere of influence on a hyperbola. Positive normal means normal, negative means anti-normal.</li>
+                            <li>The shown burn is corrected for your craft leaving the sphere of influence late and off-centre. The chart's colours skip that correction, so a tapped spot can differ a little from them.</li>
+                            <li>Make the node on the orbit where your craft reaches the ejection angle nearest the departure time, then fine-tune it in the map view. Burns are treated as instant, so a long burn with a weak engine will drift.</li>
+                            <li>Not included: mid-course plane changes (they can be cheaper for Moho, Dres, Eeloo and Plock), gravity assists, other bodies' pull, and trips between different parents (plan to Jool, not straight to Laythe).</li>
+                            <li>Stock orbit values as used by <a href="https://github.com/alexmoon/ksp" target="_blank" rel="noopener">alexmoon's KSP Launch Window Planner</a>; Outer Planets Mod values from WSA's own installation. Method: <a href="https://en.wikipedia.org/wiki/Lambert%27s_problem" target="_blank" rel="noopener">Lambert's problem (Wikipedia)</a>.</li>
+                        </ul>
+                    </div>
+                </details>
+            </article>
 
             <h2 class="fdc-group">Orbital Mechanics</h2>
 
@@ -422,11 +528,11 @@
         </div>
     </footer>
 
-    <script src="wsa-data.js?v=19"></script>
+    <script src="wsa-data.js?v=20"></script>
     <script src="navigation.js?v=18"></script>
     <script src="assistant.js?v=2"></script>
     <script src="features.js?v=9"></script>
     <script src="decorations.js?v=3"></script>
-    <script type="module" src="flight-dynamics/main.js?v=2"></script>
+    <script type="module" src="flight-dynamics/main.js?v=3"></script>
 </body>
 </html>

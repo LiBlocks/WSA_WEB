@@ -3875,9 +3875,135 @@ exact: {
  "Homepage preferences are back to their defaults.": "首頁偏好設定已恢復為預設值。",
  "You're on the WSA V1.0 homepage. Switch back any time in Settings.": "你正在使用 WSA V1.0 首頁。隨時可以在「設定」中切換回來。",
  "Welcome to the WSA 2.0 homepage.": "歡迎來到 WSA 2.0 首頁。",
- "Explore mode needs the 3D background, which is off or unavailable here.": "探索模式需要 3D 背景，但它目前已關閉，或在這裡無法使用。"
+ "Explore mode needs the 3D background, which is off or unavailable here.": "探索模式需要 3D 背景，但它目前已關閉，或在這裡無法使用。",
+ "A transfer window planner and five quick calculators for mission planning: circular orbits, escape speed, Hohmann transfers, thrust-to-weight and the rocket equation.": "一個轉移窗口規劃器與五個用於任務規劃的快速計算器：圓軌道、脫離速度、霍曼轉移、推重比與火箭方程式。",
+ "Transfer window planner": "轉移窗口規劃器",
+ "Transfer Window Planner": "轉移窗口規劃器",
+ "When to leave, how long the trip takes and what to burn, from the real orbits of the Kerbol system.": "何時出發、旅程多久、要怎麼點火，全部依 Kerbol 系統的真實軌道計算。",
+ "From": "出發地",
+ "To": "目的地",
+ "Current year": "目前年份",
+ "Current day": "目前天數",
+ "Game clock": "遊戲時鐘",
+ "Kerbin time: 6-hour days, 426 a year": "Kerbin 時間：一天 6 小時，一年 426 天",
+ "Earth time: 24-hour days, 365 a year": "地球時間：一天 24 小時，一年 365 天",
+ "Match the time setting in your game.": "請與遊戲中的時間設定一致。",
+ "Windows are searched from the start of this day.": "從這一天開始時起搜尋窗口。",
+ "Parking orbit altitude": "停泊軌道高度",
+ "On arrival": "抵達時",
+ "Burn into a circular orbit": "點火進入圓軌道",
+ "Flyby or aerocapture: no burn": "飛掠或大氣捕獲：不點火",
+ "Arrival orbit altitude": "抵達軌道高度",
+ "Find windows": "搜尋窗口",
+ "Leave": "出發",
+ "Arrive": "抵達",
+ "Wait from today": "距今等待",
+ "The burn": "點火",
+ "Seen from above the pole": "從極點上方俯視",
+ "burn": "點火",
+ "Maneuver node: prograde": "機動節點：順行",
+ "Maneuver node: normal": "機動節點：法向",
+ "Ejection angle": "彈射角",
+ "Phase angle when you leave": "出發時的相位角",
+ "Ejection Δv": "彈射 Δv",
+ "Capture Δv": "捕獲 Δv",
+ "Speed relative to the target on arrival": "抵達時相對目標的速度",
+ "Next windows": "接下來的窗口",
+ "Eject": "彈射",
+ "Capture": "捕獲",
+ "Total m/s": "總計 m/s",
+ "Porkchop plot: tap to try another date": "豬排圖：點選以嘗試其他日期",
+ "Total delta-v by departure date and flight time.": "依出發日期與飛行時間顯示總 Δv。",
+ "Arrow keys move the chosen transfer; hold Shift for bigger steps.": "方向鍵移動所選的轉移；按住 Shift 可大步移動。",
+ "Departure": "出發日期",
+ "Black: no usable path from an equatorial parking orbit.": "黑色：從赤道停泊軌道出發沒有可用路徑。",
+ "Method, data and limits": "方法、資料與限制",
+ "M = M<0> + √(μ/a³) (t − t<1>) = E − e sin E": "M = M<0> + √(μ/a³) (t − t<1>) = E − e sin E",
+ "Δv<0> from v<1> = √(v<2>² + 2μ/r − 2μ/r<3>)": "Δv<0> 由 v<1> = √(v<2>² + 2μ/r − 2μ/r<3>) 求得",
+ "eject": "彈射",
+ "SOI": "SOI",
+ "Each planet is placed on its real orbit at the chosen time (Kepler's equation).": "依克卜勒方程式，將每顆行星放在所選時刻的真實軌道位置上。",
+ "Lambert's problem gives the path that links the departure and arrival points in the chosen flight time, and the plot repeats that for 30,000 date and flight-time pairs.": "蘭伯特問題求出在指定飛行時間內連接出發點與抵達點的路徑，圖表則對 30,000 組日期與飛行時間重複計算。",
+ "Patched conics, as KSP flies: the burn starts from a circular equatorial parking orbit and leaves the sphere of influence on a hyperbola.": "採用與 KSP 相同的拼接圓錐曲線：點火從赤道圓停泊軌道開始，沿雙曲線離開重力影響範圍。",
+ "Positive normal means normal, negative means anti-normal.": "法向值為正表示法向，為負表示反法向。",
+ "The shown burn is corrected for your craft leaving the sphere of influence late and off-centre.": "顯示的點火值已針對太空船較晚、且偏離中心處離開重力影響範圍進行修正。",
+ "The chart's colours skip that correction, so a tapped spot can differ a little from them.": "圖表顏色未包含此修正，因此點選處的數值可能略有差異。",
+ "Make the node on the orbit where your craft reaches the ejection angle nearest the departure time, then fine-tune it in the map view.": "在最接近出發時間、太空船到達彈射角的那一圈建立節點，再於地圖視圖中微調。",
+ "Burns are treated as instant, so a long burn with a weak engine will drift.": "點火視為瞬間完成，因此推力小、燒很久的引擎會產生偏差。",
+ "Not included: mid-course plane changes (they can be cheaper for Moho, Dres, Eeloo and Plock), gravity assists, other bodies' pull, and trips between different parents (plan to Jool, not straight to Laythe).": "未包含：途中的軌道面修正（前往 Moho、Dres、Eeloo 與 Plock 時可能更省）、重力助推、其他天體的引力，以及跨不同母天體的旅程（請規劃到 Jool，而非直接到 Laythe）。",
+ "Stock orbit values as used by <0>; Outer Planets Mod values from WSA's own installation.": "原版軌道數值與 <0> 所用相同；Outer Planets Mod 數值取自 WSA 自己的遊戲安裝。",
+ "Method: <0>.": "方法：<0>。",
+ "alexmoon's KSP Launch Window Planner": "alexmoon 的 KSP Launch Window Planner",
+ "Lambert's problem (Wikipedia)": "蘭伯特問題（維基百科）",
+ "Planets": "行星",
+ "Cheapest": "最省",
+ "Calculating…": "計算中…",
+ "No capture burn": "無捕獲點火",
+ "No orbit data for this planet system. Choose the stock or Outer Planets Mod system above.": "此行星系統沒有軌道資料。請在上方選擇原版或 Outer Planets Mod 系統。",
+ "These two share the same orbit, so no transfer window ever comes round.": "這兩者位於同一軌道，因此永遠不會出現轉移窗口。",
+ "No transfer found. Try another parking orbit.": "找不到可行的轉移。請嘗試其他停泊軌道。",
+ "Enter the altitude.": "請輸入高度。",
+ "Enter a year from 1 to 10000.": "請輸入 1 到 10000 之間的年份。",
+ "That date and flight time cannot be flown from this parking orbit.": "從這個停泊軌道無法飛行該日期與飛行時間的組合。",
+ "This burn could not be corrected for leaving the sphere of influence: treat it as a rough guide.": "此點火值無法針對離開重力影響範圍進行修正，僅供粗略參考。"
 },
 patterns: [
+ [
+  "Next window: {*}.",
+  "下一個窗口：{1}。"
+ ],
+ [
+  "Year {#}, Day {#}",
+  "第 {1} 年第 {2} 天"
+ ],
+ [
+  "{#} days",
+  "{1} 天"
+ ],
+ [
+  "before {*}'s prograde",
+  "距 {1} 順行方向之前"
+ ],
+ [
+  "before {*}'s retrograde",
+  "距 {1} 逆行方向之前"
+ ],
+ [
+  "{*} is ahead",
+  "{1} 在前方"
+ ],
+ [
+  "{*} is behind",
+  "{1} 在後方"
+ ],
+ [
+  "{#} m/s or more",
+  "{1} m/s 以上"
+ ],
+ [
+  "Enter a day from 1 to {#}.",
+  "請輸入 1 到 {1} 之間的天數。"
+ ],
+ [
+  "That is outside the sphere of influence of {*}.",
+  "這超出了 {1} 的重力影響範圍。"
+ ],
+ [
+  "The parking orbit is inside the atmosphere of {*}.",
+  "停泊軌道位於 {1} 的大氣層內。"
+ ],
+ [
+  "The arrival orbit is inside the atmosphere of {*}.",
+  "抵達軌道位於 {1} 的大氣層內。"
+ ],
+ [
+  "Moons of {*}",
+  "{1} 的衛星"
+ ],
+ [
+  "Total {#} metres per second.",
+  "總計每秒 {1} 公尺。"
+ ],
  [
   "<0> Sizes and distances are not to scale, and the bodies are drawn in an illustrative layout, not where they are now.",
   "<0> 大小與距離並未按比例繪製，天體採用示意配置，而不是它們目前的實際位置。"
