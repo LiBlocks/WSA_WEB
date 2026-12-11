@@ -1379,36 +1379,37 @@ header {
     display: none;
 }
 
+/* Punch-through: the old page rushes at you and dissolves, the next page settles in from slightly far away.
+   Going back does it the other way round. Blur only on mouse-and-trackpad devices (a full-screen blur is heavy for phones). */
 ::view-transition-old(root) {
-    animation: vt-fade-out 0.18s ease-in both;
+    animation: vt-punch-out 0.34s cubic-bezier(0.5, 0, 0.9, 0.5) both;
 }
 
 ::view-transition-new(root) {
-    animation: vt-fade-in 0.3s ease-out both;
-}
-
-html:active-view-transition-type(forward)::view-transition-old(root) {
-    animation: vt-fade-out 0.18s ease-in both, vt-slide-out-left 0.3s ease-in both;
-}
-
-html:active-view-transition-type(forward)::view-transition-new(root) {
-    animation: vt-fade-in 0.3s ease-out both, vt-slide-in-right 0.3s ease-out both;
+    animation: vt-punch-in 0.42s cubic-bezier(0.15, 0.7, 0.3, 1) 0.14s both;
 }
 
 html:active-view-transition-type(backward)::view-transition-old(root) {
-    animation: vt-fade-out 0.18s ease-in both, vt-slide-out-right 0.3s ease-in both;
+    animation: vt-pull-out 0.34s cubic-bezier(0.5, 0, 0.9, 0.5) both;
 }
 
 html:active-view-transition-type(backward)::view-transition-new(root) {
-    animation: vt-fade-in 0.3s ease-out both, vt-slide-in-left 0.3s ease-out both;
+    animation: vt-pull-in 0.42s cubic-bezier(0.15, 0.7, 0.3, 1) 0.14s both;
 }
 
-@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-punch-out { to { transform: scale(1.9); opacity: 0; } }
+@keyframes vt-punch-in { from { transform: scale(0.82); opacity: 0; } }
+@keyframes vt-pull-out { to { transform: scale(0.82); opacity: 0; } }
+@keyframes vt-pull-in { from { transform: scale(1.9); opacity: 0; } }
+
+@media (hover: hover) and (pointer: fine) {
+    @keyframes vt-punch-out { to { transform: scale(1.9); opacity: 0; filter: blur(14px); } }
+    @keyframes vt-punch-in { from { transform: scale(0.82); opacity: 0; filter: blur(10px); } }
+    @keyframes vt-pull-out { to { transform: scale(0.82); opacity: 0; filter: blur(10px); } }
+    @keyframes vt-pull-in { from { transform: scale(1.9); opacity: 0; filter: blur(14px); } }
+}
+
 @keyframes vt-fade-in { from { opacity: 0; } }
-@keyframes vt-slide-out-left { to { transform: translateX(-48px); } }
-@keyframes vt-slide-in-right { from { transform: translateX(48px); } }
-@keyframes vt-slide-out-right { to { transform: translateX(48px); } }
-@keyframes vt-slide-in-left { from { transform: translateX(-48px); } }
 
 /* Fallback for browsers without cross-document view transitions */
 .page-enter body {

@@ -1549,6 +1549,7 @@ window.WSA = {
         { title: 'AutoLand Engineering',         href: 'autoland.html',                      type: 'Program',  keywords: 'kOS landing guidance V1.6 A1 A4 B1 V2.0 V2.1 V2.2 V2.3 V3.0 glide pad landing Kerbin rotation video' },
         { title: 'News',                         href: 'news.html',                          type: 'Page',     keywords: 'news latest updates announcements breakthrough' },
         { title: 'KGOSS Station',                href: 'kgoss.html',                         type: 'Program',  keywords: 'station KGOSS-1 KGOSS-3 Haven Seraph centrifuge orbit' },
+        { title: 'Aegis Mk1.7 in 3D',            href: 'vehicles-programs.html#aegis-viewer', type: 'Program',  keywords: 'Aegis Mk1.7 3D model viewer blueprint landing stage legs catch hinges flap flip booster side boosters KGOSS-1 tug' },
         { title: 'Transfer Window Planner',      href: 'flight-dynamics.html#planner',       type: 'Tools',    keywords: 'transfer window planner porkchop launch window ejection angle phase angle Lambert interplanetary Duna Eve Jool' },
         { title: 'Flight Dynamics Center',       href: 'flight-dynamics.html',               type: 'Tools',    keywords: 'calculator tools orbit circular orbital speed period escape velocity Hohmann transfer delta-v rocket equation Isp TWR thrust weight mu gravitational parameter' },
         { title: 'Games',                        href: 'games.html',                         type: 'Page',     keywords: 'game games play minigame builder simulator' },

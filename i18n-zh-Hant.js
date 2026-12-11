@@ -3,6 +3,14 @@
 // are listed under `keep` and stay as written.
 (window.WSAi18nData = window.WSAi18nData || {})['zh-Hant'] = {
 exact: {
+ "Drag to rotate, Ctrl + scroll or pinch to zoom; when focused, arrow keys pan and plus and minus zoom.": "拖曳可旋轉，按住 Ctrl 捲動或雙指縮放可縮放；取得焦點時，方向鍵可平移，加號與減號可縮放。",
+ "Ctrl + scroll or pinch to zoom.": "按住 Ctrl 捲動或雙指縮放可縮放。",
+ "Hold Ctrl and scroll to zoom": "按住 Ctrl 並捲動即可縮放",
+ "Page not found | Woody Space Agency": "找不到頁面 | Woody Space Agency",
+ "Signal lost": "訊號中斷",
+ "There's no page at this address.": "這個網址沒有任何頁面。",
+ "It may be mistyped, or the page has moved.": "可能是網址輸入錯誤，或頁面已經移動。",
+ "Search is at the top of the page.": "頁面上方有搜尋功能。",
  "Design": "介面設計",
  "NovaUI 2.0": "NovaUI 2.0",
  "Version 1.0": "1.0 版",
@@ -1006,7 +1014,6 @@ exact: {
  "Routes are schematic curves between recorded milestones, and replays show the order of events, not real elapsed time.": "航線是連接已記錄里程碑的示意曲線，重播顯示的是事件順序，而不是真實經過的時間。",
  "Approximate map.": "近似地圖。",
  "Interactive mission map": "互動式任務地圖",
- "Drag to rotate, scroll or pinch to zoom; when focused, arrow keys pan and plus and minus zoom.": "拖曳可旋轉，捲動或雙指縮放可縮放；取得焦點時，方向鍵可平移，加號與減號可縮放。",
  "Use the panel to choose places and missions.": "使用面板選擇地點與任務。",
  "Map location": "地圖位置",
  "Show the whole system": "顯示整個星系",
@@ -1026,7 +1033,6 @@ exact: {
  "Bodies are not to scale and are shown in an illustrative layout.": "天體並未按比例繪製，採用示意配置。",
  "Drag to rotate.": "拖曳可旋轉。",
  "Right-drag, Shift-drag or two fingers to pan.": "右鍵拖曳、Shift 拖曳或雙指可平移。",
- "Scroll or pinch to zoom.": "捲動或雙指縮放可縮放。",
  "Loading the map…": "正在載入地圖…",
  "Restart": "重新開始",
  "Previous event": "上一個事件",
@@ -3945,9 +3951,35 @@ exact: {
  "Enter the altitude.": "請輸入高度。",
  "Enter a year from 1 to 10000.": "請輸入 1 到 10000 之間的年份。",
  "That date and flight time cannot be flown from this parking orbit.": "從這個停泊軌道無法飛行該日期與飛行時間的組合。",
- "This burn could not be corrected for leaving the sphere of influence: treat it as a rough guide.": "此點火值無法針對離開重力影響範圍進行修正，僅供粗略參考。"
+ "This burn could not be corrected for leaving the sphere of influence: treat it as a rough guide.": "此點火值無法針對離開重力影響範圍進行修正，僅供粗略參考。",
+ "Aegis Mk1.7 in 3D": "Aegis Mk1.7 立體模型",
+ "This craft is WSA's most-used Aegis test setup for heavy payloads. Its top section is an almost exact replica of the KGOSS-1 tug, which recovered a docked ISRU module from KGOSS and brought it back to Kerbin, landing on the sea next to KSC. The model is built from WSA's own craft file. Drag to turn it, pinch or hold Ctrl and scroll to zoom, and pick a view.": "這個載具是 WSA 在重型酬載測試中最常使用的 Aegis 測試配置。它的上段幾乎是 KGOSS-1 拖船的完整複製品，那艘拖船曾從 KGOSS 回收一個對接中的 ISRU 模組，並將它帶回 Kerbin，降落在 KSC 旁的海面上。這個模型是依據 WSA 自己的載具檔建立的。拖曳即可旋轉，雙指縮放或按住 Ctrl 並滾動也可縮放，並請選擇一個視角。",
+ "Choose a view": "選擇視角",
+ "Full stack": "完整堆疊",
+ "Landing stage": "著陸級",
+ "Catch hinges": "捕捉鉸鏈",
+ "Flap flip": "襟翼翻轉",
+ "Auto-rotate": "自動旋轉",
+ "Load 3D model (9 MB)": "載入 3D 模型（9 MB）",
+ "The central core with a side booster on each side. Only the middle core is the landing stage. The side boosters are not recovered yet; recovering them is planned for Mark II.": "中央核心級兩側各有一個側邊助推器。只有中間的核心級是著陸級。側邊助推器目前尚未回收，回收它們是 Mark II 的計畫。",
+ "The landing stage on its own, with its four landing legs out. Press Replay to watch the legs extend. The legs are the aero landing legs from the Kerbal Reusability Expansion.": "單獨的著陸級，四條著陸腿已展開。按「重播」可以看到著陸腿伸出。這些著陸腿是 Kerbal Reusability Expansion 的氣動著陸腿。",
+ "<0>The four hinges at the top of the core, opening for the planned booster catch.": "<0>核心級頂部的四個鉸鏈，為計畫中的助推器捕捉而展開。",
+ "Replay follows the hinge sequence saved in the craft: 50°, then 90°.": "重播依照載具中儲存的鉸鏈序列：先 50°，再 90°。",
+ "The flap flip: the four upper flaps and the four lower flaps each turn 180° on their rotation servos, following the flap sequence saved in the craft.": "襟翼翻轉：上方四片襟翼與下方四片襟翼，依照載具中儲存的襟翼序列，各自在旋轉伺服上轉動 180°。",
+ "Blueprints": "藍圖",
+ "Line drawing, side view, of the full Aegis Mk1.7 stack: the central core with a side booster on each side": "完整 Aegis Mk1.7 堆疊的側視線稿：中央核心級，兩側各有一個側邊助推器",
+ "Full stack, side view. 25.6 m tall with the legs folded, from the craft file.": "完整堆疊的側視圖。著陸腿收起時高 25.6 公尺，數據取自載具檔。",
+ "Line drawing, side view, of the Aegis Mk1.7 landing stage with its four landing legs out": "Aegis Mk1.7 著陸級的側視線稿，四條著陸腿已展開",
+ "Landing stage on its own, with the four legs out.": "單獨的著陸級，四條著陸腿已展開。",
+ "Made from the craft file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.": "本模型依據載具檔建立，使用 Kerbal Space Program 零件（Squad 與 Take-Two Interactive）、ReStock，以及 EmbersArc 的 Kerbal Reusability Expansion。非官方同人內容。",
+ "Loading the 3D model…": "正在載入 3D 模型…",
+ "The 3D view is not available on this device. The pictures show the same views.": "這台裝置無法使用 3D 檢視。圖片顯示的是相同的視角。"
 },
 patterns: [
+ [
+  "Loading the 3D model… {#}%",
+  "正在載入 3D 模型… {1}%"
+ ],
  [
   "Next window: {*}.",
   "下一個窗口：{1}。"
