@@ -231,6 +231,15 @@ export class CameraRig {
             speedV(this.s.pos) < 0.01;
     }
 
+    // Still on its way (a glide after scrolling or a click), as opposed to settled() which also counts the small steady lag
+    // behind a world that never stops drifting: that lag sits near 0.03 and never drops under settled()'s 0.01
+    travelling() {
+        if (this.explore) return !this.explore.settled();
+        const want = this.target(this._a);
+        return want.pos.distanceTo(this.pos) > 0.25 || want.look.distanceTo(this.look) > 0.25 ||
+            Math.abs(want.fov - this.fov) > 0.3 || Math.abs(want.sx - this.sx) > 0.01 || Math.abs(want.sy - this.sy) > 0.01;
+    }
+
     apply() {
         const cam = this.camera;
         cam.position.copy(this.pos);

@@ -81,7 +81,12 @@
     align-self: flex-start;
 }
 
-.game-card:hover .game-card-play {
+:root:not([data-liquid-glass]) .game-card:hover .game-card-play {
     background-color: var(--accent-dark);
     border-color: var(--accent-dark);
+}
+
+/* The glass button keeps accent text, so it brightens the pane instead of filling it */
+:root[data-liquid-glass] .game-card:hover .game-card-play {
+    --lg-a: calc(var(--lg-fill) + 0.04);
 }

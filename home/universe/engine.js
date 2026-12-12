@@ -27,6 +27,8 @@ THREE.ColorManagement.enabled = false;
 
 // Pixel-ratio budget per quality. Phones get 1.5, not 1: at 1 a 3x screen shows the scene three times
 // enlarged, and the small worlds and the asteroids break up into blocks. Auto quality steps it down if slow.
+// Auto also draws at most about 60 frames a second: a 120-165Hz screen would otherwise cost two or three times
+// the work for a scene that moves this slowly.
 const DPR = { low: 1.5, high: 1.5, ultra: 2 };
 
 export function detectQuality() {
@@ -49,10 +51,10 @@ export class Universe {
         return u;
     }
 
-    constructor(host, { quality = 'auto', effects = 'full', intensity = 0.6, theme = 'dark', reducedMotion = false } = {}) {
+    constructor(host, { quality = 'auto', slow = false, flat = false, effects = 'full', intensity = 0.6, theme = 'dark', reducedMotion = false } = {}) {
         this.host = host;
         this.requestedQuality = quality;
-        this.quality = quality === 'auto' ? detectQuality() : quality;
+        this.quality = quality === 'auto' ? (slow ? 'low' : detectQuality()) : quality;   // slow: measured so earlier
         this.effects = effects;
         this.intensity = intensity;
         this.reducedMotion = reducedMotion;
@@ -62,6 +64,8 @@ export class Universe {
         this.disposed = false;
         this.visible = !document.hidden;
         this.frameTimes = [];
+        this.flatGlass = flat;     // the panels' glass has been made cheap (see watchSpeed)
+        this.lastInput = 0;        // when the visitor last scrolled, moved the pointer or changed something
     }
 
     on(name, fn) { (this.listeners[name] = this.listeners[name] || []).push(fn); }
@@ -178,7 +182,8 @@ export class Universe {
     }
 
     pixelRatio() {
-        return Math.min(window.devicePixelRatio || 1, DPR[this.quality] * (this.dprScale || 1));
+        // The step-down scales what is actually drawn, so it also bites on a 1x screen, which is under the budget
+        return Math.min(window.devicePixelRatio || 1, DPR[this.quality]) * (this.dprScale || 1);
     }
 
     motion() {
@@ -224,17 +229,19 @@ export class Universe {
         }
     }
 
-    needsFrames() {
+    // `ambient`: the camera's steady lag behind the drifting planets does not count as moving
+    needsFrames(ambient = false) {
         // fading in, moods easing, the camera travelling, a hover glow settling
         if (this.ctx.fade < 1) return true;
         for (const m of MOODS) if (Math.abs(this.ctx.mood[m] - this.moodTarget[m]) > 0.002) return true;
-        if (!this.rig.settled()) return true;
+        if (ambient ? this.rig.travelling() : !this.rig.settled()) return true;
         for (const b of this.system.bodies.values()) if (Math.abs(b.hover - b.hoverTarget) > 0.002) return true;
         if (this.effectsLayer.state && Math.abs(this.effectsLayer.state.climb - this.effectsLayer.state.climbTarget) > 0.002) return true;
         return this.explorer.controls.enabled;
     }
 
     invalidate() {
+        this.lastInput = performance.now();
         if (this.disposed || this.lost || this.looping || this.suspended || this.starting) return;
         if (this.pending) return;
         this.pending = requestAnimationFrame(t => {
@@ -244,10 +251,18 @@ export class Universe {
         });
     }
 
+    // Nothing is happening but the slow ambient drift: no input for a moment and nothing travelling or easing
+    isIdle(now = performance.now()) {
+        return this.looping && !this.explorer.controls.enabled && now - this.lastInput > 1200 && !this.needsFrames(true);
+    }
+
     frame(now, force) {
         if (this.disposed) return;
-        // Reduced effects: about 30 frames a second
-        if (!force && this.effects === 'reduced' && this.looping && now - this.lastDraw < 30) return;
+        // Reduced effects, a device that can't keep up, or a scene that is just drifting: about 30 frames a second.
+        // Otherwise auto stops near 60 (an 11ms gap lets 60 and 90Hz screens through and halves 120 and 144Hz).
+        const idle = !force && this.isIdle(now);
+        const gap = this.effects === 'reduced' || this.halfRate || idle ? 30 : this.requestedQuality === 'auto' ? 11 : 0;
+        if (!force && this.looping && now - this.lastDraw < gap) return;
         const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
         this.last = now;
         this.lastDraw = now;
@@ -271,29 +286,35 @@ export class Universe {
         this.rig.update(dt, c);
         for (const l of this.layers) if (l !== this.system) l.update(c);
         const r0 = this.firstFrame ? 0 : performance.now();
-        if (!this.explorer.controls.enabled && this.glass.place(window.scrollY)) this.glass.render(this.scene, this.camera);
+        if (!this.explorer.controls.enabled && this.glass.place(window.scrollY)) this.glass.render(this.scene, this.camera, idle);
         else { this.glass.clear(); this.renderer.render(this.scene, this.camera); }
         if (!this.firstFrame) this.timings.firstFrame = Math.round(performance.now() - r0);
-        this.watchSpeed(dt);
+        if (!idle) this.watchSpeed(dt);       // a frame held back to 30 on purpose would look slow
         if (!this.firstFrame) { this.firstFrame = true; this.emit('ready'); }
         if (this.looping && c.motion === 0 && !this.needsFrames()) this.syncLoop();
     }
 
-    // Auto quality: if frames are slow once things have settled, render fewer pixels, then ask for less
+    // Auto quality: if frames are slow once things have settled, render fewer pixels, then ask for less detail,
+    // and last settle for a steady 30 (which also leaves the browser room to scroll smoothly). The median, so
+    // a stray hitch doesn't count; under about 45 frames a second is slow.
     watchSpeed(dt) {
-        if (this.requestedQuality !== 'auto' || !this.looping || this.explorer.controls.enabled) return;
+        if (this.requestedQuality !== 'auto' || this.halfRate || !this.looping || this.explorer.controls.enabled) return;
         if (performance.now() - this.started < 2500) return;
         this.frameTimes.push(dt);
-        if (this.frameTimes.length < 90) return;
-        const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
+        if (this.frameTimes.length < 60) return;
+        const median = this.frameTimes.sort((a, b) => a - b)[30];
         this.frameTimes.length = 0;
-        if (avg > 0.026) {
-            if ((this.dprScale || 1) > 0.67) {
-                this.dprScale = (this.dprScale || 1) * 0.75;
-                this.resize();
-            } else if (this.quality !== 'low') {
-                this.emit('slow', 'low');
-            }
+        if (median <= 0.022) return;
+        if (!this.flatGlass) {                // first the cheapest thing to give up: the panels' glass (blur behind them and the rim copies)
+            this.setFlatGlass(true);
+            this.emit('flatglass', true);
+        } else if ((this.dprScale || 1) > 0.67) {
+            this.dprScale = (this.dprScale || 1) * 0.75;
+            this.resize();
+        } else if (this.quality !== 'low') {
+            this.emit('slow');
+        } else {
+            this.halfRate = true;
         }
     }
 
@@ -324,14 +345,22 @@ export class Universe {
         this.invalidate();
     }
 
+    setFlatGlass(on) {
+        this.flatGlass = !!on;
+        this.glass.enabled = this.glass.wanted && !this.flatGlass;
+        this.invalidate();
+    }
+
     setGlass(panes, on) {
-        this.glass.enabled = !!on && this.effects === 'full';
+        this.glass.wanted = !!on && this.effects === 'full';
+        this.glass.enabled = this.glass.wanted && !this.flatGlass;
         this.glass.setPanes(this.glass.enabled ? panes : []);
         this.invalidate();
     }
 
     // Draw now (from a page's own animation frame), so what follows the scroll is drawn in the same frame
     drawNow() {
+        this.lastInput = performance.now();
         if (this.disposed || this.lost || this.starting || this.suspended || this.looping || !this.firstFrame) return;
         cancelAnimationFrame(this.pending);
         this.pending = 0;
@@ -363,6 +392,7 @@ export class Universe {
     }
 
     pointer(x, y, active) {
+        this.lastInput = performance.now();
         const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1;
         this.pointerActive = active;
         this.pointerNdc = (this.pointerNdc || new THREE.Vector2()).set((x / w) * 2 - 1, 1 - (y / h) * 2);
@@ -416,7 +446,7 @@ export class Universe {
     debugState() {
         const c = this.ctx;
         return {
-            quality: this.quality, pixelRatio: c.pixelRatio, looping: this.looping, clock: c.clock, fade: c.fade, theme: this.theme,
+            quality: this.quality, pixelRatio: c.pixelRatio, halfRate: !!this.halfRate, idle: this.isIdle(), flatGlass: !!this.flatGlass, looping: this.looping, clock: c.clock, fade: c.fade, theme: this.theme,
             intensity: this.intensity, scroll: this.rig.scroll, mood: { ...c.mood }, explore: !!this.explorer.controls.enabled,
             focus: this.explorer.focusId, follow: this.rig.follow, lens: [this.rig.sx, this.rig.sy],
             camera: this.camera.position.toArray(), aim: this.rig.look.toArray(), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles,

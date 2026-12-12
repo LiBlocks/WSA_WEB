@@ -18,6 +18,8 @@ const state = {
     universe: null, starting: null, host: null, label: null, offs: [], sections: [],
     navMood: Object.fromEntries(MOODS.map(m => [m, 0])), scrollMood: Object.fromEntries(MOODS.map(m => [m, 0])),
     hoverId: null, introBusy: false, explore: null, guide: null, retried: false, gen: 0,
+    slow: false,             // auto quality found this device can't keep up with the high setting
+    flat: false,             // ... and gave up the panels' glass first (data-home-glass="flat")
 };
 
 function on(target, type, fn, opts) {
@@ -52,6 +54,8 @@ async function startUniverse() {
             if (!isV2() || gen !== state.gen) return;
             const u = await Universe.create(state.host, {
                 quality: effects === 'reduced' ? 'low' : prefs.quality(),
+                slow: state.slow,
+                flat: state.flat,
                 effects,
                 intensity: prefs.intensity() / 100,
                 theme: theme(),
@@ -71,8 +75,13 @@ async function startUniverse() {
                     setTimeout(() => { if (isV2()) startUniverse(); }, 2000);
                 }
             });
-            u.on('slow', q => {
-                if (prefs.quality() === 'auto' && u.quality !== q) rebuild();
+            u.on('flatglass', on => {
+                state.flat = !!on;
+                root.toggleAttribute('data-home-glass-flat', state.flat);
+            });
+            u.on('slow', () => {
+                state.slow = true;
+                rebuild();
             });
             measureSections();
             onScroll();
@@ -400,7 +409,12 @@ function followTheme() {
     const mo = new MutationObserver(list => {
         if (!state.universe) return;
         if (list.some(m => m.attributeName === 'data-theme')) state.universe.setTheme(theme());
-        if (list.some(m => m.attributeName === 'data-liquid-glass')) syncGlass();
+        if (list.some(m => m.attributeName === 'data-liquid-glass')) {
+            state.flat = false;           // the visitor chose the glass again: measure again
+            root.removeAttribute('data-home-glass-flat');
+            if (state.universe) state.universe.setFlatGlass(false);
+            syncGlass();
+        }
     });
     mo.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-liquid-glass'] });
     state.offs.push(() => mo.disconnect());
@@ -428,6 +442,10 @@ export const home = {
     },
     setQuality(q) {
         prefs.set('quality', q === 'auto' ? null : q);
+        state.slow = false;      // choosing again measures again
+        state.flat = false;
+        root.removeAttribute('data-home-glass-flat');
+        if (state.universe) state.universe.setFlatGlass(false);
         rebuild();
     },
     setSound(on2) {
@@ -439,6 +457,7 @@ export const home = {
     },
     resetPrefs() {
         prefs.reset();
+        state.slow = false;
         sound.stop();
         root.setAttribute('data-home-effects', 'full');
         rebuild();

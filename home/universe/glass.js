@@ -104,6 +104,10 @@ export class Glass {
         this.enabled = false;
         this.visible = [];
         this.drawn = new Set();      // the panes' canvases holding a copy now
+        this.wanted = false;         // glass asked for (the engine may still hold it back to save work)
+        this.dirty = true;           // the copies are out of date (size or panels changed)
+        this.lastY = null;
+        this.tick = 0;
         this.masks = new Map();
         this.target = new THREE.WebGLRenderTarget(1, 1, { samples, depthBuffer: true });
         this.material = new THREE.ShaderMaterial({
@@ -131,12 +135,14 @@ export class Glass {
         this.material.uniforms.uRes.value.set(Math.round(w * pr), Math.round(h * pr));
         this.material.uniforms.uBezel.value = 36 * pr;
         this.masks.clear();
+        this.dirty = true;
         this.panes.forEach(p => this.fit(p));
     }
 
     setPanes(panes) {
         this.clear();
         this.panes = panes || [];
+        this.dirty = true;
         this.panes.forEach(p => this.fit(p));
     }
 
@@ -156,6 +162,8 @@ export class Glass {
 
     // Which panels are on screen now (in drawing-buffer pixels, origin bottom left). False when none is.
     place(scrollY) {
+        this.scrolled = scrollY !== this.lastY;
+        this.lastY = scrollY;
         this.visible = [];
         if (!this.enabled || !this.panes.length || !this.w) return false;
         const u = this.material.uniforms, pr = this.pr;
@@ -172,11 +180,20 @@ export class Glass {
         return n > 0;
     }
 
-    render(scene, camera) {
+    // `idle`: the scene is only drifting. Then the rims, whose copy into the panels is the costly part, are refreshed
+    // every other frame; while the page moves (or anything changed) they follow every frame, as they must.
+    render(scene, camera, idle) {
         const r = this.renderer, u = this.material.uniforms, pr = this.pr, src = r.domElement;
         r.setRenderTarget(this.target);
         r.render(scene, camera);
         r.setRenderTarget(null);
+        const fresh = !this.dirty && !this.scrolled && this.visible.every(v => this.drawn.has(v.p));
+        if (idle && fresh && (this.tick++ & 1)) {
+            u.uCount.value = 0;                   // the copies stay as they are; only the plain scene is drawn
+            r.render(this.scene, this.camera);
+            return;
+        }
+        this.dirty = false;
         // 1. the scene with the rims
         u.uCount.value = this.count;
         r.render(this.scene, this.camera);

@@ -1411,6 +1411,11 @@ html:active-view-transition-type(backward)::view-transition-new(root) {
 
 @keyframes vt-fade-in { from { opacity: 0; } }
 
+/* Hand-made page transition for browsers without cross-document view transitions (page-init.js): while the page is
+   blank everything but the top bar is hidden, so the same-page view transition has an empty page to rush out to / in from. */
+html.vt-blank body > *:not(header) { visibility: hidden; }
+html.vt-leaving::view-transition-new(root) { animation: none; opacity: 0; }
+
 /* Fallback for browsers without cross-document view transitions */
 .page-enter body {
     animation: vt-fade-in 0.3s ease-out both;

@@ -312,6 +312,16 @@ export function createScene({ canvas, stage, overlay, reducedMotion, hooks }) {
     canvas.addEventListener('pointerup', release);
     canvas.addEventListener('pointercancel', release);
     canvas.addEventListener('wheel', () => { cancelTween(); hooks.onUserCamera('zoom'); }, { passive: true });
+    // A plain wheel scrolls the page past the map; Ctrl+wheel (and a trackpad pinch) reaches the zoom
+    const zoomHint = stage.querySelector('.mm-zoom-hint');
+    let hintTimer;
+    stage.addEventListener('wheel', e => {
+        if (e.ctrlKey || e.target !== canvas) return;
+        e.stopPropagation();
+        zoomHint.classList.add('is-shown');
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => zoomHint.classList.remove('is-shown'), 1400);
+    }, { capture: true, passive: true });
     canvas.addEventListener('pointermove', e => {
         if (e.pointerType !== 'mouse' || e.buttons) return;
         const r = canvas.getBoundingClientRect(), hit = pick(e.clientX - r.left, e.clientY - r.top);

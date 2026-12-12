@@ -71,6 +71,28 @@
     isolation: isolate;
 }
 
+.mm-zoom-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: rgba(3, 5, 10, 0.85);
+    color: var(--hud-text);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.mm-zoom-hint.is-shown {
+    opacity: 1;
+}
+
 .mm-canvas {
     display: block;
     width: 100%;

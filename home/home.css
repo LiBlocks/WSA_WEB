@@ -377,6 +377,25 @@
     }
 }
 
+/* Flat glass: on a device too slow for the live blur and rim, the first thing given up (home/main.js, set when auto
+   quality measures slow). The panels are tinted heavily instead, exactly as where the browser has no backdrop blur,
+   and the rim copies are not drawn at all. */
+:root.home-v2[data-home-glass-flat],
+:root.home-v2[data-home-glass-flat][data-liquid-glass] {
+    --home-glass: none;
+    --home-pane: rgba(9, 13, 28, 0.78);
+}
+
+:root.home-v2[data-home-glass-flat][data-theme="light"],
+:root.home-v2[data-home-glass-flat][data-liquid-glass][data-theme="light"] {
+    --home-glass: none;
+    --home-pane: rgba(250, 251, 254, 0.88);
+}
+
+:root.home-v2[data-home-glass-flat] .home-glass-rim {
+    display: none;
+}
+
 :root.home-v2[data-liquid-glass] .home-pane:not(.featured-programs > .home-pane)::before {
     content: "";
     position: absolute;

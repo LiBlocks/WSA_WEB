@@ -82,7 +82,7 @@ function showError(title, text) {
     [ui.viewSystem, ui.viewInner, ui.viewFit, ui.follow].forEach(b => { b.disabled = true; });
 }
 try {
-    const { createScene } = await import('./scene.js');
+    const { createScene } = await import('./scene.js?v=2');
     try {
         scene = createScene({
             canvas: ui.canvas, stage: ui.stage, overlay: ui.overlay, reducedMotion: () => reduceMotion.matches,
