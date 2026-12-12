@@ -148,7 +148,9 @@ export async function createSky(renderer, layout, quality) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), material);
     mesh.renderOrder = -100;
     mesh.frustumCulled = false;
-    mesh.onBeforeRender = (r, s, camera) => mesh.position.copy(camera.position);
+    // Follow the camera. The matrix has to be refreshed here by hand: three.js builds the model-view matrix right after
+    // this hook from matrixWorld, which was last updated before the camera moved, so without it the sky trails the camera.
+    mesh.onBeforeRender = (r, s, camera) => { mesh.position.copy(camera.position); mesh.updateMatrixWorld(); };
 
     return {
         object: mesh,
