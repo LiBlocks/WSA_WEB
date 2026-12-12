@@ -1,29 +1,45 @@
-// Aegis Mk1.7 showcase: a lazy-loaded 3D viewer (model made from WSA's own craft file, see /models).
-// Loads only when scrolled into view; renders only while visible and while something moves.
+// Craft showcases (Aegis Mk1.7, Astra-1): lazy-loaded 3D viewers. Models are made from WSA's own craft files, see /models.
+// Starts loading when the card is about a screen away (so the model is usually ready on arrival); renders only while visible and while something moves.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const root = document.getElementById('aegis-viewer');
-if (root) setup(root);
+// One entry per showcase card (data-showcase="..."). A view poses the mechanisms (0..1 of their real clip), hides node groups and frames the camera.
+const BOOSTERS = ['SideBoosterA', 'SideBoosterB'];
+const CONFIGS = {
+    aegis: {
+        clips: { legs: 'LegsDeploy', hinges: 'HingesOut', flaps: 'FlapsFlip' },      // clip -> seconds the real mechanism takes; the pose is a 0..1 fraction of that
+        groups: BOOSTERS,
+        views: {
+            full:   { hide: [],         legs: 0, hinges: 0, flaps: 0, play: null,     focus: 0.5,  zoom: 1.08 },
+            landed: { hide: BOOSTERS, legs: 1, hinges: 0, flaps: 1, play: 'legs',   focus: 0.2,  zoom: 0.66 },
+            catch:  { hide: BOOSTERS, legs: 0, hinges: 1, flaps: 1, play: 'hinges', focus: 0.82, zoom: 0.62 },
+            flaps:  { hide: BOOSTERS, legs: 0, hinges: 0, flaps: 1, play: 'flaps',  focus: 0.5,  zoom: 0.95 },
+        },
+    },
+    astra: {
+        clips: { deploy: 'PayloadDeploy' },
+        groups: ['Launcher', 'Fairing', 'Payload'],
+        views: {
+            full:     { hide: ['Payload'],              deploy: 0, play: null,     focus: 0.5,  zoom: 1.08 },     // the telescope is inside the fairing
+            stowed:   { hide: ['Launcher', 'Fairing'],  deploy: 0, play: null,     focus: 0.915, zoom: 0.17 },
+            deployed: { hide: ['Launcher', 'Fairing'],  deploy: 1, play: 'deploy', focus: 0.915, zoom: 0.26 },
+        },
+    },
+};
+document.querySelectorAll('[data-showcase]').forEach(root => setup(root, CONFIGS[root.dataset.showcase]));
 
-function setup(root) {
+function setup(root, cfg) {
     const stage = root.querySelector('.av-stage'), poster = root.querySelector('.av-poster'), status = root.querySelector('.av-status');
     const tabs = [...root.querySelectorAll('[data-view]')], notes = [...root.querySelectorAll('[data-view-note]')];
     const replay = root.querySelector('[data-av-replay]'), spin = root.querySelector('[data-av-spin]'), loadBtn = root.querySelector('[data-av-load]');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const url = root.dataset.model;
-    // clip -> seconds the real mechanism takes; the pose is a 0..1 fraction of that
-    const CLIPS = { legs: 'LegsDeploy', hinges: 'HingesOut', flaps: 'FlapsFlip' };
-    const VIEWS = {
-        full:   { boosters: true,  legs: 0, hinges: 0, flaps: 0, play: null,     focus: 0.5,  zoom: 1.08 },
-        landed: { boosters: false, legs: 1, hinges: 0, flaps: 0, play: 'legs',   focus: 0.2,  zoom: 0.66 },
-        catch:  { boosters: false, legs: 0, hinges: 1, flaps: 0, play: 'hinges', focus: 0.82, zoom: 0.62 },
-        flaps:  { boosters: false, legs: 0, hinges: 0, flaps: 1, play: 'flaps',  focus: 0.5,  zoom: 0.95 },
-    };
-    let view = 'full', booted = false, renderer, scene, camera, controls, model, mixer, actions = {}, boosters = [], height = 1, running = false, visible = false, onScreen = false, tabShown = !document.hidden, raf = 0;
-    const pose = { legs: 0, hinges: 0, flaps: 0 }, goal = { legs: 0, hinges: 0, flaps: 0 };
+    const CLIPS = cfg.clips, VIEWS = cfg.views;
+    let view = 'full', booted = false, renderer, scene, camera, controls, model, mixer, actions = {}, groups = {}, height = 1, running = false, visible = false, onScreen = false, tabShown = !document.hidden, raf = 0;
+    const pose = Object.fromEntries(Object.keys(CLIPS).map(k => [k, 0])), goal = { ...pose };
     const fly = { t: 1, from: { y: 0, d: 1 }, to: { y: 0, d: 1 } };
     let idleSince = 0, interacting = false;
 
@@ -33,12 +49,13 @@ function setup(root) {
         tabs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.view === name)));
         notes.forEach(n => { n.hidden = n.dataset.viewNote !== name; });
         root.dataset.activeView = name;
-        if (!root.classList.contains('av-live')) { poster.src = `images/aegis-mk17/${name}.webp`; poster.alt = root.querySelector(`[data-view=${name}]`).textContent; }
+        if (!root.classList.contains('av-live')) { poster.src = `${root.dataset.posters}/${name}.webp`; poster.alt = root.querySelector(`[data-view=${name}]`).textContent; }
         replay.hidden = !v.play;
         if (!booted || !model) return;
-        boosters.forEach(b => { b.visible = v.boosters; });
+        for (const [n, g] of Object.entries(groups)) g.visible = !v.hide.includes(n);
         const snap = reduce.matches;
-        for (const k of Object.keys(CLIPS)) { goal[k] = v[k]; if (snap) pose[k] = v[k]; }           // the other mechanisms glide back to rest
+        // a mechanism that is set but not the one being replayed (Aegis: flaps already flipped at apogee) starts in that state; the others glide to their pose
+        for (const k of Object.keys(CLIPS)) { goal[k] = v[k]; if (snap || (v[k] && k !== v.play)) pose[k] = v[k]; }
         if (v.play && !snap) pose[v.play] = 0;                                                       // the chosen one plays from the start
         const box = new THREE.Box3().setFromObject(model);
         fly.from = { y: controls.target.y, d: camera.position.distanceTo(controls.target) };
@@ -75,11 +92,11 @@ function setup(root) {
         controls.addEventListener('change', kick);
         renderer.domElement.style.touchAction = 'pan-y';                       // vertical swipes keep scrolling the page (OrbitControls sets 'none')
         new ResizeObserver(resize).observe(stage);
-        const gltf = await new Promise((ok, no) => new GLTFLoader().load(url, ok, e => e.total && say(`${root.dataset.loadingText || 'Loading the 3D model…'} ${Math.round(e.loaded / e.total * 100)}%`), no)).catch(() => null);
+        const gltf = await fetchModel().catch(() => null);
         if (!gltf) return fail();
         model = gltf.scene; scene.add(model);
         const box = new THREE.Box3().setFromObject(model); height = box.max.y - box.min.y;
-        boosters = ['SideBoosterA', 'SideBoosterB'].map(n => model.getObjectByName(n)).filter(Boolean);
+        groups = Object.fromEntries(cfg.groups.map(n => [n, model.getObjectByName(n)]).filter(([, g]) => g));
         mixer = new THREE.AnimationMixer(model);
         for (const [k, name] of Object.entries(CLIPS)) {
             const clip = gltf.animations.find(c => c.name === name); if (!clip) continue;
@@ -91,6 +108,22 @@ function setup(root) {
         poster.hidden = true; root.classList.add('av-live');
         showView(view); fly.t = 1; camera.position.setLength(dist(height) * 1.0 + 0); controls.update();
         applyFly(1); kick();
+    }
+    // The file is a gzipped, meshopt-compressed GLB (Cloudflare does not compress .glb itself). If a server already
+    // decoded the gzip, the bytes start with "glTF" instead of 1f 8b and are parsed as they are.
+    async function fetchModel() {
+        const res = await fetch(url); if (!res.ok || !res.body) throw new Error('model ' + res.status);
+        const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), parts = []; let got = 0;
+        for (;;) {
+            const { done, value } = await reader.read(); if (done) break;
+            parts.push(value); got += value.length;
+            if (total) say(`${root.dataset.loadingText || 'Loading the 3D model…'} ${Math.min(100, Math.round(got / total * 100))}%`);
+        }
+        let buf = await new Blob(parts).arrayBuffer();
+        const head = new Uint8Array(buf, 0, 2);
+        if (head[0] === 0x1f && head[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+        return new Promise((ok, no) => loader.parse(buf, '', ok, no));
     }
     function grade(m) {                       // colours: lift the game's dim textures a little and keep paint from looking like bare metal
         m.traverse(o => {
@@ -133,17 +166,16 @@ function setup(root) {
 
     // the page keeps scrolling over the stage: a plain wheel is left alone, Ctrl + wheel zooms the model (same as the Mission Map)
     stage.addEventListener('wheel', e => { if (!e.ctrlKey) e.stopPropagation(); }, { capture: true, passive: true });
-    const sync = () => { visible = onScreen && tabShown; if (visible) { if (!booted && !lazyByHand()) boot(); else kick(); } };
+    const sync = () => { visible = onScreen && tabShown; if (visible) kick(); };
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }, { rootMargin: '200px' }).observe(root);
+    // start the download early; only a browser that asked to save data gets the button instead
+    new IntersectionObserver(([e], io) => {
+        if (!e.isIntersecting || booted) return;
+        if (navigator.connection && navigator.connection.saveData) loadBtn.hidden = false; else boot();
+        io.disconnect();
+    }, { rootMargin: '1500px' }).observe(root);
     document.addEventListener('visibilitychange', () => { tabShown = !document.hidden; sync(); });
     loadBtn.addEventListener('click', () => { onScreen = true; visible = tabShown; boot(); });
-    // phones and data savers pick when to spend the download
-    function lazyByHand() {
-        const saver = navigator.connection && navigator.connection.saveData;
-        const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700;
-        if (saver || phone) { loadBtn.hidden = false; return true; }
-        return false;
-    }
     showView('full');
-    window.__aegisViewer = { showView, state: () => ({ view, pose: { ...pose }, camera: camera && camera.position.toArray() }), scene: () => scene, look: (p, t) => { fly.t = 1; camera.position.set(...p); controls.target.set(...t); controls.update(); kick(); } };
+    (window.__viewers = window.__viewers || {})[root.dataset.showcase] = { showView, state: () => ({ view, pose: { ...pose }, camera: camera && camera.position.toArray() }), scene: () => scene, look: (p, t) => { fly.t = 1; camera.position.set(...p); controls.target.set(...t); controls.update(); kick(); } };
 }

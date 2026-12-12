@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Missions & Archive | Woody Space Agency</title>
     <script src="page-init.js?v=13"></script>
-    <script src="i18n.js?v=12"></script>
+    <script src="i18n.js?v=15"></script>
     <script src="ui-boot.js?v=1"></script>
     <link rel="stylesheet" href="intro.css?v=12">
     <script src="intro.js?v=14"></script>
@@ -15,6 +15,10 @@
     <link rel="stylesheet" href="assistant.css?v=2">
     <link rel="stylesheet" href="ui2.css?v=1">
     <script src="liquid-glass.js?v=26"></script>
+    <link rel="stylesheet" href="model-showcase.css?v=3">
+    <script type="importmap">
+        { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
     <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
@@ -74,6 +78,36 @@
         </div>
     </section>
 
+    <section id="astra-viewer-section">
+        <div class="container">
+            <h2>Astra-1 in 3D</h2>
+            <div class="av-card" id="astra-viewer" data-showcase="astra" data-posters="images/astra-1" data-model="models/astra-1.glb.gz" data-loading-text="Loading the 3D model…" data-fail-text="The 3D view is not available on this device. The pictures show the same views.">
+                <h3>Astra-1 Kerbin Space Telescope</h3>
+                <p class="av-lede">Astra-1 is WSA's space telescope, in a near-circular orbit about 561 km above Kerbin. The model is built from WSA's own craft file. Drag to turn it, pinch or hold Ctrl and scroll to zoom, and pick a view.</p>
+                <div class="av-tabs" role="group" aria-label="Choose a view">
+                    <button type="button" data-view="full" aria-pressed="true">Full stack</button>
+                    <button type="button" data-view="stowed" aria-pressed="false">Telescope stowed</button>
+                    <button type="button" data-view="deployed" aria-pressed="false">Telescope deployed</button>
+                </div>
+                <div class="av-stage">
+                    <img class="av-poster" src="images/astra-1/full.webp" alt="Full stack" width="565" height="703" loading="lazy">
+                    <p class="av-status" role="status"></p>
+                </div>
+                <div class="av-actions">
+                    <button type="button" class="av-tool" data-av-replay hidden>Replay</button>
+                    <button type="button" class="av-tool" data-av-spin aria-pressed="true">Auto-rotate</button>
+                    <button type="button" class="av-tool" data-av-load hidden>Load 3D model (4.5 MB)</button>
+                </div>
+                <div class="av-notes" aria-live="polite">
+                    <p data-view-note="full">The whole launch stack. The telescope sits inside the fairing, which is rebuilt from the shape saved in the craft file. The launch clamps and the tower that hung on them are left out.</p>
+                    <p data-view-note="stowed" hidden>The telescope after it separated from the launcher and the fairing was gone, with everything still folded.</p>
+                    <p data-view-note="deployed" hidden>About 30 minutes after separation, once the trajectory was nominal, the panels and everything else were deployed. All of them were fired with one action group: the solar panels, the dish and the whip antenna, the magnetometer boom, the survey scanner and the telescope doors. Press Replay to watch them open at the speed of the game's own animations.</p>
+                </div>
+                <p class="av-credit">Made from the craft file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock, Hullcam VDS, Station Parts Expansion Redux and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.</p>
+            </div>
+        </div>
+    </section>
+
     <section id="programs-note" class="archive-note">
         <div class="container">
             <h2>Reading the Records</h2>
@@ -102,10 +136,11 @@
         </div>
     </footer>
 
-    <script src="wsa-data.js?v=21"></script>
+    <script src="wsa-data.js?v=22"></script>
     <script src="navigation.js?v=18"></script>
     <script src="assistant.js?v=2"></script>
     <script src="features.js?v=9"></script>
     <script src="decorations.js?v=3"></script>
+    <script type="module" src="model-showcase.js?v=7"></script>
 </body>
 </html>

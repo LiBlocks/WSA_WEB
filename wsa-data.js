@@ -500,7 +500,7 @@ window.WSA = {
             summary: 'WSA\'s space telescope, in a near-circular orbit about 561 km above Kerbin in the current save.',
             aliases: ['Astra telescope', 'Astra-1'],
             specs: [['Orbit', '≈ 561 × 562 km round Kerbin (current save)']],
-            links: [{ label: 'Launch photo', href: 'gallery.html?album=astra-telescope' }],
+            links: [{ label: 'Launch photo', href: 'gallery.html?album=astra-telescope' }, { label: '3D model', href: 'missions-archive.html#astra-viewer' }],
             page: 'missions-archive.html#astra-telescope',
             evidence: ['Current save: vessel "Astra-1 Kerbin Space Telescope" (relay) ORBITING Kerbin 561 × 562 km; craft file of the same name']
         },
@@ -1549,6 +1549,7 @@ window.WSA = {
         { title: 'AutoLand Engineering',         href: 'autoland.html',                      type: 'Program',  keywords: 'kOS landing guidance V1.6 A1 A4 B1 V2.0 V2.1 V2.2 V2.3 V3.0 glide pad landing Kerbin rotation video' },
         { title: 'News',                         href: 'news.html',                          type: 'Page',     keywords: 'news latest updates announcements breakthrough' },
         { title: 'KGOSS Station',                href: 'kgoss.html',                         type: 'Program',  keywords: 'station KGOSS-1 KGOSS-3 Haven Seraph centrifuge orbit' },
+        { title: 'Astra-1 in 3D',               href: 'missions-archive.html#astra-viewer',  type: 'Mission',  keywords: 'Astra-1 Astra space telescope 3D model viewer fairing solar panels antenna deploy stowed deployed launch stack' },
         { title: 'Aegis Mk1.7 in 3D',            href: 'vehicles-programs.html#aegis-viewer', type: 'Program',  keywords: 'Aegis Mk1.7 3D model viewer blueprint landing stage legs catch hinges flap flip booster side boosters KGOSS-1 tug' },
         { title: 'Transfer Window Planner',      href: 'flight-dynamics.html#planner',       type: 'Tools',    keywords: 'transfer window planner porkchop launch window ejection angle phase angle Lambert interplanetary Duna Eve Jool' },
         { title: 'Flight Dynamics Center',       href: 'flight-dynamics.html',               type: 'Tools',    keywords: 'calculator tools orbit circular orbital speed period escape velocity Hohmann transfer delta-v rocket equation Isp TWR thrust weight mu gravitational parameter' },
