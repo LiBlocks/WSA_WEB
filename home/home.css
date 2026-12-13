@@ -1504,3 +1504,21 @@
         display: none;
     }
 }
+
+/* ---------- Where everything is now: one world per screen, the words beside it ---------- */
+.now { padding: 3rem 2rem; }
+.now-card { max-width: 30rem; margin: 0 auto 2rem; }
+.now-figure { margin: 0 0 0.3rem; line-height: 1; }
+.now-num { font-size: clamp(4rem, 11vw, 9rem); font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--accent); }
+.now-unit { display: block; font-size: 1.05rem; font-weight: 600; color: var(--text-secondary); }
+.now-card h3 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0.6rem 0 0.4rem; }
+.now-card h2 { margin-bottom: 0.4rem; }
+.now-lede { margin-bottom: 2.2rem; }
+/* 2.0: a full screen for each, so the camera has somewhere to travel; no panel, just words on space */
+:root.home-v2 .now { padding: 0; }
+:root.home-v2 .now-stop { display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 5rem clamp(1.2rem, 7vw, 7rem); }
+:root.home-v2 .now-card { max-width: 27rem; margin: 0; text-shadow: 0 0 18px rgb(3 5 12 / 0.95), 0 0 6px rgb(3 5 12 / 0.9); }
+:root.home-v2[data-theme="light"] .now-card { text-shadow: 0 0 16px rgb(238 242 248 / 0.95), 0 0 6px rgb(238 242 248 / 0.9); }
+:root.home-v2 .now-right { justify-content: flex-end; }
+:root.home-v2 .now-num { background: linear-gradient(175deg, var(--text-primary) 30%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+@media (max-width: 700px) { :root.home-v2 .now-stop { align-items: flex-end; padding: 4rem 1.2rem 3rem; } :root.home-v2 .now-right { justify-content: flex-start; } }

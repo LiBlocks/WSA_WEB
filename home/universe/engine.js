@@ -21,6 +21,7 @@ import { makeLayout } from './layout.js';
 import { CameraRig, Explorer } from './camera.js';
 import { Glass } from './glass.js';
 import { MOODS, POSES, SCROLL_PATH } from './environments.js';
+import { createFlights } from './flights.js';
 
 // Colours here are authored as display values; nothing is converted on the way out
 THREE.ColorManagement.enabled = false;
@@ -122,7 +123,8 @@ export class Universe {
         this.galaxy = createGalaxy(this.ctx, this.layout);
         this.effectsLayer = createEffects(this.ctx, this.system, this.stars);
         this.timings = { sky: Math.round(t1 - t0), layers: Math.round(performance.now() - t1) };
-        this.layers = [this.sky, this.stars, this.galaxy, this.system, this.effectsLayer];
+        this.flights = createFlights(this.ctx, this.system, this.rig);
+        this.layers = [this.sky, this.stars, this.galaxy, this.system, this.effectsLayer, this.flights];
         for (const l of this.layers) this.scene.add(l.object);
         this.explorer = new Explorer(this.rig, this);
 

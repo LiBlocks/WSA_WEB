@@ -82,7 +82,7 @@ function showError(title, text) {
     [ui.viewSystem, ui.viewInner, ui.viewFit, ui.follow].forEach(b => { b.disabled = true; });
 }
 try {
-    const { createScene } = await import('./scene.js?v=2');
+    const { createScene } = await import('./scene.js?v=3');
     try {
         scene = createScene({
             canvas: ui.canvas, stage: ui.stage, overlay: ui.overlay, reducedMotion: () => reduceMotion.matches,
@@ -265,9 +265,10 @@ function openMission(id, { returnTo, focus = true } = {}) {
     $('mm-replay-outcome').hidden = !m.outcome;
     $('mm-replay-summary').textContent = m.summary;
     $('mm-replay-note').textContent = m.replayNote || '';
-    $('mm-replay-route-kind').textContent = m.ghost ? 'Planned route only: not flown' : m.actual && m.actual.legs.length ? 'Schematic route' : 'No route recorded';
+    $('mm-replay-route-kind').textContent = m.ghost ? 'Planned route only: not flown' : m.actual && m.actual.legs.length ? (m.actual.legs.some(l => l.basis !== 'schematic') ? 'Modelled route' : 'Schematic route') : 'No route recorded';
     $('mm-replay-swatch').style.setProperty('--route', m.color);
     $('mm-replay-swatch').classList.toggle('is-planned', m.ghost);
+    $('mm-replay-swatch').classList.toggle('is-modelled', !m.ghost && !!m.actual && m.actual.legs.some(l => l.basis !== 'schematic'));
     $('mm-events').innerHTML = m.events.map((e, k) => `<li><button type="button" class="mm-step${e.kind ? ` is-${e.kind}` : ''}" data-event="${k}">
         <span class="mm-step-n">${k + 1}</span><span class="mm-step-title">${esc(e.title)}</span>
         ${e.kind === 'planned' ? '<span class="mm-basis is-planned">Planned</span>' : ''}</button></li>`).join('');

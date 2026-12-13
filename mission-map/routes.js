@@ -1,10 +1,12 @@
 // Mission Map: turns a mission record (mission-map-data.js) into drawable route geometry and a replay
 // timeline. Pure functions with no three.js, so they can be tested on their own.
 //
-// Routes are SCHEMATIC: each leg is a smooth curve between recorded places (an arc round the body or star
-// that both ends orbit), not a solved trajectory. The replay is a normalized mission sequence: every leg
-// takes the same time and every event gets the same pause, whatever the real durations were.
+// Legs are MODELLED trajectories (orbits.js): patched conics with burns, on the compressed map. They are not
+// recorded flight paths. A leg nothing records well enough to model is SCHEMATIC instead, a smooth curve between
+// the places. The replay is a normalized mission sequence: every leg takes the same time and every event gets the
+// same pause, whatever the real durations were.
 import { BODIES, body, place, position, dir, angleAbout, REGIONS } from './bodies.js';
+import * as orbit from './orbits.js';
 
 // Place altitudes, in body radii
 const ALT = { surface: 1, air: 1.12, apex: 1.4, low: 1.7, high: 2.2, near: 3.2 };
@@ -209,17 +211,106 @@ export function placeScale(p) {
     return Math.max(b.radius * p.r * 3.2, b.radius * (b.kind === 'moon' ? 9 : 6));
 }
 
-/** Build geometry for a route: { places, legs: [{ points, cum, length, center, radius, via }] } */
+/* ---------- Flying a route ---------- */
+
+const RAD = Math.PI / 180;
+const world = q => [q[0], q[2], -q[1]];          // orbital plane [u, v, height] → map [x, y, z]
+const onSurface = p => p.r <= 1.01;
+
+// Where each leg is flown from and to: { body, r (map units), angle (rad), surface } or solar orbit
+function stateOf(p) {
+    return { body: p.body, r: p.r * body(p.body).radius, angle: p.angle * RAD, surface: onSurface(p) };
+}
+
+// One leg as physical segments, or null when it cannot be modelled (it is then drawn schematically)
+function fly(from, to, next) {
+    if (to.solar) {
+        if (from.solar || from.surface || from.body !== to.from) return null;
+        // a short hop along the way (Kepler's asteroid): a slightly smaller orbit than the planet's, met half a lap on.
+        // A long way (FAMMOK-3): the orbit its record describes, out past Dres, stopped part of the way there
+        const inward = to.f < 0.2, far = inward ? body(from.body).orbit.r * 0.9 : body('dres').orbit.r * 1.1;
+        const sweep = inward ? Math.PI : to.f * Math.PI, left = orbit.depart(from.body, from.r, from.angle, far, sweep);
+        return { ...left, state: { solar: true, from: from.body, left, keepLoop: !inward } };
+    }
+    const R = body(to.body).radius, r = to.r * R;
+    const done = (leg, extra = {}) => ({ ...leg, state: { body: to.body, r, angle: leg.angle, surface: onSurface(to), ...extra } });
+    if (from.solar) {
+        if (from.from !== to.body) return null;
+        const home = orbit.comeHome(to.body, from.left, r);
+        if (to.alt !== 'air') {
+            home.segments.push(orbit.capture(to.body, r, home.angle));
+            home.angle += Math.PI * 1.25;
+        }
+        return done(home);
+    }
+    if (from.body !== to.body) {
+        // what happened round Jool is not recorded well enough to model
+        if (from.surface || onSurface(to) || [from.body, to.body].some(id => body(id).parent === 'jool')) return null;
+        const t = orbit.transfer(from.body, from.r, from.angle, to.body, r);
+        return t && done(t);
+    }
+    if (to.alt === 'apex') {
+        if (!from.surface || !next || next.body !== to.body) return null;
+        const hop = orbit.hop(to.body, from.angle, r, (next.relAngle || 45) * RAD);
+        return done(hop.up, { down: hop.down });
+    }
+    if (from.down) return done(from.down);
+    if (onSurface(to)) {
+        if (from.surface) return null;
+        return done(from.r <= R * 1.2 ? orbit.entry(to.body, from.r, from.angle) : orbit.descent(to.body, from.r, from.angle));
+    }
+    // surface to upper air is an atmospheric flight (FSX-3), not a climb to orbit
+    if (from.surface) return to.alt === 'air' ? null : done(orbit.ascent(to.body, from.angle, r));
+    if (to.station) return done(orbit.phasing(to.body, r, from.angle, place(to.station).angle * RAD));
+    return null;
+}
+
+// Joins a leg's segments into one line: cum holds each point's share of the leg's replay time
+function assemble(segments, arrive) {
+    const points = [], cum = [], burns = [];
+    let time = 0;
+    segments.forEach((seg, k) => {
+        if (seg.burn) burns.push({ label: seg.burn, at: time, pos: world(seg.points[0]) });
+        const n = seg.points.length - 1;
+        for (let i = k ? 1 : 0; i <= n; i++) { points.push(world(seg.points[i])); cum.push(time + seg.weight * i / n); }
+        time += seg.weight;
+    });
+    if (arrive) burns.push({ label: arrive, at: time, pos: points[points.length - 1] });
+    burns.forEach(b => { b.at /= time; });
+    const { center, radius } = measure(points);
+    return { points, cum, length: time, center, radius, burns, segments };
+}
+
+// Fly the places in order from `state`; returns the legs and the state after each one
+function flyLegs(places, specs, legsSpec, state) {
+    const legs = [], states = [state];
+    legsSpec.forEach((l, i) => {
+        const a = places[i], b = places[i + 1];
+        const flown = state && !l.via ? fly(state, b, places[i + 2]) : null;
+        if (flown) {
+            const leg = assemble(flown.segments, flown.arrive);
+            legs.push({ ...leg, via: null, basis: l.basis === 'documented' ? 'documented' : 'modelled', loop: flown.loop && flown.state.keepLoop ? flown.loop.points.map(world) : null });
+            places[i] = { ...a, pos: leg.points[0] };
+            places[i + 1] = { ...b, pos: leg.points[leg.points.length - 1] };
+            state = flown.state;
+        } else {
+            const from = i && legs[i - 1] ? { ...a, pos: legs[i - 1].points[legs[i - 1].points.length - 1] } : a;
+            const points = legPoints(from, b, l.via);
+            legs.push({ points, via: l.via || null, basis: 'schematic', burns: [], ...measure(points) });
+            state = b.solar ? null : stateOf(b);
+        }
+        states.push(state);
+    });
+    return { places, legs, states };
+}
+
+/** Build geometry for a route: { places, legs: [{ points, cum, length, center, radius, via, basis, burns }], states } */
 export function buildRoute(route) {
     if (!route) return null;
     const specs = [route.start, ...route.legs.map(l => l.to)];
     const places = resolvePlaces(specs);
     if (places.some(p => !p)) return null;
-    const legs = route.legs.map((l, i) => {
-        const points = legPoints(places[i], places[i + 1], l.via);
-        return { points, via: l.via || null, basis: l.basis === 'documented' ? 'documented' : 'schematic', ...measure(points) };
-    });
-    return { places, legs };
+    return flyLegs(places, specs, route.legs, places[0].solar ? null : stateOf(places[0]));
 }
 
 /** Build a planned branch that starts at a place of an actual route (or at its own start) */
@@ -227,21 +318,18 @@ export function buildPlanned(branch, actual) {
     const from = actual && branch.from !== undefined ? actual.places[branch.from] : null;
     if (branch.from !== undefined && !from) return null;
     const tail = branch.legs.map(l => l.to);
-    let places;
+    let places, state;
     if (from) {
         // Resolve the rest with the branch point pinned where the actual route has it
-        const pin = from.solar ? null : from.station || `${from.body}/${from.r}@${from.angle}`;
-        if (!pin) return null;
-        places = [from, ...resolvePlaces([pin, ...tail]).slice(1)];
+        const pin = from.station || `${from.body}/${from.r}@${from.angle}`;
+        places = [from, ...(from.solar ? resolvePlaces(tail) : resolvePlaces([pin, ...tail]).slice(1))];
+        state = actual.states[branch.from];
     } else {
         places = resolvePlaces([branch.start, ...tail]);
+        state = places[0] && !places[0].solar ? stateOf(places[0]) : null;
     }
     if (places.some(p => !p)) return null;
-    const legs = branch.legs.map((l, i) => {
-        const points = legPoints(places[i], places[i + 1], l.via);
-        return { points, via: l.via || null, ...measure(points) };
-    });
-    return { places, legs, label: branch.label || 'Intended route' };
+    return { ...flyLegs(places, tail, branch.legs, state), label: branch.label || 'Intended route' };
 }
 
 /** Point at a route position (0 … legs.length), evenly spaced along each leg */

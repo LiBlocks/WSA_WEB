@@ -33,10 +33,10 @@ export const BODIES = [
       look: { base: '#2d6fb3', accent: '#4f8a3c', pattern: 'earth', atmo: '#8fc5ff' }, note: 'Home of the Kerbal Space Center and WSA.' },
     { id: 'mun', name: 'Mun', kind: 'moon', parent: 'kerbin', radius: 1.1, orbit: { r: 10, angle: 75 },
       look: { base: '#8f9196', accent: '#5f6166', pattern: 'rock' } },
-    { id: 'minmus', name: 'Minmus', kind: 'moon', parent: 'kerbin', radius: 0.7, orbit: { r: 15.5, angle: 165, incl: 6 },
+    { id: 'minmus', name: 'Minmus', kind: 'moon', parent: 'kerbin', radius: 0.7, orbit: { r: 15.5, angle: 255, incl: 6 },
       look: { base: '#9fd8c4', accent: '#c8efe2', pattern: 'ice' } },
 
-    { id: 'duna', name: 'Duna', kind: 'planet', parent: 'kerbol', radius: 2.8, orbit: { r: 182, angle: 40 },
+    { id: 'duna', name: 'Duna', kind: 'planet', parent: 'kerbol', radius: 2.8, orbit: { r: 182, angle: 120 },
       look: { base: '#b5532f', accent: '#d98a5f', pattern: 'rock', atmo: '#e6a07a' } },
     { id: 'ike', name: 'Ike', kind: 'moon', parent: 'duna', radius: 0.95, orbit: { r: 7.5, angle: 210 },
       look: { base: '#6f6f73', accent: '#4c4c50', pattern: 'rock' } },

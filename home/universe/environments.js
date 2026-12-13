@@ -29,6 +29,18 @@ export const POSES = {
         narrow: { at: [-5, 1.8, 0.5], look: [0, 0, 1.2], fov: 46, shift: 0 } },
     about: { origin: 'kerbol', frame: 'kerbin', at: [-62, 64, 92], look: [6, 8, 0], fov: 48, shift: 0, orbits: 1.2,
         narrow: { at: [-70, 80, 120], look: [6, 8, 6], fov: 58, shift: 0 } },
+    // "Where everything is now": close on each world where WSA has something, high enough to see its orbit as an
+    // ellipse (universe/flights.js draws them). halo covers the orbit, so the whole of it stays beside the words.
+    nowKgoss: { origin: 'kerbin', frame: 'kerbin', at: [-3.3, -2.0, 2.1], look: [0, 0, 0], fov: 34, shift: 0.4, orbits: 0.15, subject: 'kerbin', halo: 1.45,
+        narrow: { at: [-5, -3, 3.2], look: [0, 0, -0.9], fov: 46, shift: 0 } },
+    nowAstra: { origin: 'kerbin', frame: 'kerbin', at: [3.6, -3.4, 4.0], look: [0, 0, 0], fov: 34, shift: -0.4, orbits: 0.15, subject: 'kerbin', halo: 2.05,
+        narrow: { at: [5, -5, 6], look: [0, 0, -1.2], fov: 48, shift: 0 } },
+    nowLuna: { origin: 'mun', frame: 'kerbin', at: [-0.95, -0.55, 0.6], look: [0, 0, 0], fov: 34, shift: 0.4, orbits: 0.1, subject: 'mun', halo: 1.55,
+        narrow: { at: [-1.5, -0.9, 1], look: [0, 0, -0.26], fov: 46, shift: 0 } },
+    nowOdysseus: { origin: 'duna', frame: 'duna', at: [-2.0, -1.1, 1.0], look: [0, 0, 0], fov: 34, shift: -0.4, orbits: 0.15, subject: 'duna', halo: 1.5,
+        narrow: { at: [-3.2, -1.7, 1.7], look: [0, 0, -0.6], fov: 46, shift: 0 } },
+    nowFammok: { origin: 'duna', frame: 'duna', at: [2.3, -1.0, 1.9], look: [0, 0, 0], fov: 34, shift: 0.4, orbits: 0.15, subject: 'duna', halo: 1.8,
+        narrow: { at: [3.6, -1.6, 3], look: [0, 0, -0.75], fov: 46, shift: 0 } },
 };
 
 // The homepage's sections, top to bottom, and where each one takes the camera (and its mood). `avoid` names the
@@ -38,6 +50,12 @@ export const SCROLL_PATH = [
     { section: '.hero', pose: 'home', mood: null, avoid: '.hero-logo, .hero h1, .hero-motto, .hero-subtitle, .hero-actions', floor: '.hero .featured-stats' },
     { section: '.latest-news', pose: 'news', mood: 'news', avoid: '.latest-news > .home-pane' },
     { section: '.overview', pose: 'engineering', mood: 'engineering', avoid: '.overview > .home-pane' },
+    { section: '#now-kgoss', pose: 'nowKgoss', mood: null, avoid: '#now-kgoss > .now-card' },
+    { section: '#now-astra', pose: 'nowAstra', mood: null, avoid: '#now-astra > .now-card' },
+    { section: '#now-luna', pose: 'nowLuna', mood: null, avoid: '#now-luna > .now-card' },
+    { section: '#now-odysseus', pose: 'nowOdysseus', mood: null, avoid: '#now-odysseus > .now-card' },
+    { section: '#now-fammok', pose: 'nowFammok', mood: null, avoid: '#now-fammok > .now-card' },
+    { section: '#now-worlds', pose: 'about', mood: 'missions', avoid: '#now-worlds > .now-card' },
     { section: '.featured-programs', pose: 'vehicles', mood: 'vehicles' },
     { section: '.quick-achievements', pose: 'missions', mood: 'missions', avoid: '.quick-achievements > .home-pane' },
     { section: '.cta-section', pose: 'about', mood: 'about' },

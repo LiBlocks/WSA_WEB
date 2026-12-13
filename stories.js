@@ -1,0 +1,297 @@
+// Scroll stories (Aegis, Astra-1) and the KGOSS module explorer. Put <div class="st" data-story="aegis|astra|kgoss">
+// on a page, or call mount() on one (the hangar pop-up does). The captions are ordinary text: without 3D they still read.
+import * as THREE from 'three';
+import { createStage, plume, clamp, smooth, lerp, reduced } from './stage3d.js';
+
+const UPPER = ['Stage2', 'Stage3', 'Payload', 'Fairing'], SIDES = ['SideBoosterA', 'SideBoosterB'];
+const STACK = ['Core', ...SIDES, ...UPPER];
+// what each caption shows. v carries over from the caption before; aim is what the camera frames.
+//   sides, sep, drop2, fair, tug, lift: how far each thing has moved (0..1); b2, b3, bc: engines lit; away: upper stages out of shot
+const ZERO = { sides: 0, sep: 0, drop2: 0, fair: 0, tug: 0, lift: 0, b2: 0, b3: 0, bc: 0, pad: 0, away: 0, flaps: 0, legs: 0, deploy: 0 };
+const FLIGHTS = {
+    aegis: {
+        url: 'models/aegis-stack.glb.gz',
+        credit: "Made from WSA's craft file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, Hullcam VDS, Airplane Plus, FreeIva, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.",
+        beats: [
+            { h: 'Aegis, fully loaded', p: 'WSA\'s heavy-payload test: three boosters side by side, two upper stages and a copy of the KGOSS tug on top.', aim: STACK, az: 0.5 },
+            { h: 'The side boosters let go', p: 'Only the middle core is a landing stage. Recovering the side boosters is planned for Mark II.', v: { sides: 1 }, aim: ['Core', ...UPPER], az: 0.75 },
+            { h: 'The top stages away', p: 'The core cuts loose and the upper stages fly on with the payload.', v: { sep: 1, b2: 1 }, aim: ['Core', ...UPPER], az: 1.0 },
+            { h: 'Second stage, done', p: 'It drops away and the next engine takes over.', v: { drop2: 1, b2: 0, b3: 1 }, aim: ['Stage3', 'Fairing'], az: 1.2 },
+            { h: 'The fairing opens', p: 'Out comes the test payload, a near-exact copy of the tug that brought a KGOSS-1 module home.', v: { fair: 1, b3: 0, tug: 1 }, aim: ['Stage3', 'Payload'], az: 1.5, zoom: 1.05 },
+            { h: 'Meanwhile, the booster flips', p: 'At the top of its arc, eight flaps turn right over to help it fly back down.', v: { away: 1, flaps: 1 }, aim: ['Core'], az: 2.1, zoom: 0.95 },
+            { h: 'Landing burn', p: 'AutoLand, WSA\'s own landing software, flies it down to the pad.', v: { lift: 1, bc: 1, pad: 1 }, aim: ['Core'], az: 2.5, el: 0.22, zoom: 1.25 },
+            { h: 'Four legs out', p: 'With AutoLand V2.3, an Aegis booster has touched down on its designated pad.', v: { lift: 0, bc: 0, legs: 1 }, aim: ['Core'], az: 2.9, el: 0.2, zoom: 0.9 },
+        ],
+    },
+    astra: {
+        url: 'models/astra-1.glb.gz',
+        credit: "Made from WSA's craft file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, Hullcam VDS, Kerbal Telemetry, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.",
+        beats: [
+            { h: 'Astra-1 rides an Aegis', p: 'WSA\'s space telescope leaves Kerbin, folded away inside the fairing on top of an Aegis.', aim: ['Launcher', 'Fairing'], az: 0.5 },
+            { h: 'The side boosters let go', p: 'The core flies on alone.', v: { sides: 1 }, aim: ['Core', 'Stage2', 'Stage3', 'Fairing'], az: 0.75 },
+            { h: 'The booster stages away', p: 'Its job is done. The upper stages carry the telescope onwards.', v: { sep: 1, b2: 1 }, aim: ['Core', 'Stage2', 'Stage3', 'Fairing'], az: 1.0 },
+            { h: 'How an Aegis comes home', p: 'The booster\'s engines light again for touchdown. WSA\'s records don\'t say whether this particular one landed.', v: { away: 1, b2: 0, lift: 1, bc: 1, pad: 1 }, aim: ['Core'], az: 1.5, el: 0.22, zoom: 1.25 },
+            { h: 'Six legs out', p: 'The legs unfold and the engines shut down.', v: { lift: 0, bc: 0, legs: 1 }, aim: ['Core'], az: 2.0, el: 0.2, zoom: 0.9 },
+            { h: 'Upstairs, one more drop', p: 'The second stage falls away and the last one finishes the climb.', v: { away: 0, drop2: 1, b3: 1 }, aim: ['Stage3', 'Fairing'], az: 2.4 },
+            { h: 'The fairing opens', p: 'The telescope sees space for the first time, still folded.', v: { fair: 1, b3: 0 }, aim: ['Payload'], az: 2.8 },
+            { h: 'Unfold', p: 'Panels, dishes and doors open. Today Astra-1 orbits about 561 × 562 km above Kerbin.', v: { deploy: 1, tug: 1 }, aim: ['Payload'], az: 3.4, zoom: 1.05 },
+        ],
+    },
+};
+const STATION = [
+    ['Whole station', 'KGOSS-1', 'Five docked modules in Kerbin orbit, about 200 × 204 km, with 38 crew. Pick a module, or click one.'],
+    ['Habitation', 'Habitation section', 'Living space for the station\'s crew.'],
+    ['Core', 'Station core', 'The first piece up. The others dock to it.'],
+    ['Haven', 'Seraph SPC-1 "Haven"', 'The crew rescue capsule. It stays docked, so there is always a way home.'],
+    ['Centrifuge', 'Centrifuge', 'About 43 tonnes, turning at 35 degrees a second.'],
+    ['Fuel', 'Fuel module', 'About 84 tonnes. A second matching tank is planned.'],
+];
+
+export function element(tag, className, parent, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+}
+function shell(host) {
+    host.replaceChildren();
+    host.classList.remove('st-failed');
+    const stage = element('div', 'st-stage', host);
+    const status = element('p', 'st-status', stage);
+    status.setAttribute('role', 'status');
+    return { stage, say: t => { status.textContent = t; }, fail: () => host.classList.add('st-failed') };
+}
+// wide stages put the words on the left, so the model sits right of centre; tall ones put the words underneath
+export function offset(camera, { w, h }) {
+    if (w > 700) camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
+    else camera.setViewOffset(w, h, 0, h * 0.16, w, h);
+}
+function distance(camera, box, { w }) {
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), wide = Math.max(box.x, box.z);
+    return Math.max(box.y / 2 / t, wide / 2 / (t * camera.aspect * (w > 700 ? 0.6 : 0.9))) * (w > 700 ? 1.18 : 1.45) + wide / 2;
+}
+
+function flight(host, def) {
+    const { stage, say, fail } = shell(host);
+    const beats = element('div', 'st-beats', host);
+    let state = { ...ZERO };
+    const list = def.beats.map(b => {
+        state = { ...state, ...b.v };
+        const card = element('div', 'st-card', element('section', 'st-beat', beats));
+        element('h3', '', card, b.h); element('p', '', card, b.p);
+        return { ...b, v: state, az: b.az || 0, el: b.el ?? 0.1, zoom: b.zoom || 1 };
+    });
+    element('p', 'st-credit', host, def.credit);
+    let apply, cam, at = 0, shown = -1;
+
+    // where the reader is, in captions: 2.5 is half way from the third to the fourth
+    function target() {
+        const s = stage.getBoundingClientRect(), mid = s.top + s.height / 2;
+        const c = [...beats.children].map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
+        let i = 0;
+        while (i < c.length - 1 && mid >= c[i + 1]) i++;
+        const f = i === c.length - 1 ? 0 : clamp((mid - c[i]) / (c[i + 1] - c[i]));
+        const t = i + smooth((f - 0.18) / 0.64);                  // hold near each caption, move in between
+        return reduced.matches ? Math.round(t) : t;
+    }
+
+    function setup({ gltf, model, scene, camera }) {
+        const node = n => model.getObjectByName(n);
+        const rest = new Map();
+        for (const n of [...SIDES, ...UPPER, 'Core']) { const o = node(n); if (o) rest.set(o, o.position.clone()); }
+        const panels = node('Fairing').children.map(o => ({ o, at: o.position.clone(), out: new THREE.Vector3(o.position.x, 0, o.position.z).normalize() }));
+        scene.updateMatrixWorld(true);
+        const boxOf = names => names.reduce((b, n) => { const o = node(n); return o ? b.expandByObject(o) : b; }, new THREE.Box3());
+        const sides = SIDES.map(n => { const o = node(n); const c = boxOf([n]).getCenter(new THREE.Vector3()).setY(0).normalize(); return { o, out: c }; });
+
+        const mixer = new THREE.AnimationMixer(model);
+        const clip = name => {
+            const c = THREE.AnimationClip.findByName(gltf.animations, name);
+            if (!c) return () => {};
+            const a = mixer.clipAction(c); a.play(); a.paused = true;
+            return f => { a.time = Math.min(clamp(f) * c.duration, c.duration - 5e-4); };
+        };
+        const legs = clip('LegsDeploy'), flaps = clip('FlapsFlip'), deploy = clip('PayloadDeploy');
+
+        // engines: hung under the lowest point of the stage that carries them, and carried with it
+        const fire = {};
+        const lit = (name, r, len) => {
+            const o = node(name), b = boxOf([name]), m = plume(r, len);
+            m.position.copy(o.worldToLocal(new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y + 0.4, (b.min.z + b.max.z) / 2)));
+            return [o, m];
+        };
+        const engines = { b2: lit('Stage2', 1.5, 13), b3: lit('Stage3', 1.4, 11), bc: lit('Core', 2.2, 11) };
+
+        legs(1); mixer.update(0); scene.updateMatrixWorld(true);
+        const coreBox = boxOf(['Core']);                              // legs out: the pad goes under the feet
+        legs(0); mixer.update(0);
+        const pad = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(11, 48), new THREE.MeshStandardMaterial({ color: 0x2a3142, roughness: 0.9, transparent: true }));
+        const ring = new THREE.Mesh(new THREE.RingGeometry(7.6, 8.2, 64), new THREE.MeshBasicMaterial({ color: 0xffb454, transparent: true }));
+        ring.position.z = 0.02; pad.add(disc, ring); pad.rotation.x = -Math.PI / 2; pad.position.y = coreBox.min.y - 0.1; scene.add(pad);
+
+        apply = v => {
+            for (const { o, out } of sides) {
+                o.position.copy(rest.get(o)).addScaledVector(out, v.sides * 15); o.position.y -= v.sides * v.sides * 34;
+                o.visible = v.sides < 0.999;
+            }
+            for (const n of UPPER) {
+                const o = node(n); if (!o) continue;
+                o.position.copy(rest.get(o)); o.position.y += v.sep * 24;
+                o.visible = v.away < 0.5;
+            }
+            const s2 = node('Stage2'); s2.position.y -= v.drop2 * 40; s2.visible = s2.visible && v.drop2 < 0.999;
+            for (const p of panels) {
+                p.o.position.copy(p.at).addScaledVector(p.out, v.fair * 14); p.o.position.y -= v.fair * v.fair * 16;
+                p.o.visible = v.fair < 0.999;
+            }
+            const payload = node('Payload');
+            payload.position.y += v.tug * 9; payload.visible = payload.visible && v.fair > 0.02;      // tucked inside until the fairing opens
+            const core = node('Core'); core.position.copy(rest.get(core)); core.position.y += v.lift * 13;
+            for (const [k, m] of Object.entries(fire)) { m.visible = v[k] > 0.02; m.scale.y = Math.max(0.01, v[k]); }
+            disc.material.opacity = ring.material.opacity = v.pad; pad.visible = v.pad > 0.01;
+            legs(v.legs); flaps(v.flaps); deploy(v.deploy); mixer.update(0);
+        };
+        // each caption's framing, measured with everything posed as that caption has it
+        for (const b of list) {
+            apply(b.v); scene.updateMatrixWorld(true);
+            const box = boxOf(b.aim);
+            b.center = box.getCenter(new THREE.Vector3()); b.size = box.getSize(new THREE.Vector3());
+        }
+        for (const [k, [o, m]] of Object.entries(engines)) { o.add(m); fire[k] = m; }
+        apply(list[0].v);
+        cam = camera;
+        at = target(); shown = -1;
+    }
+
+    const center = new THREE.Vector3(), size = new THREE.Vector3();
+    function frame(dt) {
+        const want = target();
+        at = reduced.matches || Math.abs(want - at) < 0.002 ? want : at + (want - at) * Math.min(1, dt * 7);
+        if (at !== shown) {
+            shown = at;
+            const i = Math.min(list.length - 2, Math.floor(at)), f = at - i, a = list[i], b = list[i + 1];
+            const v = {};
+            for (const k in ZERO) v[k] = lerp(a.v[k], b.v[k], f);
+            apply(v);
+        }
+        const i = Math.min(list.length - 2, Math.floor(at)), f = at - i, a = list[i], b = list[i + 1];
+        center.lerpVectors(a.center, b.center, f); size.lerpVectors(a.size, b.size, f);
+        const s = three.size(), d = distance(cam, size, s) * lerp(a.zoom, b.zoom, f), az = lerp(a.az, b.az, f), el = lerp(a.el, b.el, f);
+        cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d).add(center);
+        cam.lookAt(center); offset(cam, s);
+        return at !== want;
+    }
+
+    const three = createStage(stage, { url: def.url, setup, frame, say, fail });
+    const moved = () => { if (host.closest('dialog') || !document.body.classList.contains('dialog-open')) three.kick(); };
+    document.addEventListener('scroll', moved, { capture: true, passive: true });      // capture: a pop-up scrolls itself
+    addEventListener('resize', moved);
+    return () => { document.removeEventListener('scroll', moved, { capture: true }); removeEventListener('resize', moved); three.dispose(); };
+}
+
+// The station model taken apart into its modules: framing, lighting one of them, and the centrifuge's turn.
+export function stationRig({ gltf, model, scene }) {
+    const groups = [0, 1, 2, 3, 4].map(i => model.getObjectByName('Module' + i));
+    // modules share materials; each gets its own copy so one can be lit while the rest are dimmed
+    const skins = groups.map(g => {
+        const own = new Map();
+        g.traverse(o => {
+            if (!o.isMesh) return;
+            if (!own.has(o.material)) own.set(o.material, o.material.clone());
+            o.material = own.get(o.material);
+        });
+        return [...own.values()];
+    });
+    scene.updateMatrixWorld(true);
+    const boxes = [model, ...groups].map(o => new THREE.Box3().setFromObject(o));
+    const mixer = new THREE.AnimationMixer(model);
+    const spin = THREE.AnimationClip.findByName(gltf.animations, 'Spin');
+    const spinning = !!spin && !reduced.matches;
+    if (spinning) mixer.clipAction(spin).play();
+    return {
+        groups, boxes, spinning, turn: dt => { if (spinning) mixer.update(dt); },
+        light(i) { skins.forEach((list, k) => list.forEach(m => { m.color.setScalar(i && k !== i - 1 ? 0.14 : 1); m.envMapIntensity = i && k !== i - 1 ? 0.12 : 1; })); },
+        // where the camera goes for chip i (0 = all of it): a module is seen from the side it sticks out on
+        view(i, camera, size) {
+            const at = boxes[i].getCenter(new THREE.Vector3()), out = at.clone().sub(boxes[0].getCenter(new THREE.Vector3()));
+            return { at, dist: distance(camera, boxes[i].getSize(new THREE.Vector3()), size) * (i ? 1.5 : 1.05), az: i ? Math.atan2(out.x * 0.8 + 6, out.z * 0.8 + 16) : 0.3, el: 0.3 };
+        },
+    };
+}
+
+/** Which module a click at (x, y) of the canvas rectangle r lands on, as a chip number; 0 for empty space. */
+export function moduleAt(rig, camera, r, x, y) {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), camera);
+    let o = ray.intersectObjects(rig.groups, true)[0]?.object;
+    while (o && !rig.groups.includes(o)) o = o.parent;
+    return o ? rig.groups.indexOf(o) + 1 : 0;
+}
+
+/** The card and the module buttons of the explorer, inside `parent`. */
+export function moduleControls(parent, onPick) {
+    const card = element('div', 'st-card', parent);
+    card.setAttribute('aria-live', 'polite');
+    const title = element('h3', '', card), text = element('p', '', card);
+    const chips = element('div', 'st-chips', parent);
+    chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Choose a module');
+    const show = i => {
+        [...chips.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        title.textContent = STATION[i][1]; text.textContent = STATION[i][2];
+    };
+    STATION.forEach(([label], i) => { const b = element('button', '', chips, label); b.type = 'button'; b.addEventListener('click', () => { show(i); onPick(i); }); });
+    show(0);
+    return show;
+}
+
+function station(host) {
+    const { stage, say, fail } = shell(host);
+    host.classList.add('st-explore');
+    let chosen = 0, cam, rig, goal, now, drag = null, spun = 0;
+    const show = moduleControls(stage, i => { chosen = i; spun = 0; aim(); });
+    function aim(jump) {
+        if (!rig) return;
+        rig.light(chosen);
+        goal = rig.view(chosen, cam, three.size());
+        if (jump) now = { ...goal, at: goal.at.clone() };
+        three.kick();
+    }
+    function setup(ctx) {
+        cam = ctx.camera; rig = stationRig(ctx);
+        stage.addEventListener('pointerdown', e => { if (e.target.tagName === 'CANVAS') drag = { x: e.clientX, y: e.clientY, spun, moved: false }; });
+        stage.addEventListener('pointermove', e => {
+            if (!drag) return;
+            if (Math.abs(e.clientX - drag.x) > 5) drag.moved = true;
+            if (drag.moved) { spun = drag.spun - (e.clientX - drag.x) * 0.008; three.kick(); }
+        });
+        stage.addEventListener('pointercancel', () => { drag = null; });
+        stage.addEventListener('pointerup', e => {
+            const was = drag; drag = null;
+            if (!was || was.moved || Math.abs(e.clientY - was.y) > 5) return;
+            chosen = moduleAt(rig, cam, e.target.getBoundingClientRect(), e.clientX, e.clientY);
+            spun = 0; show(chosen); aim();
+        });
+        queueMicrotask(() => aim(true));                             // once the stage has its size
+    }
+    function frame(dt) {
+        if (!now) return true;
+        const k = reduced.matches ? 1 : Math.min(1, dt * 5), az = goal.az + spun;
+        now.at.lerp(goal.at, k); now.dist = lerp(now.dist, goal.dist, k); now.az = lerp(now.az, az, k); now.el = lerp(now.el, goal.el, k);
+        cam.position.set(Math.sin(now.az) * Math.cos(now.el), Math.sin(now.el), Math.cos(now.az) * Math.cos(now.el)).multiplyScalar(now.dist).add(now.at);
+        cam.lookAt(now.at); offset(cam, three.size());
+        rig.turn(dt);
+        return rig.spinning || Math.abs(now.dist - goal.dist) > 0.05 || Math.abs(now.az - az) > 0.002 || now.at.distanceTo(goal.at) > 0.02;
+    }
+    const three = createStage(stage, { url: 'models/kgoss-1.glb.gz', setup, frame, say, fail, fps: 30 });
+    element('p', 'st-credit', host, "Made from WSA's save file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, FreeIva and RasterPropMonitor. Unofficial fan content.");
+    return () => three.dispose();
+}
+
+/** Builds the story named on the element (data-story) and returns a function that takes it down again. */
+export function mount(host) {
+    const name = host.dataset.story;
+    return name === 'kgoss' ? station(host) : flight(host, FLIGHTS[name]);
+}
+for (const host of document.querySelectorAll('[data-story]')) if (!host.closest('dialog')) mount(host);

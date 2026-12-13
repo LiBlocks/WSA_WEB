@@ -1,10 +1,9 @@
 // Craft showcases (Aegis Mk1.7, Astra-1): lazy-loaded 3D viewers. Models are made from WSA's own craft files, see /models.
 // Starts loading when the card is about a screen away (so the model is usually ready on arrival); renders only while visible and while something moves.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadGlb } from './load-glb.js';
 
 // One entry per showcase card (data-showcase="..."). A view poses the mechanisms (0..1 of their real clip), hides node groups and frames the camera.
 const BOOSTERS = ['SideBoosterA', 'SideBoosterB'];
@@ -109,21 +108,9 @@ function setup(root, cfg) {
         showView(view); fly.t = 1; camera.position.setLength(dist(height) * 1.0 + 0); controls.update();
         applyFly(1); kick();
     }
-    // The file is a gzipped, meshopt-compressed GLB (Cloudflare does not compress .glb itself). If a server already
-    // decoded the gzip, the bytes start with "glTF" instead of 1f 8b and are parsed as they are.
-    async function fetchModel() {
-        const res = await fetch(url); if (!res.ok || !res.body) throw new Error('model ' + res.status);
-        const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), parts = []; let got = 0;
-        for (;;) {
-            const { done, value } = await reader.read(); if (done) break;
-            parts.push(value); got += value.length;
-            if (total) say(`${root.dataset.loadingText || 'Loading the 3D model…'} ${Math.min(100, Math.round(got / total * 100))}%`);
-        }
-        let buf = await new Blob(parts).arrayBuffer();
-        const head = new Uint8Array(buf, 0, 2);
-        if (head[0] === 0x1f && head[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-        const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-        return new Promise((ok, no) => loader.parse(buf, '', ok, no));
+    function fetchModel() {
+        const text = root.dataset.loadingText || 'Loading the 3D model…';
+        return loadGlb(url, done => say(`${text} ${Math.round(done * 100)}%`));
     }
     function grade(m) {                       // colours: lift the game's dim textures a little and keep paint from looking like bare metal
         m.traverse(o => {
@@ -137,8 +124,8 @@ function setup(root, cfg) {
         renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); kick();
     }
     function applyFly(k) {
-        const e = k * k * (3 - 2 * k), y = fly.from.y + (fly.to.y - fly.from.y) * e, d = fly.from.d + (fly.to.d - fly.from.d) * e;
-        controls.target.y = y;
+        const e = k * k * (3 - 2 * k), d = fly.from.d + (fly.to.d - fly.from.d) * e;
+        controls.target.y = fly.from.y + (fly.to.y - fly.from.y) * e;
         const dir = camera.position.clone().sub(controls.target).normalize(); camera.position.copy(controls.target).addScaledVector(dir, d);
     }
     function frame(dt) {
@@ -156,7 +143,7 @@ function setup(root, cfg) {
     }
     let last = 0;
     function loop(now) {
-        raf = 0; if (!visible || !renderer) { running = false; return; }
+        raf = 0; if (!visible || !renderer || document.body.classList.contains('dialog-open')) { running = false; return; }
         const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now;
         const more = frame(dt);
         renderer.render(scene, camera);
@@ -175,6 +162,7 @@ function setup(root, cfg) {
         io.disconnect();
     }, { rootMargin: '1500px' }).observe(root);
     document.addEventListener('visibilitychange', () => { tabShown = !document.hidden; sync(); });
+    document.addEventListener('close', () => kick(), true);                                   // a pop-up over the page was closed
     loadBtn.addEventListener('click', () => { onScreen = true; visible = tabShown; boot(); });
     showView('full');
     (window.__viewers = window.__viewers || {})[root.dataset.showcase] = { showView, state: () => ({ view, pose: { ...pose }, camera: camera && camera.position.toArray() }), scene: () => scene, look: (p, t) => { fly.t = 1; camera.position.set(...p); controls.target.set(...t); controls.update(); kick(); } };

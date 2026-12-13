@@ -3,9 +3,10 @@
 //   VEHICLE       the simulation values (mass, thrust, geometry). They are ILLUSTRATIVE game values chosen to
 //                 make a fair, flyable landing. They are not the dimensions, masses or engine figures of
 //                 WSA's real Aegis booster, which this page does not claim to know.
-//   createModel   the 3D model factory. The first release draws a placeholder booster from simple shapes.
+//   createModel   the 3D model factory: WSA's Aegis Mk1.7 landing stage (the middle core, built from the craft
+//                 file), with a booster of simple shapes shown until it loads, or instead if it cannot.
 //
-// Replacing the placeholder with a finished Aegis model
+// The handle the model factory returns
 //   The game never looks inside the model. world.js only calls createModel(THREE, mats) and then uses the
 //   handle it returns:
 //     group            THREE.Object3D whose origin is the centre of the base of the booster (where the
@@ -13,10 +14,8 @@
 //     setLegs(f)       0 = stowed, 1 = deployed and locked (the physics deploys them automatically)
 //     setEngine(p, t)  engine power 0–1 and the time in seconds, to animate the exhaust
 //     dispose()        frees its geometry and materials
-//   A model made in Blender (or similar) can be exported as glTF into images/games/aegis-landing/ and loaded
-//   by a new factory with the same four members (three.js's GLTFLoader would then need adding to
-//   vendor/three/addons). Its legs should be separate nodes so setLegs can swing them, and its feet should
-//   sit VEHICLE.legSpan from the axis so touchdowns look the way the physics computes them.
+//   The real model's size is close to the illustrative one below (26.5 m from feet to nose, feet 4.4 m from the
+//   axis), so it is drawn at its true size and the physics is unchanged.
 
 export const VEHICLE = Object.freeze({
     // Mass and propulsion (illustrative)
@@ -37,6 +36,37 @@ export const VEHICLE = Object.freeze({
     crashSpeed: 10,         // m/s: faster than this into the ground and the legs cannot save it
 });
 
+/* ---------- The real model ---------- */
+
+const MODEL_URL = new URL('../models/aegis-mk17.glb.gz', import.meta.url).href;
+const BELL_DROP = 1.7;      // m: the unfolded feet reach this far below the engine bells
+// Three of the landing stage's nine engines are lit, to match the game's three landing engines
+const LIT = [[0, 0], [1, -1], [-1, 1]];      // x, z in metres from the axis
+
+/** The Aegis Mk1.7 landing stage from the model file: side boosters hidden, flaps flipped, legs posed by setLegs. */
+async function loadCore(THREE) {
+    const { loadGlb } = await import('../load-glb.js');
+    const gltf = await loadGlb(MODEL_URL);
+    const root = gltf.scene;
+    for (const name of ['SideBoosterA', 'SideBoosterB']) { const o = root.getObjectByName(name); if (o) o.visible = false; }
+    root.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        for (const mat of [].concat(o.material)) { mat.metalness = Math.min(mat.metalness, 0.25); mat.roughness = Math.max(mat.roughness, 0.45); }
+    });
+    const mixer = new THREE.AnimationMixer(root);
+    const pose = name => {
+        const clip = THREE.AnimationClip.findByName(gltf.animations, name);
+        const action = mixer.clipAction(clip);
+        action.play();
+        action.paused = true;
+        return f => { action.time = Math.min(f * clip.duration, clip.duration - 5e-4); mixer.update(0); };
+    };
+    pose('FlapsFlip')(1);       // flipped at apogee, before the landing begins
+    return { root, legs: pose('LegsDeploy') };
+}
+
 /* ---------- Placeholder model ---------- */
 
 function textTexture(THREE, text, w, h, font, color) {
@@ -56,8 +86,8 @@ function textTexture(THREE, text, w, h, font, color) {
     return t;
 }
 
-/** The procedural placeholder booster: white body, dark interstage, grid fins, three engines, four legs. */
-export function createModel(THREE, plume) {
+/** The placeholder booster: white body, dark interstage, grid fins, three engines, four legs. */
+function createPlaceholder(THREE, plume) {
     const V = VEHICLE;
     const std = o => new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.15, ...o });
     const m = {
@@ -168,6 +198,44 @@ export function createModel(THREE, plume) {
             for (const p of parts) p.geometry.dispose();
             bellGeo.dispose();
             for (const mat of Object.values(m)) { if (mat.map) mat.map.dispose(); mat.dispose(); }
+        },
+    };
+}
+
+export function createModel(THREE, plume) {
+    const stand = createPlaceholder(THREE, plume);
+    const group = new THREE.Group();
+    group.add(stand.group);
+    let core = null, legs = 0, gone = false;
+    function setLegs(f) {
+        legs = Math.min(1, Math.max(0, f));
+        stand.setLegs(legs);
+        if (!core) return;
+        core.legs(legs);
+        core.root.position.y = BELL_DROP * legs;             // feet, not bells, meet the ground once they are out
+        stand.plumes.forEach(p => { p.position.y = BELL_DROP * legs; });
+    }
+    loadCore(THREE).then(loaded => {
+        if (gone) return;
+        core = loaded;
+        stand.plumes.forEach((p, i) => { group.add(p); p.position.set(LIT[i][0], 0, LIT[i][1]); });
+        group.remove(stand.group);
+        group.add(core.root);
+        setLegs(legs);
+    }).catch(err => console.warn('Aegis model not loaded, keeping the simple one:', err));
+
+    return {
+        group,
+        setLegs,
+        setEngine: stand.setEngine,
+        dispose() {
+            gone = true;
+            stand.dispose();
+            if (core) core.root.traverse(o => {
+                if (!o.isMesh) return;
+                o.geometry.dispose();
+                for (const mat of [].concat(o.material)) { if (mat.map) mat.map.dispose(); mat.dispose(); }
+            });
         },
     };
 }

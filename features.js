@@ -64,8 +64,10 @@
     function createDialog(className) {
         const dialog = document.createElement('dialog');
         dialog.className = `wsa-dialog ${className}`;
+        let pressed = null;
+        dialog.addEventListener('pointerdown', e => { pressed = e.target; });
         dialog.addEventListener('click', e => {
-            if (e.target === dialog || e.target.closest('a[href]') || e.target.closest('.dialog-close')) dialog.close();
+            if ((e.target === dialog && pressed === dialog) || e.target.closest('a[href]') || e.target.closest('.dialog-close')) dialog.close();
         });
         dialog.addEventListener('close', () => {
             if (!document.querySelector('dialog[open]')) document.body.classList.remove('dialog-open');
@@ -335,9 +337,15 @@
             if (related) open(related.dataset.id);
         });
 
+        let takeDown = null;                       // the 3D story in the pop-up, if one is running
+        const stopStory = () => { if (takeDown) takeDown(); takeDown = null; };
+        dialog.addEventListener('close', stopStory);
+
         function open(id) {
             const v = vehiclesById.get(id);
             if (!v) return;
+            stopStory();
+            dialog.classList.toggle('has-story', !!v.story);
             const status = statusOf(v.status);
             const related = (v.related || []).map(r => vehiclesById.get(r)).filter(Boolean);
             const links = [
@@ -355,7 +363,7 @@
                     <button type="button" class="icon-button dialog-close" aria-label="Close">${ICONS.close}</button>
                 </div>
                 <div class="dialog-body">
-                    ${vehicleVisual(v)}
+                    ${v.story ? `<div class="st" data-story="${esc(v.story)}"></div>` : vehicleVisual(v)}
                     <p class="dialog-status">${badge(v.status)}<span>${esc(status.description)}</span></p>
                     ${v.summary ? `<p class="dialog-summary">${esc(v.summary)}</p>` : ''}
                     <h3>Documented specifications</h3>
@@ -376,6 +384,8 @@
             showDialog(dialog);
             dialog.scrollTop = 0;
             dialog.querySelector('.dialog-close').focus();
+            const host = dialog.querySelector('.st');
+            if (host) import('./stories.js?v=1').then(m => { if (host.isConnected && dialog.open && !takeDown) takeDown = m.mount(host); });
         }
 
         window.WSAHangar = { open };

@@ -439,7 +439,7 @@ export function createScene({ canvas, stage, overlay, reducedMotion, hooks }) {
         const legs = [];
         if (main && !model.ghost) {
             main.legs.forEach(l => {
-                const ghost = line(l.points, mats.ghost), bright = line(l.points, l.basis === 'documented' ? mats.documented : mats.schematic);
+                const ghost = line(l.points, mats.ghost), bright = line(l.points, l.basis === 'schematic' ? mats.schematic : mats.documented);
                 group.add(ghost, bright);
                 legs.push({ bright, leg: l, segments: l.points.length - 1 });
             });
@@ -459,9 +459,11 @@ export function createScene({ canvas, stage, overlay, reducedMotion, hooks }) {
             const last = main.places[main.places.length - 1];
             const c = last.solar ? [0, 0, 0] : position(last.body);
             const r = Math.hypot(last.pos[0] - c[0], last.pos[2] - c[2]);
-            const pts = circle(c, r, 160);
-            pts.push(pts[0]);
-            endRing = line(pts.map(p => [p[0], last.pos[1], p[2]]), mats.end);
+            // an orbit round Kerbol that the leg only got part of the way round is an ellipse: draw that one
+            const pts = main.legs.length && main.legs[main.legs.length - 1].loop;
+            const ring = pts || circle(c, r, 160).map(p => [p[0], last.pos[1], p[2]]);
+            if (!pts) ring.push(ring[0]);
+            endRing = line(ring, mats.end);
             endRing.visible = false;
             group.add(endRing);
         }
@@ -478,12 +480,22 @@ export function createScene({ canvas, stage, overlay, reducedMotion, hooks }) {
             el.dataset.event = k;
             markers.push({ el, at: e.at, world: pos, events: [k], screen: null });
         });
+        // Where the engine burns: a dot each, appearing as the craft gets there, with the latest one named
+        const burns = [];
+        if (main && !model.ghost) main.legs.forEach((l, i) => (l.burns || []).forEach(b => {
+            const el = document.createElement('div');
+            el.className = 'mm-burn';
+            el.appendChild(document.createElement('span')).textContent = b.label;
+            el.hidden = true;
+            overlay.appendChild(el);
+            burns.push({ el, at: i + b.at, world: b.pos });
+        }));
         const craft = document.createElement('div');
         craft.className = `mm-craft${model.ghost ? ' is-ghost' : ''}`;
         craft.style.setProperty('--route', model.color);
         overlay.appendChild(craft);
         scene.add(group);
-        route = { model, main, group, mats, legs, tags, endRing, markers, craft, craftWorld: main ? pointAt(main, 0) : null, routePos: 0, current: -1, focus: [] };
+        route = { model, main, group, mats, legs, tags, endRing, markers, burns, craft, craftWorld: main ? pointAt(main, 0) : null, routePos: 0, current: -1, focus: [] };
         dirty = true;
     }
 
@@ -494,6 +506,7 @@ export function createScene({ canvas, stage, overlay, reducedMotion, hooks }) {
         Object.values(route.mats).forEach(m => { m.dispose(); lineMaterials.delete(m); });
         route.tags.forEach(t => t.el.remove());
         route.markers.forEach(m => m.el.remove());
+        route.burns.forEach(b => b.el.remove());
         route.craft.remove();
         focusRings.forEach(r => { r.hidden = true; });
         route = null;
@@ -558,6 +571,15 @@ export function createScene({ canvas, stage, overlay, reducedMotion, hooks }) {
             m.el.classList.toggle('is-behind', hidden(m.world));
             m.el.classList.toggle('is-current', now);
             m.el.dataset.event = m.events[0];
+        });
+        const done = route.burns.filter(b => b.at <= route.routePos + 1e-6), latest = done[done.length - 1];
+        route.burns.forEach(b => {
+            const s = project(b.world);
+            b.el.hidden = s.behind || !done.includes(b);
+            if (b.el.hidden) return;
+            b.el.style.transform = `translate(${s.x}px, ${s.y}px)`;
+            b.el.classList.toggle('is-latest', b === latest);
+            b.el.classList.toggle('is-behind', hidden(b.world));
         });
         route.tags.forEach(t => {
             const s = project(t.world);

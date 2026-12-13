@@ -52,6 +52,7 @@ window.WSA = {
      *   note          caveat shown under the specs
      *   image         optional photo path (e.g. 'images/vehicles/aegis.png'); a schematic is shown otherwise
      *   page          main project page link
+     *   story         name of its 3D story in stories.js, shown in the pop-up instead of the picture
      *   links         [{ label, href }] related missions or pages
      *   related       ids of related vehicles
      *   evidence, verify   INTERNAL ONLY, never shown on the site: where a fact comes from (save files,
@@ -63,6 +64,7 @@ window.WSA = {
         {
             id: 'aegis',
             name: 'Aegis',
+            story: 'aegis',
             designation: 'AEGIS',
             category: 'launch-vehicles',
             program: 'Aegis',
@@ -396,6 +398,7 @@ window.WSA = {
         {
             id: 'kgoss-1',
             name: 'KGOSS-1',
+            story: 'kgoss',
             designation: 'KGOSS-1',
             category: 'station',
             program: 'KGOSS',
@@ -492,6 +495,7 @@ window.WSA = {
         {
             id: 'astra-1',
             name: 'Astra-1 Kerbin Space Telescope',
+            story: 'astra',
             designation: 'ASTRA-1',
             category: 'station',
             program: 'Astra telescope',
@@ -738,7 +742,7 @@ window.WSA = {
      *  - A save file's name is a clue, not evidence: a mission does not get an event because a save is called
      *    "landing". Save names and other investigation notes go in the internal `evidence` and `verify`
      *    fields, which are never shown on the site.
-     *  - No route is a measured trajectory: map legs are schematic curves between recorded places, and the
+     *  - No route is a measured trajectory: map legs are modelled from the recorded places (mission-map/orbits.js), and the
      *    replay is a sequence, not real elapsed time. Intended routes go in `planned`, never in `route`.
      *  - Dates: none are recorded. Game times in the saves are not calendar dates.
      *
@@ -888,7 +892,7 @@ window.WSA = {
                 { at: 5, title: 'Return from the Mun', basis: 'site', source: 'archive',
                   text: 'WSA\'s archive credits FAMMOK-1 with returning from the Mun. How it came home is not recorded.' }
             ],
-            replayNote: 'Every leg is schematic: Kerbin orbit and the Mun landing are recorded, the rest is not.',
+            replayNote: 'Kerbin orbit and the Mun landing are recorded. The flight paths are modelled on orbital mechanics, not recorded.',
             notes: ['Flown in an earlier save that used a different set of mods from the current one.'],
             links: [{ label: 'FAMMOK program', href: 'missions-archive.html#fammok' }],
             evidence: ['See the fammok-1 vehicle record'],
@@ -915,7 +919,7 @@ window.WSA = {
                 { at: 6, kind: 'decision', title: 'Landing on the Mun', basis: 'save', source: 'save',
                   text: 'Its flag on the Mun reads: "Second landing on Mun, wanted a gravity assist from a Minmus mission but decided to land."' }
             ],
-            replayNote: 'Every leg is schematic. What FAMMOK-2 did after the Mun landing is not recorded.',
+            replayNote: 'The flight paths are modelled on orbital mechanics, not recorded. What FAMMOK-2 did after the Mun landing is not recorded.',
             links: [{ label: 'FAMMOK program', href: 'missions-archive.html#fammok' }],
             evidence: ['Flags "First WSA Minmus landing" and "WSA second landing on Mum"; saves "fammok 2 min good landing", "fam2 flag plant", "fam 2 mum flag" show Fammok 2 landed on Minmus and the Mun (2 crew)']
         },
@@ -941,14 +945,14 @@ window.WSA = {
                   text: 'It arrived in an orbit of about 258 × 260 km round Duna.' },
                 { at: 2, kind: 'decision', title: 'Landing attempted without the margin to return', basis: 'operator', source: 'operator',
                   text: 'About 2,300 m/s of delta-v was left: not enough to land on Duna and come home. The landing was attempted anyway.' },
-                { at: 2.5, title: 'Parachute problem', basis: 'site', source: 'archive',
+                { at: 2.9, title: 'Parachute problem', basis: 'site', source: 'archive',
                   text: 'WSA\'s archive records that the parachute malfunctioned or under-performed during the descent.' },
                 { at: 3, title: 'First WSA landing on Duna', basis: 'save', source: 'save',
                   text: 'FAMMOK-2 landed on Duna, and a flag reading "Craft: WSA FAMMOK-2" marks WSA\'s first Duna landing.' },
                 { at: 4, title: 'Stranded in Duna orbit', basis: 'save', source: 'save',
                   text: 'It lifted off and returned to an orbit of about 81 × 202 km, without the delta-v to come home. It is still there with its three crew.' }
             ],
-            replayNote: 'Duna orbit, the landing and the return to orbit are recorded; the transfer is schematic.',
+            replayNote: 'Duna orbit, the landing and the return to orbit are recorded; the flight paths are modelled on orbital mechanics.',
             notes: ['Earlier campaign figures (approximate, possibly from different configurations or phases): about 6,000 m/s before the injection burn, about 3,690 m/s lander capability, about 3,100 m/s in the Duna-orbit phase.'],
             conflicts: ['Duna orbit: the earlier archive gives about 440 × 260 km; the arrival checkpoint in the saves shows about 258 × 260 km. They may describe different moments.'],
             links: [{ label: 'FAMMOK program', href: 'missions-archive.html#fammok' }],
@@ -1001,7 +1005,7 @@ window.WSA = {
                 { at: 3, title: 'Crashed into Duna', basis: 'operator', source: 'operator',
                   text: 'The craft crashed into Duna. Its name and the cause are not recorded.' }
             ],
-            replayNote: 'Every leg is schematic; only the crash at Duna is recorded.',
+            replayNote: 'The flight paths are modelled; only the crash at Duna is recorded.',
             links: [],
             verify: ['Which craft was it and what was it for? The operator says it was not a rescue craft.']
         },
@@ -1034,7 +1038,7 @@ window.WSA = {
                 { at: 3, title: 'Returned to Kerbin', basis: 'operator', source: 'operator',
                   text: 'Odysseus left Duna orbit and returned to Kerbin.' }
             ],
-            replayNote: 'The transfers are schematic.',
+            replayNote: 'The transfers are modelled on orbital mechanics, not recorded.',
             notes: ['The Odysseus program was an attempt to build a better lander, launched on Aegis. It has been largely set aside as WSA\'s focus shifted to AutoLand.',
                     'The Flight Gallery has an "Odysseus Test" photo of a test flight high above the planet.'],
             links: [{ label: 'Odysseus test photo', href: 'gallery.html?album=odysseus' }],
@@ -1071,7 +1075,7 @@ window.WSA = {
                 { at: 4, title: 'Last known state: Jool orbit', basis: 'operator', source: 'operator',
                   text: 'Its last known state is an orbit around Jool, not Laythe. It did not enter Laythe orbit. Its present orbit and condition are not recorded.' }
             ],
-            replayNote: 'Every leg is schematic. The final Jool orbit is drawn for illustration only.',
+            replayNote: 'Only the climb to Kerbin orbit is modelled. The legs after it are schematic, because the gravity assist is not recorded. The final Jool orbit is drawn for illustration only.',
             notes: ['Flown in an earlier save that used a different set of mods. It is WSA\'s only craft in the Jool system.'],
             links: [],
             evidence: ['A probe called "Relay Probe wdy" orbits and then leaves a body the save calls Vall in the earlier [NEW]MODDEDWSASANDBOX save, within days of launch. That save used a different planet setup, so it cannot be matched to this story with confidence. Is that the satellite, and what is its name?']
@@ -1095,11 +1099,11 @@ window.WSA = {
                 { at: 1, title: 'In Kerbin orbit', basis: 'site', source: 'gallery', text: 'Photo of the spacecraft in Kerbin orbit with the planet behind it.' },
                 { at: 2, title: 'Minmus orbit', basis: 'save', source: 'save', text: 'The spacecraft entered an orbit of about 22 × 48 km round Minmus with three crew.' },
                 { at: 3, title: 'On the surface of Minmus', basis: 'save', source: 'save', text: 'It landed on Minmus, and the crew planted a flag named "WSA Minmus Firework". The Flight Gallery has a photo of the lander there.' },
-                { at: 5.6, title: 'Reentry', basis: 'site', source: 'gallery', text: 'Photos of the spacecraft glowing during reentry high above the coastline.' },
-                { at: 5.9, title: 'Landing burn', basis: 'site', source: 'gallery', text: 'Photo of the spacecraft firing its engine above the ocean.' },
+                { at: 5.9, title: 'Reentry', basis: 'site', source: 'gallery', text: 'Photos of the spacecraft glowing during reentry high above the coastline.' },
+                { at: 5.98, title: 'Landing burn', basis: 'site', source: 'gallery', text: 'Photo of the spacecraft firing its engine above the ocean.' },
                 { at: 6, title: 'Splashdown', basis: 'site', source: 'gallery', text: 'Photo of the capsule floating in the ocean.' }
             ],
-            replayNote: 'Milestones come from the saves and the Flight Gallery photos; the legs between them are schematic.',
+            replayNote: 'Milestones come from the saves and the Flight Gallery photos; the paths between them are modelled on orbital mechanics.',
             links: [{ label: 'Minmus Firework photos', href: 'gallery.html?album=minmus-firework' }],
             evidence: ['Vessel "WSA Minmus Fireworks + Aegis mk1.3" (3 crew) in saves "minmus firework apr trans1", "minmus firework dep tr2", "min firework orbit" (Minmus 22 × 48 km), "min firew land", "min firew b4 dep1" (landed), "min firew earth return", "before splash fireworks"; flag "WSA Minmus Firework" on Minmus'],
             verify: ['Where does the "fireworks" name come from? Did the mission carry anything beyond the landing?']
@@ -1156,7 +1160,7 @@ window.WSA = {
                 { at: 1, title: 'In orbit', basis: 'save', source: 'save',
                   text: 'Astra-1 is in an orbit of about 561 × 562 km round Kerbin.' }
             ],
-            replayNote: 'The ascent is schematic.',
+            replayNote: 'The ascent is modelled, not recorded.',
             conflicts: ['"Astra" is also the name of a Lyra tier. Whether the telescope is connected to Lyra Astra is not recorded.'],
             links: [{ label: 'Astra launch photo', href: 'gallery.html?album=astra-telescope' }]
         },
@@ -1178,7 +1182,7 @@ window.WSA = {
                 { at: 2, title: 'In Mun orbit', basis: 'save', source: 'save',
                   text: 'LunaLink-1 is in an orbit of about 80 km round the Mun.' }
             ],
-            replayNote: 'Launch and transfer are schematic.',
+            replayNote: 'Launch and transfer are modelled on orbital mechanics.',
             links: []
         },
         {
@@ -1212,7 +1216,7 @@ window.WSA = {
                 { at: 5, title: 'Recovery', basis: 'site', source: 'archive',
                   text: 'WSA\'s earlier archive records that the vehicle was nearly stranded in low Kerbin orbit and that a rescue mission recovered the vehicle and crew.' }
             ],
-            replayNote: 'The order of events is documented; the legs between them are schematic.',
+            replayNote: 'The order of events is documented; the paths between them are modelled on orbital mechanics.',
             notes: ['Lesson: compatible docking hardware, return options and rescue planning are essential.'],
             conflicts: ['Recovery: the earlier archive says a rescue mission recovered the vehicle and crew; the Hangar and Development Timeline said only that the near-stranding required recovery planning.'],
             links: [{ label: 'Silver Bridge in the Hangar', href: 'vehicles-programs.html?vehicle=silver-bridge#hangar' }],
@@ -1240,7 +1244,7 @@ window.WSA = {
                 { at: 5, title: 'In Kerbin orbit', basis: 'save', source: 'save',
                   text: 'Later saves have the spacecraft in an orbit of about 176 × 372 km round Kerbin with three crew. It is not in the current save.' }
             ],
-            replayNote: 'Every leg is schematic.',
+            replayNote: 'The flight paths are modelled on orbital mechanics, not recorded.',
             links: [],
             evidence: ['Vessel "Project Silver Connect (AG-1 SH ERCY)" (3 crew) in 21 saves; craft file of the same name; flag "Project Silver Connect Landing Site" (plaque "Craft: Project Silver Connect … Aiming For the Stars")'],
             verify: ['What was Silver Connect for, and what do "AG-1 SH" and "ERCY" stand for? Its crew included Hilwell, Barley and Hilwig Kerman.']
@@ -1271,7 +1275,7 @@ window.WSA = {
                 { at: 2, title: 'Landed at KSC', basis: 'operator', source: 'operator',
                   text: 'The SSTO returned and landed safely back at KSC.' }
             ],
-            replayNote: 'The climb to orbit and the return are schematic.',
+            replayNote: 'The climb to orbit and the return are modelled.',
             links: [{ label: 'Aircraft & SSTO program', href: 'vehicles-programs.html#aircraft' }]
         },
         {
@@ -1285,7 +1289,7 @@ window.WSA = {
             outcome: 'Reached Mach 5',
             summary: 'An aircraft flight recorded in the Flight Gallery: on the runway, climbing, and at Mach 5.',
             locations: ['kerbin'],
-            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/air' }] },
+            route: { start: 'kerbin/surface@235', legs: [{ to: 'kerbin/air@320' }] },
             events: [
                 { at: 0, title: 'On the runway', basis: 'site', source: 'gallery', text: 'Photo of FSX-3 on the runway at sunset.' },
                 { at: 0.6, title: 'Climbing', basis: 'site', source: 'gallery', text: 'Photo of FSX-3 climbing high above a coastline with its engines lit.' },
@@ -1549,6 +1553,7 @@ window.WSA = {
         { title: 'AutoLand Engineering',         href: 'autoland.html',                      type: 'Program',  keywords: 'kOS landing guidance V1.6 A1 A4 B1 V2.0 V2.1 V2.2 V2.3 V3.0 glide pad landing Kerbin rotation video' },
         { title: 'News',                         href: 'news.html',                          type: 'Page',     keywords: 'news latest updates announcements breakthrough' },
         { title: 'KGOSS Station',                href: 'kgoss.html',                         type: 'Program',  keywords: 'station KGOSS-1 KGOSS-3 Haven Seraph centrifuge orbit' },
+        { title: 'KGOSS-1 in 3D',                href: 'kgoss.html#kgoss-explore',            type: 'Program',  keywords: 'KGOSS KGOSS-1 space station 3D model viewer centrifuge solar panels docked Haven modules' },
         { title: 'Astra-1 in 3D',               href: 'missions-archive.html#astra-viewer',  type: 'Mission',  keywords: 'Astra-1 Astra space telescope 3D model viewer fairing solar panels antenna deploy stowed deployed launch stack' },
         { title: 'Aegis Mk1.7 in 3D',            href: 'vehicles-programs.html#aegis-viewer', type: 'Program',  keywords: 'Aegis Mk1.7 3D model viewer blueprint landing stage legs catch hinges flap flip booster side boosters KGOSS-1 tug' },
         { title: 'Transfer Window Planner',      href: 'flight-dynamics.html#planner',       type: 'Tools',    keywords: 'transfer window planner porkchop launch window ejection angle phase angle Lambert interplanetary Duna Eve Jool' },

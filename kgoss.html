@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KGOSS Station | Woody Space Agency</title>
     <script src="page-init.js?v=15"></script>
-    <script src="i18n.js?v=15"></script>
+    <script src="i18n.js?v=18"></script>
     <script src="ui-boot.js?v=1"></script>
     <link rel="stylesheet" href="intro.css?v=12">
     <script src="intro.js?v=14"></script>
@@ -13,10 +13,15 @@
     <link rel="stylesheet" href="liquid-glass.css?v=21">
     <link rel="stylesheet" href="assistant.css?v=2">
     <link rel="stylesheet" href="ui2.css?v=1">
+    <link rel="stylesheet" href="stories.css?v=1">
+    <script type="importmap">
+        { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
     <script src="liquid-glass.js?v=26"></script>
     <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
-<body>
+<body class="kg-page">
+    <div class="kg-stage" data-kgoss-stage><p class="kg-status" role="status"></p></div>
     <header>
         <nav class="navbar" aria-label="Main">
             <a href="index.html" class="logo" aria-label="Woody Space Agency home"><span class="logo-short">WSA</span><span class="logo-full">Woody Space Agency</span></a>
@@ -46,7 +51,7 @@
         </nav>
     </header>
 
-    <section class="page-head" style="padding: 3rem 2rem 2rem;">
+    <section class="page-head kg-head" data-scene="overview">
         <div class="container">
             <h1 style="margin-bottom: 0.5rem;">KGOSS Station</h1>
             <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 2rem;">
@@ -63,7 +68,12 @@
         </div>
     </section>
 
-    <section id="kgoss-1">
+    <section id="kgoss-explore" class="kg-explore" data-scene="explore" aria-label="Walk round KGOSS-1">
+        <div class="kg-window"></div>
+        <p class="kg-credit">Station made from the save file (13 December 2026), spaceplane from its craft file, with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, FreeIva and RasterPropMonitor. Unofficial fan content.</p>
+    </section>
+
+    <section id="kgoss-1" class="kg-read" data-scene="rest">
         <div class="container">
             <h2>KGOSS-1: Current Configuration</h2>
             <p style="margin-bottom: 2rem; max-width: 900px;">
@@ -106,7 +116,9 @@
         </div>
     </section>
 
-    <section>
+    <section id="kgoss-build" class="kg-beats" data-scene="build" aria-label="Putting KGOSS-1 together"></section>
+
+    <section class="kg-read" data-scene="rest">
         <div class="container">
             <h2>How KGOSS-1 Was Built</h2>
             <p style="margin-bottom: 2rem; max-width: 900px;">
@@ -161,7 +173,9 @@
         </div>
     </section>
 
-    <section id="kgoss-3">
+    <section id="kgoss-docking" class="kg-beats" data-scene="dock" aria-label="How a spaceplane docks"></section>
+
+    <section id="kgoss-3" class="kg-read" data-scene="rest">
         <div class="container">
             <h2>KGOSS-3: Future Deorbit-Safety Research</h2>
             <p style="margin-bottom: 2rem; max-width: 900px;">
@@ -170,7 +184,7 @@
         </div>
     </section>
 
-    <section style="background-color: var(--bg-secondary);">
+    <section class="kg-read" data-scene="rest">
         <div class="container">
             <h2>KGOSS and Other WSA Programs</h2>
 
@@ -210,10 +224,11 @@
         </div>
     </footer>
 
-    <script src="wsa-data.js?v=22"></script>
+    <script src="wsa-data.js?v=25"></script>
     <script src="navigation.js?v=18"></script>
     <script src="assistant.js?v=2"></script>
-    <script src="features.js?v=9"></script>
+    <script src="features.js?v=10"></script>
     <script src="decorations.js?v=3"></script>
+    <script type="module" src="kgoss-scene.js?v=1"></script>
 </body>
 </html>

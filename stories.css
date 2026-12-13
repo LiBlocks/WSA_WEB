@@ -1,0 +1,89 @@
+/* Scroll stories and the station explorer (stories.js). The stage stays dark in both themes: it is a window into space. */
+.st { --st-h: 100vh; --st-h: 100svh; position: relative; margin: 2rem 0 2.5rem; border-radius: 16px; background: #04060d; }
+.st-stage {
+    position: sticky; top: 0; height: var(--st-h); overflow: hidden; border-radius: 16px;
+    background: radial-gradient(ellipse at 62% 36%, #15284d 0%, #070d1d 46%, #04060d 72%);
+}
+/* Kerbin's limb along the bottom */
+.st-stage::before {
+    content: ''; position: absolute; left: -35%; right: -35%; top: 84%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 0%, #2f7fc4 0%, #17497c 8%, #0a2140 18%, #04060d 34%);
+    box-shadow: 0 0 46px 6px rgba(110, 175, 255, 0.42), inset 0 2px 14px rgba(190, 225, 255, 0.55);
+}
+.st-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.st-status { position: absolute; left: 0; right: 0; bottom: 0.8rem; z-index: 2; margin: 0; padding: 0 1rem; text-align: center; color: #b8c7e6; font-size: 0.9rem; pointer-events: none; }
+.st-status:empty { display: none; }
+.st-beats { position: relative; margin-top: calc(-1 * var(--st-h)); pointer-events: none; }
+.st-beat { display: flex; align-items: center; min-height: var(--st-h); padding: 1.2rem clamp(1rem, 5vw, 4rem); }
+.st-card {
+    pointer-events: auto; max-width: 21rem; padding: 1.1rem 1.3rem; border-radius: 14px;
+    border: 1px solid rgba(140, 180, 255, 0.22); background: rgba(6, 11, 24, 0.82); color: #e9eef8;
+}
+.st-card h3 { margin: 0 0 0.5rem; font-size: clamp(1.35rem, 2.6vw, 2rem); line-height: 1.12; letter-spacing: -0.015em; color: #fff; }
+.st-card p { margin: 0; color: #b9c6de; }
+@media (max-width: 700px) {
+    .st-beat { align-items: flex-end; padding: 1rem 0.8rem 2.4rem; }
+    .st-card { max-width: none; }
+}
+/* no WebGL: the captions stay, as a plain dark list */
+.st-failed .st-stage { height: auto; min-height: 3.2rem; position: relative; }
+.st-failed .st-stage::before { display: none; }
+.st-failed .st-beats { margin-top: 0; }
+.st-failed .st-beat { min-height: 0; padding-block: 0.6rem; }
+.st-failed .st-status { position: static; padding: 1rem; }
+
+/* the station explorer: one screen, no scrolling needed */
+.st-explore .st-stage { position: relative; height: min(var(--st-h), 720px); touch-action: pan-y; }
+.st-explore canvas { cursor: grab; }
+.st-credit { margin: 0; padding: 0.7rem 1rem 0.9rem; text-align: center; font-size: 0.75rem; color: #8b99b5; }
+.st-explore .st-card { position: absolute; z-index: 1; left: clamp(0.8rem, 3vw, 2rem); top: clamp(0.8rem, 3vw, 2rem); }
+.st-chips { position: absolute; z-index: 1; left: 0; right: 0; bottom: 2.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; padding: 0 0.8rem; }
+.st-chips button {
+    font: inherit; font-size: 0.9rem; cursor: pointer; padding: 0.42rem 0.95rem; border-radius: 999px;
+    border: 1px solid #2f436c; background: rgba(10, 18, 36, 0.88); color: #e9eef8;
+}
+.st-chips button:hover { border-color: #6fa8ff; }
+.st-chips button[aria-pressed="true"] { background: #6fa8ff; border-color: #6fa8ff; color: #07101f; font-weight: 600; }
+.st-chips button:focus-visible { outline: 2px solid #9cc4ff; outline-offset: 2px; }
+.st-failed .st-chips, .st-explore.st-failed .st-card { position: static; }
+@media (max-width: 700px) { .st-explore .st-card { right: 0.8rem; } .st-explore .st-card p { font-size: 0.9rem; } }
+
+/* inside the hangar pop-up: the pop-up is the scroller */
+.wsa-dialog.has-story { width: min(960px, calc(100% - 1.2rem)); }
+.wsa-dialog .st { --st-h: min(calc(100vh - 11rem), 680px); --st-h: min(calc(100dvh - 11rem), 680px); margin: 0 0 1.2rem; }
+.wsa-dialog .st-card h3 { margin: 0 0 0.5rem; font-size: 1.4rem; text-transform: none; letter-spacing: -0.01em; color: #fff; }
+
+/* ---------- KGOSS page: the station behind everything ---------- */
+/* space is dark in both themes; the reading panels follow the theme */
+.kg-page { background: #04060d; }
+.kg-stage {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: radial-gradient(ellipse at 60% 40%, #132448 0%, #070d1d 50%, #04060d 76%);
+}
+.kg-stage canvas { display: block; width: 100%; height: 100%; }
+.kg-status { position: absolute; left: 0; right: 0; bottom: 0.8rem; margin: 0; text-align: center; color: #b8c7e6; font-size: 0.9rem; }
+.kg-page > section, .kg-page > footer { position: relative; z-index: 1; }
+.kg-page > .lg-cosmos { display: none; }
+/* blur over a moving picture is redrawn every frame: flat panels here */
+.kg-page header, .kg-page > section *, .kg-page > footer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.kg-page .kg-head { min-height: 92svh; display: flex; align-items: flex-end; padding: 3rem 2rem; pointer-events: none; }
+.kg-page .kg-head::before { display: none; }
+.kg-page .kg-head .container { width: 100%; }
+.kg-head .container > * { pointer-events: auto; }
+.kg-page .kg-head h1 { color: #fff !important; -webkit-text-fill-color: #fff; font-size: clamp(2.8rem, 8vw, 6rem); text-shadow: 0 2px 30px #000; }
+:root body.kg-page .kg-head .container > p[style] { color: #dbe5fa !important; -webkit-text-fill-color: #dbe5fa; max-width: 34ch; text-shadow: 0 0 14px #000; }
+:root body.kg-page header { background: var(--bg-primary); }        /* its frosting is off here, so it is solid */
+.kg-head .container > div { max-width: 34rem; }
+.kg-explore { padding: 0; }
+.kg-window { --st-h: 100svh; position: relative; height: 100svh; cursor: grab; }
+.kg-window .st-card { position: absolute; left: clamp(0.8rem, 5vw, 4rem); top: 6rem; }
+.kg-window .st-chips { bottom: 1.4rem; padding-inline: 4rem; }
+@media (max-width: 700px) { .kg-window .st-chips { padding-inline: 0.6rem; bottom: 5.2rem; justify-content: flex-start; padding-right: 4.5rem; } }
+.kg-credit { margin: 0; padding: 0.4rem 1rem 0.8rem; text-align: center; font-size: 0.75rem; color: #8b99b5; }
+.kg-read > .container { padding: clamp(1.1rem, 3vw, 2rem); border-radius: 18px; background: var(--bg-primary); border: 1px solid var(--border); }
+.kg-beats { padding: 0; pointer-events: none; }
+.kg-beats .st-beat { min-height: 90svh; }
+.st-tag { display: inline-block; margin-bottom: 0.5rem; padding: 0.1rem 0.6rem; border: 1px solid #ffb454; border-radius: 999px; color: #ffb454; font-size: 0.78rem; }
+.kg-flat .kg-stage { background: #04060d url(images/kgoss-1/full.webp) center / contain no-repeat; }
+@media (max-width: 700px) { .kg-window .st-card { right: 0.8rem; top: 4.5rem; } }
+.wsa-dialog.has-story { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--bg-primary); }

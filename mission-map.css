@@ -267,7 +267,36 @@
     box-shadow: none;
 }
 
+/* An engine burn: a small flame-coloured dot; only the latest one is named */
+.mm-burn {
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: #ff9b3d;
+    box-shadow: 0 0 8px #ff7a1a;
+}
+
+.mm-burn span {
+    display: none;
+    position: absolute;
+    bottom: 9px;
+    left: 9px;
+    padding: 2px 6px;
+    border: 1px solid rgba(255, 155, 61, 0.55);
+    border-radius: 4px;
+    background: rgba(3, 5, 10, 0.78);
+    color: #ffd2a3;
+    font: 600 11px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    white-space: nowrap;
+}
+
+.mm-burn.is-latest span {
+    display: block;
+}
+
 /* A planet is in front: the marker stays visible but dimmed */
+.mm-burn.is-behind,
 .mm-event.is-behind,
 .mm-craft.is-behind {
     opacity: 0.35;
@@ -979,6 +1008,10 @@
     margin-right: 0.45rem;
     vertical-align: middle;
     border-top: 3px dashed var(--route);
+}
+
+.mm-route-swatch.is-modelled {
+    border-top-style: solid;
 }
 
 .mm-route-swatch.is-planned {

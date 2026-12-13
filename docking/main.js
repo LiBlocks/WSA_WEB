@@ -45,6 +45,13 @@ try {
     showError('3D graphics are unavailable', 'This browser or device could not start WebGL, which the simulator needs. Try another browser, or turn on hardware acceleration.');
     throw err;
 }
+ui.loading.dataset.busy = '1';       // the page's "did not start" check waits while the station downloads
+const loadingText = ui.loading.querySelector('.sim-card-text');
+try {
+    await world.loadStation(done => { loadingText.textContent = `Loading KGOSS-1… ${Math.round(done * 100)}%`; });
+} catch (err) {
+    console.warn('KGOSS-1 model not loaded, using the drawn station:', err);
+}
 ui.loading.hidden = true;
 ui.canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();

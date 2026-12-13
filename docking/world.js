@@ -1,7 +1,9 @@
-// Docking Simulator 3D world: a procedural ISS-inspired station, the player's spacecraft, stars and a
+// Docking Simulator 3D world: WSA's KGOSS-1 (with a drawn ISS-inspired station if its model can't load), the
+// player's spacecraft, stars and a
 // distant Earth, drawn with three.js. Distances are metres in the docking frame used by physics.js:
 // the active docking port is at the origin facing +Z, and the station extends toward -Z.
 import * as THREE from '../vendor/three/three.module.js';
+import { placeStation } from './station.js';
 
 const SUN = new THREE.Vector3(0.35, 0.55, 0.76).normalize();   // direction toward the sun
 const HULL_R = 2.2;                                              // pressurised module radius
@@ -372,6 +374,26 @@ function buildStation(mats) {
     return { station, colliders };
 }
 
+/* ---------- KGOSS-1, from WSA's save file ---------- */
+
+const KGOSS_MODEL = new URL('../models/kgoss-1.glb.gz', import.meta.url).href;
+const KGOSS_META = new URL('../models/kgoss-1.meta.json', import.meta.url).href;
+
+// Green lights and a centreline target on the port in use, so it can be told from the station's other ports
+function dockTarget(mats) {
+    const g = new THREE.Group();
+    g.add(ring(0.66, 0.035, 'z', [0, 0, 0.02], mats.dark));
+    for (let i = 0; i < 4; i++) {
+        const a = (i + 0.5) / 4 * Math.PI * 2;
+        g.add(box([0.11, 0.11, 0.06], [Math.cos(a) * 0.66, Math.sin(a) * 0.66, 0.05], mats.green));
+    }
+    g.add(new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), mats.dark));
+    g.children[g.children.length - 1].position.z = 0.03;
+    g.add(box([0.3, 0.035, 0.02], [0, 0, 0.05], mats.targetWhite));
+    g.add(box([0.035, 0.3, 0.02], [0, 0, 0.05], mats.targetWhite));
+    return g;
+}
+
 /* ---------- The player's spacecraft ---------- */
 
 // Body frame: right +X, up +Y, forward -Z; the docking interface sits 2.5 m ahead of the centre of mass
@@ -589,12 +611,39 @@ export function createWorld(canvas) {
     const tmp = new THREE.Vector3();
     const craftQ = new THREE.Quaternion(), craftPos = new THREE.Vector3(), craftVel = new THREE.Vector3();
     const portLights = mats.green;
-    let width = 1, height = 1;
+    let width = 1, height = 1, spin = null;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     return {
         colliders,
         portRadius: 0.95,
         camera,
+        /** Swaps the drawn station for KGOSS-1. Throws, leaving the drawn one in place, if it can't be loaded. */
+        async loadStation(onProgress) {
+            const signal = AbortSignal.timeout(40000);
+            const { loadGlb } = await import('../load-glb.js');
+            const res = await fetch(KGOSS_META, { signal });
+            if (!res.ok) throw new Error('station data ' + res.status);
+            const place = placeStation(await res.json());
+            const gltf = await loadGlb(KGOSS_MODEL, onProgress, signal);
+            const turned = new THREE.Group();
+            turned.quaternion.set(place.quaternion[1], place.quaternion[2], place.quaternion[3], place.quaternion[0]);
+            gltf.scene.position.set(...place.offset);
+            turned.add(gltf.scene);
+            gltf.scene.traverse(o => {
+                if (!o.isMesh) return;
+                for (const mat of [].concat(o.material)) { mat.metalness = Math.min(mat.metalness, 0.25); mat.roughness = Math.max(mat.roughness, 0.45); }
+            });
+            const clip = THREE.AnimationClip.findByName(gltf.animations, 'Spin');
+            if (clip && !still.matches) {
+                spin = new THREE.AnimationMixer(gltf.scene);
+                spin.clipAction(clip).play();
+            }
+            scene.remove(station);
+            station.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+            scene.add(turned, dockTarget(mats));
+            colliders.splice(0, colliders.length, ...place.colliders);      // main.js hands this same array to the physics
+        },
         resize(w, h) {
             width = Math.max(1, w);
             height = Math.max(1, h);
@@ -634,6 +683,7 @@ export function createWorld(canvas) {
             earthMat.uniforms.time.value = view.time;
             portLights.color.setRGB(0.22, 0.75 + 0.25 * Math.sin(view.time * 2.2), 0.5);
             puffs.update(view.dt, view.braking, craftPos, craftQ, craftVel);
+            if (spin) spin.update(view.dt);
         },
         render() {
             renderer.clear();
