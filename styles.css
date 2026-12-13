@@ -2160,7 +2160,57 @@ body.dialog-open {
     border-top: 1px solid var(--border);
 }
 
-/* Vehicle Hangar */
+/* Vehicle Hangar: families in order of importance. Flat panels only: blur and tilt on 29 of them lagged. */
+.hg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 2.5rem 1.5rem; align-items: start; }
+.hg-family { min-width: 0; }
+.hg-family h3 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.hg-list { display: grid; gap: 0.5rem; }
+/* the long last family takes the whole width, its rows side by side */
+.hg-family:last-child { grid-column: 1 / -1; }
+.hg-family:last-child .hg-list { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.hg-item {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; width: 100%;
+    font: inherit; text-align: left; color: var(--text-primary); background: var(--bg-secondary);
+    border: 1px solid var(--border); border-radius: 14px; cursor: pointer;
+}
+.hg-item[hidden], .hg-family[hidden] { display: none; }
+.hg-item:hover { border-color: var(--accent); }
+.hg-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hg-row { min-height: 60px; padding: 0.7rem 1rem; }
+.hg-text { display: grid; gap: 0.15rem; flex: 1 1 11rem; min-width: 0; }
+.hg-name { font-weight: 600; line-height: 1.3; }
+.hg-role { font-size: 0.85rem; line-height: 1.35; color: var(--text-secondary); }
+.hg-item .status { margin: 0; }
+/* a craft with a 3D model: its picture, on the dark of the stage it opens */
+.hg-tile { padding: 0 0 0.9rem; overflow: hidden; background: #080d1a; color: #eef3ff; }
+.hg-tile img { display: block; width: 100%; height: auto; aspect-ratio: 565 / 703; object-fit: cover; }
+.hg-tile .hg-text { flex-basis: 100%; padding: 0 1rem; }
+.hg-tile .hg-name { font-size: 1.2rem; }
+.hg-tile .hg-role { color: #aebbd6; }
+.hg-tile .status { margin-left: 1rem; }
+.hg-view { margin-right: 1rem; padding: 0.55rem 1.1rem; border-radius: 999px; background: #6fa8ff; color: #07101f; font-weight: 600; font-size: 0.9rem; }
+.hg-tile .status.operational { color: #4ade9a; }
+.hg-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.hg-jump a { padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text-primary); text-decoration: none; font-size: 0.9rem; }
+.hg-jump a:hover, .hg-jump a:focus-visible { border-color: var(--accent); color: var(--accent); }
+.hg-page .page-head { padding: 2.5rem 2rem 1.5rem !important; }
+.hg-page #hangar { padding-top: 2rem; }
+.hg-page .expandable-content ul { margin-left: 1.2rem !important; }
+@media (max-width: 700px) {
+    .hg-page section { padding: 2.25rem 0; }
+    .hg-page section > .container { padding-inline: 1rem; }
+    .hg-page .page-head { padding: 1.5rem 0 1rem !important; }
+    .hg-page .page-head p { margin-bottom: 1rem !important; }
+    .hg-page .av-card { padding-inline: 0.75rem; margin-inline: -0.25rem; }
+    .hg-page .expandable-section { padding: 1rem 1.1rem; margin-bottom: 0.6rem; }
+    .hg-page .expandable-header h3 { font-size: 1.05rem; margin: 0; }
+    .hg-page .expandable-content { margin-top: 0.8rem; padding-top: 0.8rem; }
+    #hangar-root .registry-controls .search-field { flex: 1 1 100%; }
+    /* one row of filters, swiped sideways, in place of three wrapped lines */
+    #hangar-root .chip-group { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; margin-inline: -1rem; padding: 2px 1rem 6px; scrollbar-width: none; }
+    #hangar-root .chip { flex: none; min-height: 40px; }
+}
+
 .registry-controls {
     display: flex;
     flex-wrap: wrap;
@@ -2173,30 +2223,6 @@ body.dialog-open {
     margin-bottom: 1.25rem;
     font-size: 0.85rem;
     color: var(--text-secondary);
-}
-
-.hangar-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-    gap: 1.25rem;
-}
-
-.vehicle-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.vehicle-card:hover,
-.vehicle-card:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.12);
 }
 
 .vehicle-visual {
@@ -2237,67 +2263,6 @@ body.dialog-open {
     stroke-linecap: round;
     stroke-linejoin: round;
     transition: transform 0.3s ease;
-}
-
-.vehicle-card:hover .schematic {
-    transform: translateY(-3px);
-}
-
-.vehicle-designation {
-    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-    font-size: 0.8rem;
-    letter-spacing: 0.12em;
-    text-align: right;
-    color: var(--text-secondary);
-    overflow-wrap: anywhere;
-}
-
-.vehicle-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-    padding: 1.1rem 1.25rem 1.25rem;
-}
-
-.vehicle-meta {
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-}
-
-.vehicle-name {
-    margin: 0;
-    font-size: 1.15rem;
-}
-
-.vehicle-open {
-    padding: 0;
-    font: inherit;
-    font-weight: 600;
-    text-align: left;
-    color: var(--text-primary);
-    background: none;
-    border: none;
-    cursor: pointer;
-}
-
-/* The whole card is clickable through the name button */
-.vehicle-open::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-}
-
-.vehicle-role {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-}
-
-.vehicle-body .status {
-    margin: 0.4rem 0 0.6rem;
 }
 
 .spec-list {

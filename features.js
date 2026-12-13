@@ -249,23 +249,28 @@
         return `<div class="vehicle-visual" aria-hidden="true">${SCHEMATICS[v.category] || ''}<span class="vehicle-designation">${esc(v.designation || v.name)}</span></div>`;
     }
 
-    function vehicleCard(v) {
-        const specs = v.specs || [];
-        const shown = specs.slice(0, 2);
-        return `
-            <article class="vehicle-card" data-id="${esc(v.id)}">
-                ${vehicleVisual(v)}
-                <div class="vehicle-body">
-                    <p class="vehicle-meta">${vehicleMeta(v)}</p>
-                    <h3 class="vehicle-name"><button type="button" class="vehicle-open" data-id="${esc(v.id)}">${esc(v.name)}</button></h3>
-                    ${v.role ? `<p class="vehicle-role">${esc(v.role)}</p>` : ''}
-                    ${badge(v.status)}
-                    ${shown.length
-                        ? `<dl class="spec-list compact">${shown.map(specRow).join('')}</dl>`
-                        : '<p class="vehicle-undocumented">No specifications documented yet.</p>'}
-                    ${specs.length > shown.length ? `<p class="vehicle-more">+${specs.length - shown.length} more in details</p>` : ''}
-                </div>
-            </article>`;
+    // A craft with a 3D story gets a large picture tile; everything else is one compact row
+    function vehicleEntry(v) {
+        const text = `<span class="hg-text"><span class="hg-name">${esc(v.name)}</span>${v.role ? `<span class="hg-role">${esc(v.role)}</span>` : ''}</span>`;
+        return v.poster
+            ? `<button type="button" class="hg-item hg-tile" data-id="${esc(v.id)}">
+                <img src="${esc(v.poster)}" alt="" width="565" height="703" loading="lazy">
+                ${text}${badge(v.status)}<span class="hg-view">View in 3D</span>
+            </button>`
+            : `<button type="button" class="hg-item hg-row" data-id="${esc(v.id)}">${text}${badge(v.status)}</button>`;
+    }
+
+    function hangarFamilies() {
+        const listed = new Set(data.VEHICLE_FAMILIES.flatMap(f => f.ids));
+        const unlisted = data.VEHICLES.map(v => v.id).filter(id => !listed.has(id));
+        return data.VEHICLE_FAMILIES.map((f, i, all) => {
+            const members = [...f.ids, ...(i === all.length - 1 ? unlisted : [])].map(id => vehiclesById.get(id)).filter(Boolean);
+            return `
+                <div class="hg-family">
+                    <h3>${esc(f.name)}</h3>
+                    <div class="hg-list">${members.map(vehicleEntry).join('')}</div>
+                </div>`;
+        }).join('');
     }
 
     function initHangar() {
@@ -287,7 +292,7 @@
                 </div>
             </div>
             <p class="registry-count" aria-live="polite"></p>
-            <div class="hangar-grid">${data.VEHICLES.map(vehicleCard).join('')}</div>
+            <div class="hg-grid">${hangarFamilies()}</div>
             <div class="empty-state" hidden>
                 <p class="empty-title">No vehicles match your search.</p>
                 <p>Try another name, or <button type="button" class="link-button hangar-reset">clear the search and filters</button>.</p>
@@ -297,7 +302,8 @@
         const chips = root.querySelector('.chip-group');
         const countEl = root.querySelector('.registry-count');
         const empty = root.querySelector('.empty-state');
-        const cards = [...root.querySelectorAll('.vehicle-card')];
+        const cards = [...root.querySelectorAll('.hg-item')];
+        const families = [...root.querySelectorAll('.hg-family')];
         const searchText = new Map(data.VEHICLES.map(v => [v.id, vehicleSearchText(v)]));
         let category = 'all';
 
@@ -311,6 +317,7 @@
                 card.hidden = !match;
                 if (match) shown++;
             });
+            families.forEach(f => { f.hidden = !f.querySelector('.hg-item:not([hidden])'); });
             countEl.textContent = shown === total ? `${total} vehicles` : `Showing ${shown} of ${total} vehicles`;
             empty.hidden = shown > 0;
         }
@@ -324,9 +331,13 @@
             apply();
             input.focus();
         });
-        root.querySelector('.hangar-grid').addEventListener('click', e => {
-            const card = e.target.closest('.vehicle-card');
-            if (card) open(card.dataset.id);
+        root.querySelector('.hg-grid').addEventListener('click', e => {
+            const item = e.target.closest('.hg-item');
+            if (item) open(item.dataset.id);
+        });
+        document.addEventListener('click', e => {
+            const trigger = e.target.closest('[data-open-vehicle]');
+            if (trigger) open(trigger.dataset.openVehicle);
         });
         apply();
 
@@ -353,7 +364,13 @@
                 ...data.MILESTONES.filter(m => m.vehicle === v.id)
                     .map(m => ({ label: `Timeline: ${m.title}`, href: `goals-achievements.html#m-${m.id}` }))
             ];
-            dialog.innerHTML = `
+            dialog.innerHTML = v.story ? `
+                <h2 id="vehicle-dialog-title" class="visually-hidden">${esc(v.name)}</h2>
+                <div class="st-bar"><div>
+                    ${v.page ? `<a class="st-page" href="${esc(v.page)}">Open project page</a>` : ''}
+                    <button type="button" class="icon-button dialog-close" aria-label="Close">${ICONS.close}</button>
+                </div></div>
+                <div class="st" data-story="${esc(v.story)}"></div>` : `
                 <div class="dialog-head">
                     <div>
                         <p class="dialog-kicker">${vehicleMeta(v)}</p>
@@ -363,7 +380,7 @@
                     <button type="button" class="icon-button dialog-close" aria-label="Close">${ICONS.close}</button>
                 </div>
                 <div class="dialog-body">
-                    ${v.story ? `<div class="st" data-story="${esc(v.story)}"></div>` : vehicleVisual(v)}
+                    ${vehicleVisual(v)}
                     <p class="dialog-status">${badge(v.status)}<span>${esc(status.description)}</span></p>
                     ${v.summary ? `<p class="dialog-summary">${esc(v.summary)}</p>` : ''}
                     <h3>Documented specifications</h3>
@@ -385,7 +402,7 @@
             dialog.scrollTop = 0;
             dialog.querySelector('.dialog-close').focus();
             const host = dialog.querySelector('.st');
-            if (host) import('./stories.js?v=1').then(m => { if (host.isConnected && dialog.open && !takeDown) takeDown = m.mount(host); });
+            if (host) import('./stories.js?v=2').then(m => { if (host.isConnected && dialog.open && !takeDown) takeDown = m.mount(host); });
         }
 
         window.WSAHangar = { open };

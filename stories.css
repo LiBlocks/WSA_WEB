@@ -35,7 +35,11 @@
 /* the station explorer: one screen, no scrolling needed */
 .st-explore .st-stage { position: relative; height: min(var(--st-h), 720px); touch-action: pan-y; }
 .st-explore canvas { cursor: grab; }
-.st-credit { margin: 0; padding: 0.7rem 1rem 0.9rem; text-align: center; font-size: 0.75rem; color: #8b99b5; }
+.st-credit { position: relative; z-index: 2; margin: 0; padding: 0.7rem 1rem 0.9rem; text-align: center; font-size: 0.75rem; color: #8b99b5; background: #04060d; }      /* above the sticky stage, or it is covered */
+.st-info { position: absolute; z-index: 2; top: 0.6rem; left: 0.6rem; max-width: min(21rem, calc(100% - 1.2rem)); font-size: 0.75rem; color: #b9c6de; }
+.st-info summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1px solid #2f436c; border-radius: 999px; background: rgba(6, 11, 24, 0.82); cursor: pointer; list-style: none; }
+.st-info summary::-webkit-details-marker { display: none; }
+.st-info p { margin: 0.4rem 0 0; padding: 0.7rem 0.9rem; border: 1px solid #2f436c; border-radius: 12px; background: #060b18; }
 .st-explore .st-card { position: absolute; z-index: 1; left: clamp(0.8rem, 3vw, 2rem); top: clamp(0.8rem, 3vw, 2rem); }
 .st-chips { position: absolute; z-index: 1; left: 0; right: 0; bottom: 2.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; padding: 0 0.8rem; }
 .st-chips button {
@@ -48,10 +52,33 @@
 .st-failed .st-chips, .st-explore.st-failed .st-card { position: static; }
 @media (max-width: 700px) { .st-explore .st-card { right: 0.8rem; } .st-explore .st-card p { font-size: 0.9rem; } }
 
-/* inside the hangar pop-up: the pop-up is the scroller */
-.wsa-dialog.has-story { width: min(960px, calc(100% - 1.2rem)); }
-.wsa-dialog .st { --st-h: min(calc(100vh - 11rem), 680px); --st-h: min(calc(100dvh - 11rem), 680px); margin: 0 0 1.2rem; }
+/* the hangar pop-up of a craft with a story: the whole screen, and the pop-up is the scroller */
+:root dialog.wsa-dialog.has-story {
+    width: 100%; max-width: 100%; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; margin: 0;
+    border: 0; border-radius: 0; background: #04060d; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.wsa-dialog .st { --st-h: 100vh; --st-h: 100dvh; margin: 0; border-radius: 0; }
+.wsa-dialog .st-stage { border-radius: 0; }
 .wsa-dialog .st-card h3 { margin: 0 0 0.5rem; font-size: 1.4rem; text-transform: none; letter-spacing: -0.01em; color: #fff; }
+.wsa-dialog .st:not(.st-explore) .st-beat:first-child .st-card::after { content: '\2193'; display: block; margin-top: 0.4rem; text-align: center; font-size: 1.3rem; color: #9cc4ff; }
+.wsa-dialog .st-explore .st-stage { height: var(--st-h); }
+.wsa-dialog .st-explore .st-card { top: 4.2rem; }
+.wsa-dialog .st-explore .st-chips { bottom: 1.2rem; }
+@media (max-width: 700px) {
+    .wsa-dialog .st-beat { padding-bottom: 1rem; }
+    .wsa-dialog .st-card { padding: 0.9rem 1.1rem; }
+    .wsa-dialog .st-card p { font-size: 0.95rem; }
+}
+.wsa-dialog .st-failed { padding-top: 3.6rem; }
+.st-failed .st-info { display: none; }
+.st-bar { position: sticky; top: 0; z-index: 5; height: 0; }
+.st-bar > div { position: absolute; top: 0.6rem; right: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+.st-bar .st-page, .st-bar .dialog-close {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; white-space: nowrap;
+    border: 1px solid #2f436c; border-radius: 999px; background: rgba(6, 11, 24, 0.82); color: #e9eef8; text-decoration: none; font-size: 0.85rem;
+}
+.st-bar .st-page { padding: 0 1rem; }
+.st-bar .dialog-close { width: 44px; }
 
 /* ---------- KGOSS page: the station behind everything ---------- */
 /* space is dark in both themes; the reading panels follow the theme */
@@ -86,4 +113,3 @@
 .st-tag { display: inline-block; margin-bottom: 0.5rem; padding: 0.1rem 0.6rem; border: 1px solid #ffb454; border-radius: 999px; color: #ffb454; font-size: 0.78rem; }
 .kg-flat .kg-stage { background: #04060d url(images/kgoss-1/full.webp) center / contain no-repeat; }
 @media (max-width: 700px) { .kg-window .st-card { right: 0.8rem; top: 4.5rem; } }
-.wsa-dialog.has-story { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--bg-primary); }

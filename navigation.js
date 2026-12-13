@@ -362,8 +362,18 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.expandable-section').forEach(section => {
         const sectionHeader = section.querySelector('.expandable-header');
         if (sectionHeader) {
-            sectionHeader.addEventListener('click', function() {
-                section.classList.toggle('expanded');
+            sectionHeader.tabIndex = 0;
+            sectionHeader.setAttribute('role', 'button');
+            const toggle = () => {
+                const open = section.classList.toggle('expanded');
+                sectionHeader.setAttribute('aria-expanded', String(open));
+            };
+            sectionHeader.setAttribute('aria-expanded', String(section.classList.contains('expanded')));
+            sectionHeader.addEventListener('click', toggle);
+            sectionHeader.addEventListener('keydown', e => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                toggle();
             });
         }
     });

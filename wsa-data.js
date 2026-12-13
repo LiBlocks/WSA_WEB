@@ -5,6 +5,7 @@
  *
  * HOW TO ADD CONTENT
  *  - Vehicle:   copy an entry in VEHICLES, give it a unique `id`, and fill in only what is documented.
+ *               Then add the id to a family in VEHICLE_FAMILIES (which also sets the Hangar's order).
  *               Leave fields out when unknown; the site hides empty fields instead of guessing.
  *  - Milestone: add an entry to MILESTONES. `stage` must be an id from STAGES.
  *  - Mission:   add an entry to MISSIONS (rules and fields are described above that list).
@@ -42,6 +43,18 @@ window.WSA = {
         'station':         'Station & spacecraft'
     },
 
+    // The Hangar's layout: families in order of importance to WSA, members in order within each.
+    // A vehicle left out of every list still appears, under the last family.
+    VEHICLE_FAMILIES: [
+        { name: 'Aegis',               ids: ['aegis', 'aegis-1-super-heavy'] },
+        { name: 'KGOSS',               ids: ['kgoss-1', 'seraph-spc-1', 'kgoss-centrifuge', 'kgoss-fuel-tanks', 'kgoss-cabins', 'kgoss-isru'] },
+        { name: 'Astra telescope',     ids: ['astra-1'] },
+        { name: 'FAMMOK',              ids: ['fammok-1', 'fammok-2', 'fammok-3'] },
+        { name: 'Lyra',                ids: ['lyra', 'lyra-p1e', 'lyra-selene', 'lyra-sol', 'lyra-astra'] },
+        { name: 'Other missions',      ids: ['silver-bridge', 'lunalink-1', 'odysseus', 'project-kepler'] },
+        { name: 'Aircraft & spaceplanes', ids: ['mk2-ssto', 'fsx-series', 'swift-1x', 'blue-whale', 'manta-ray', 'fx-series', 'fax-series', 'srx-1'] }
+    ],
+
     /*
      * Vehicle fields:
      *   id, name, category, status            required
@@ -52,7 +65,8 @@ window.WSA = {
      *   note          caveat shown under the specs
      *   image         optional photo path (e.g. 'images/vehicles/aegis.png'); a schematic is shown otherwise
      *   page          main project page link
-     *   story         name of its 3D story in stories.js, shown in the pop-up instead of the picture
+     *   story         name of its 3D story in stories.js; its pop-up is that story, full screen
+     *   poster        picture of the 3D model for its large Hangar tile (give one with every story)
      *   links         [{ label, href }] related missions or pages
      *   related       ids of related vehicles
      *   evidence, verify   INTERNAL ONLY, never shown on the site: where a fact comes from (save files,
@@ -65,6 +79,7 @@ window.WSA = {
             id: 'aegis',
             name: 'Aegis',
             story: 'aegis',
+            poster: 'images/aegis-mk17/full.webp',
             designation: 'AEGIS',
             category: 'launch-vehicles',
             program: 'Aegis',
@@ -399,6 +414,7 @@ window.WSA = {
             id: 'kgoss-1',
             name: 'KGOSS-1',
             story: 'kgoss',
+            poster: 'images/kgoss-1/full.webp',
             designation: 'KGOSS-1',
             category: 'station',
             program: 'KGOSS',
@@ -496,6 +512,7 @@ window.WSA = {
             id: 'astra-1',
             name: 'Astra-1 Kerbin Space Telescope',
             story: 'astra',
+            poster: 'images/astra-1/deployed.webp',
             designation: 'ASTRA-1',
             category: 'station',
             program: 'Astra telescope',

@@ -63,9 +63,16 @@ function shell(host) {
     return { stage, say: t => { status.textContent = t; }, fail: () => host.classList.add('st-failed') };
 }
 // wide stages put the words on the left, so the model sits right of centre; tall ones put the words underneath
-export function offset(camera, { w, h }) {
+export function offset(camera, { w, h }, lift = 0.16) {
     if (w > 700) camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
-    else camera.setViewOffset(w, h, 0, h * 0.16, w, h);
+    else camera.setViewOffset(w, h, 0, h * lift, w, h);
+}
+// the model's credit. Under a story on a page; full screen it would cover the 3D, so there it folds away in a corner
+function credit(host, stage, text) {
+    if (!host.closest('dialog')) return element('p', 'st-credit', host, text);
+    const box = element('details', 'st-info', stage);
+    element('summary', '', box, 'Model credits');
+    element('p', '', box, text);
 }
 function distance(camera, box, { w }) {
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), wide = Math.max(box.x, box.z);
@@ -82,8 +89,9 @@ function flight(host, def) {
         element('h3', '', card, b.h); element('p', '', card, b.p);
         return { ...b, v: state, az: b.az || 0, el: b.el ?? 0.1, zoom: b.zoom || 1 };
     });
-    element('p', 'st-credit', host, def.credit);
+    credit(host, stage, def.credit);
     let apply, cam, at = 0, shown = -1;
+    const full = !!host.closest('dialog');                           // full screen there: fill more of it on wide screens
 
     // where the reader is, in captions: 2.5 is half way from the third to the fourth
     function target() {
@@ -178,9 +186,9 @@ function flight(host, def) {
         }
         const i = Math.min(list.length - 2, Math.floor(at)), f = at - i, a = list[i], b = list[i + 1];
         center.lerpVectors(a.center, b.center, f); size.lerpVectors(a.size, b.size, f);
-        const s = three.size(), d = distance(cam, size, s) * lerp(a.zoom, b.zoom, f), az = lerp(a.az, b.az, f), el = lerp(a.el, b.el, f);
+        const s = three.size(), d = distance(cam, size, s) * lerp(a.zoom, b.zoom, f) * (full && s.w > 700 ? 0.96 : 1), az = lerp(a.az, b.az, f), el = lerp(a.el, b.el, f);
         cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d).add(center);
-        cam.lookAt(center); offset(cam, s);
+        cam.lookAt(center); offset(cam, s, full ? 0.09 : undefined);
         return at !== want;
     }
 
@@ -250,6 +258,7 @@ function station(host) {
     const { stage, say, fail } = shell(host);
     host.classList.add('st-explore');
     let chosen = 0, cam, rig, goal, now, drag = null, spun = 0;
+    const full = !!host.closest('dialog');
     const show = moduleControls(stage, i => { chosen = i; spun = 0; aim(); });
     function aim(jump) {
         if (!rig) return;
@@ -279,13 +288,13 @@ function station(host) {
         if (!now) return true;
         const k = reduced.matches ? 1 : Math.min(1, dt * 5), az = goal.az + spun;
         now.at.lerp(goal.at, k); now.dist = lerp(now.dist, goal.dist, k); now.az = lerp(now.az, az, k); now.el = lerp(now.el, goal.el, k);
-        cam.position.set(Math.sin(now.az) * Math.cos(now.el), Math.sin(now.el), Math.cos(now.az) * Math.cos(now.el)).multiplyScalar(now.dist).add(now.at);
-        cam.lookAt(now.at); offset(cam, three.size());
+        cam.position.set(Math.sin(now.az) * Math.cos(now.el), Math.sin(now.el), Math.cos(now.az) * Math.cos(now.el)).multiplyScalar(now.dist * (full ? (three.size().w > 700 ? 0.87 : 0.66) : 1)).add(now.at);
+        cam.lookAt(now.at); offset(cam, three.size(), full ? 0 : undefined);
         rig.turn(dt);
         return rig.spinning || Math.abs(now.dist - goal.dist) > 0.05 || Math.abs(now.az - az) > 0.002 || now.at.distanceTo(goal.at) > 0.02;
     }
     const three = createStage(stage, { url: 'models/kgoss-1.glb.gz', setup, frame, say, fail, fps: 30 });
-    element('p', 'st-credit', host, "Made from WSA's save file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, FreeIva and RasterPropMonitor. Unofficial fan content.");
+    credit(host, stage, "Made from WSA's save file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, FreeIva and RasterPropMonitor. Unofficial fan content.");
     return () => three.dispose();
 }
 

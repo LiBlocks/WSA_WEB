@@ -5,23 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vehicles & Programs | Woody Space Agency</title>
     <script src="page-init.js?v=15"></script>
-    <script src="i18n.js?v=18"></script>
+    <script src="i18n.js?v=19"></script>
     <script src="ui-boot.js?v=1"></script>
     <link rel="stylesheet" href="intro.css?v=12">
     <script src="intro.js?v=14"></script>
-    <link rel="stylesheet" href="styles.css?v=21">
+    <link rel="stylesheet" href="styles.css?v=22">
     <link rel="stylesheet" href="liquid-glass.css?v=21">
     <link rel="stylesheet" href="assistant.css?v=2">
     <link rel="stylesheet" href="ui2.css?v=1">
     <link rel="stylesheet" href="model-showcase.css?v=3">
-    <link rel="stylesheet" href="stories.css?v=1">
+    <link rel="stylesheet" href="stories.css?v=2">
     <script src="liquid-glass.js?v=26"></script>
     <script type="importmap">
         { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
     </script>
     <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
-<body>
+<body class="hg-page">
     <header>
         <nav class="navbar" aria-label="Main">
             <a href="index.html" class="logo" aria-label="Woody Space Agency home"><span class="logo-short">WSA</span><span class="logo-full">Woody Space Agency</span></a>
@@ -51,19 +51,25 @@
         </nav>
     </header>
 
-    <section class="page-head" style="padding: 3rem 2rem 2rem;">
+    <section class="page-head">
         <div class="container">
             <h1 style="margin-bottom: 0.5rem;">Vehicles & Programs</h1>
-            <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 3rem;">
+            <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
                 WSA's major vehicle families and aerospace programs.
             </p>
+            <nav class="hg-jump" aria-label="On this page">
+                <a href="#hangar">Vehicle Hangar</a>
+                <a href="#aegis">Aegis</a>
+                <a href="#lyra">Lyra</a>
+                <a href="#aircraft">Aircraft &amp; spaceplanes</a>
+            </nav>
         </div>
     </section>
 
     <section id="hangar">
         <div class="container">
             <h2>Vehicle Hangar</h2>
-            <p class="section-intro">A searchable registry of WSA vehicles, landers and station hardware. Select a vehicle for its documented details. Unknown values are left out rather than estimated.</p>
+            <p class="section-intro">Tap a craft with a 3D model to fly it. Unknown values are left out rather than estimated.</p>
             <div id="hangar-root">
                 <noscript><p class="muted">The interactive registry needs JavaScript. Full program details are in the sections below.</p></noscript>
             </div>
@@ -85,8 +91,8 @@
             </div>
 
             <h3 id="aegis-story">An Aegis flight, step by step</h3>
-            <p style="max-width: 70ch;">Scroll to fly it. The stack is WSA's Aegis test craft with a copy of the KGOSS-1 tug as its payload, built from the craft file. How far things move apart is not to scale.</p>
-            <div class="st" data-story="aegis"></div>
+            <p style="max-width: 70ch;">The stack is WSA's Aegis test craft with a copy of the KGOSS-1 tug as its payload, built from the craft file. How far things move apart is not to scale.</p>
+            <p style="margin: 1rem 0 2rem;"><button type="button" class="btn btn-primary" data-open-vehicle="aegis">Fly it in 3D</button></p>
 
             <div class="av-card" id="aegis-viewer" data-showcase="aegis" data-posters="images/aegis-mk17" data-model="models/aegis-mk17.glb.gz" data-loading-text="Loading the 3D model…" data-fail-text="The 3D view is not available on this device. The pictures show the same views.">
                 <h3>Aegis Mk1.7 in 3D</h3>
@@ -126,7 +132,7 @@
                 <p class="av-credit">Made from the craft file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Hullcam VDS, Airplane Plus, FreeIva, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.</p>
             </div>
 
-            <div class="expandable-section expanded">
+            <div class="expandable-section">
                 <div class="expandable-header">
                     <h3>Configurations and Versions</h3>
                     <span class="expand-toggle">▼</span>
@@ -142,7 +148,7 @@
                 </div>
             </div>
 
-            <div class="expandable-section expanded">
+            <div class="expandable-section">
                 <div class="expandable-header">
                     <h3>Landing and Recovery</h3>
                     <span class="expand-toggle">▼</span>
@@ -198,7 +204,7 @@
                 Lyra is a newer, larger and more powerful reusable booster family, intended for future high-capacity missions and KGOSS construction. It is in development: no Lyra flight is recorded yet.
             </p>
 
-            <div class="expandable-section expanded">
+            <div class="expandable-section">
                 <div class="expandable-header">
                     <h3>Tiers and Prototype</h3>
                     <span class="expand-toggle">▼</span>
@@ -211,7 +217,7 @@
                 </div>
             </div>
 
-            <div class="expandable-section expanded">
+            <div class="expandable-section">
                 <div class="expandable-header">
                     <h3>Engine Concept</h3>
                     <span class="expand-toggle">▼</span>
@@ -231,7 +237,7 @@
                 WSA builds aircraft and spaceplanes to try out flight-control ideas, high-speed flight and reusable transport to orbit. Many of the designs below are still undocumented.
             </p>
 
-            <div class="expandable-section expanded">
+            <div class="expandable-section">
                 <div class="expandable-header">
                     <h3>Swift-1X Test Aircraft</h3>
                     <span class="expand-toggle">▼</span>
@@ -241,7 +247,7 @@
                 </div>
             </div>
 
-            <div class="expandable-section expanded">
+            <div class="expandable-section">
                 <div class="expandable-header">
                     <h3>Crew Return Craft</h3>
                     <span class="expand-toggle">▼</span>
@@ -267,7 +273,7 @@
                 </div>
             </div>
 
-            <div class="expandable-section expanded">
+            <div class="expandable-section">
                 <div class="expandable-header">
                     <h3>SSTO Development</h3>
                     <span class="expand-toggle">▼</span>
@@ -294,12 +300,11 @@
         </div>
     </footer>
 
-    <script src="wsa-data.js?v=25"></script>
-    <script src="navigation.js?v=18"></script>
+    <script src="wsa-data.js?v=26"></script>
+    <script src="navigation.js?v=19"></script>
     <script src="assistant.js?v=2"></script>
-    <script src="features.js?v=10"></script>
+    <script src="features.js?v=11"></script>
     <script src="decorations.js?v=3"></script>
     <script type="module" src="model-showcase.js?v=9"></script>
-    <script type="module" src="stories.js?v=1"></script>
 </body>
 </html>
