@@ -104,7 +104,21 @@ function buildSettings() {
                 <button type="button" data-design="v2" aria-pressed="true">NovaUI 2.0</button>
                 <button type="button" data-design="v1" aria-pressed="false">Version 1.0</button>
             </div>
+        </div>
+        <div class="settings-egg" style="display: flex; justify-content: flex-end; margin-top: 8px">
+            <button type="button" aria-label="A hidden egg" aria-expanded="false"
+                style="border: 0; background: none; cursor: pointer; font-size: 1.15rem; line-height: 1; padding: 8px; opacity: 0.55">🥚</button>
         </div>`;
+    // the Easter egg: crack it open for the way back to the site's first version (kept as it was, in first/)
+    const egg = panel.querySelector('.settings-egg button');
+    egg.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.href = 'first/index.html';
+        link.style.cssText = 'display: flex; gap: 8px; align-items: center; min-height: 44px; color: inherit; font-size: 0.9rem; text-decoration: underline';
+        link.innerHTML = '<span aria-hidden="true">🐣</span> <span>Travel back to the first WSA website</span>';
+        egg.replaceWith(link);
+        link.focus({ preventScroll: true });
+    });
     const themeToggle = navbar.querySelector('.theme-toggle');
     if (themeToggle) panel.querySelector('.settings-theme').appendChild(themeToggle);
     if (window.WSAi18n) {

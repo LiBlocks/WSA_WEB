@@ -3,6 +3,8 @@
 // are listed under `keep` and stay as written.
 (window.WSAi18nData = window.WSAi18nData || {})['zh-Hant'] = {
 exact: {
+ "A hidden egg": "隱藏的彩蛋",
+ "Travel back to the first WSA website": "回到最初版本的 WSA 網站",
  "Drag to rotate, Ctrl + scroll or pinch to zoom; when focused, arrow keys pan and plus and minus zoom.": "拖曳可旋轉，按住 Ctrl 捲動或雙指縮放可縮放；取得焦點時，方向鍵可平移，加號與減號可縮放。",
  "Ctrl + scroll or pinch to zoom.": "按住 Ctrl 捲動或雙指縮放可縮放。",
  "Hold Ctrl and scroll to zoom": "按住 Ctrl 並捲動即可縮放",
