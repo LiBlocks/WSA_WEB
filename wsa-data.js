@@ -40,18 +40,19 @@ window.WSA = {
         'launch-vehicles': 'Launch vehicles',
         'aircraft':        'Aircraft & spaceplanes',
         'landers':         'Landers & mission craft',
-        'station':         'Station & spacecraft'
+        'station':         'Station & spacecraft',
+        'ground':          'Ground equipment'
     },
 
     // The Hangar's layout: families in order of importance to WSA, members in order within each.
     // A vehicle left out of every list still appears, under the last family.
     VEHICLE_FAMILIES: [
-        { name: 'Aegis',               ids: ['aegis', 'aegis-1-super-heavy'] },
+        { name: 'Aegis',               ids: ['aegis', 'skyhook', 'aegis-1-super-heavy'] },
         { name: 'KGOSS',               ids: ['kgoss-1', 'seraph-spc-1', 'kgoss-centrifuge', 'kgoss-fuel-tanks', 'kgoss-cabins', 'kgoss-isru'] },
         { name: 'Astra telescope',     ids: ['astra-1'] },
         { name: 'FAMMOK',              ids: ['fammok-1', 'fammok-2', 'fammok-3'] },
         { name: 'Lyra',                ids: ['lyra', 'lyra-p1e', 'lyra-selene', 'lyra-sol', 'lyra-astra'] },
-        { name: 'Other missions',      ids: ['silver-bridge', 'lunalink-1', 'odysseus', 'project-kepler'] },
+        { name: 'Other missions',      ids: ['dawn-1', 'silver-bridge', 'lunalink-1', 'odysseus', 'project-kepler'] },
         { name: 'Aircraft & spaceplanes', ids: ['mk2-ssto', 'fsx-series', 'swift-1x', 'blue-whale', 'manta-ray', 'fx-series', 'fax-series', 'srx-1'] }
     ],
 
@@ -85,12 +86,12 @@ window.WSA = {
             program: 'Aegis',
             role: 'Reusable booster family',
             status: 'demonstrated',
-            summary: 'WSA\'s reusable booster family and the launcher behind many WSA missions. Guided by WSA AutoLand V2.3, an Aegis booster has touched down directly on its designated landing pad. The newest design, Aegis Mk1.7, adds a hinge for WSA\'s future booster catch. The next step is making the landing repeatable and dependable.',
-            aliases: ['Quartet', 'Quintet', 'Nonet', 'Heavy', 'Super Heavy', 'Max', 'Mark II', 'Mark V', 'Aegis Mk1.3', 'Aegis Mk1.7'],
+            summary: 'WSA\'s reusable booster family and the launcher behind many WSA missions. Guided by WSA AutoLand V2.3, an Aegis booster has touched down directly on its designated landing pad. Aegis Mk1.7, the newest design to have flown, adds a hinge for WSA\'s future booster catch. Aegis Mk1.8, still under development, is the test version for landing the side boosters. It is expected to be the last before Aegis 2.0, which has not been started. The next step is making the landing repeatable and dependable.',
+            aliases: ['Quartet', 'Quintet', 'Nonet', 'Heavy', 'Super Heavy', 'Max', 'Mark II', 'Mark V', 'Aegis Mk1.3', 'Aegis Mk1.7', 'Aegis Mk1.8', 'Aegis 2.0'],
             specs: [
                 ['Configurations', 'Quartet, Quintet, Nonet, Heavy, Super Heavy, Max'],
                 ['Versions named in flight records', 'Aegis Mk1.3, Aegis-1.1 SH, Aegis Super Heavy-1 (AegisSH-1)'],
-                ['Newest design', 'Aegis Mk1.7, which adds a hinge for the future booster catch'],
+                ['Newest design', 'Aegis Mk1.8, in development: side-booster landing legs not yet finished'],
                 ['Landing', 'First successful target-pad landing, with AutoLand V2.3'],
                 ['Recovery next steps', 'Repeatability and reliability; a booster catch is in development']
             ],
@@ -99,6 +100,15 @@ window.WSA = {
             links: [{ label: 'Watch the pad landing', href: 'autoland.html#pad-landing' }, { label: 'Photos in the Flight Gallery', href: 'gallery.html?album=aegis' }],
             related: ['aegis-1-super-heavy', 'lyra'],
             evidence: ['Vessel names in the saves: "WSA Minmus Fireworks + Aegis mk1.3", "OYR-1P \"Odysseus\" + Aegis-1.1 SH", "Project Kepler + AegisSH-1", "FAMMOK-3 DRSE AegisSH-1", "KGOSS-1 ISRU + AegisSH-1", "Aegis Mk1.6 Crew-2", "KGOSS1-MD Aegis1.1SH to Aegis1.7SH Recovery" test flights', 'Pad landing: operator\'s confirmation and video (videos/source/padPercisionLanding.mp4, recorded 15 November 2026); the AutoLand script announces "WITH AEGIS RECOVERABLE BOOSTER"', 'Aegis Mk1.7 and its catch hinge: operator; AutoLand repository commit d371aca "added catch hinge"']
+        },
+        {
+            id: 'skyhook', name: 'SkyHook', designation: 'SKYHOOK',
+            category: 'ground', program: 'Aegis', role: 'Booster catching arms', status: 'in-development',
+            summary: 'WSA\'s arms for catching a returning Aegis booster. The SkyHook Prototype is for testing how a catch works, and SkyHook-1, under development, is designed for a soft catch. A catch has not been demonstrated yet.',
+            aliases: ['SkyHook-1', 'SkyHook Prototype', 'booster catch', 'catching arms', 'chopsticks'],
+            specs: [['Versions', 'SkyHook Prototype, SkyHook-1'], ['SkyHook-1', 'Soft catch: springy arms let the booster slide down slowly'], ['Final concept', 'Hard catch']],
+            page: 'vehicles-programs.html#aegis', related: ['aegis'],
+            evidence: ['Craft files "SkyHook Prototype-1" and "SkyHook 1"', 'Operator, 14 December 2026: what each version is for']
         },
         {
             id: 'aegis-1-super-heavy',
@@ -183,7 +193,7 @@ window.WSA = {
             program: 'Lyra',
             role: 'Largest tier',
             status: 'planned',
-            summary: 'The largest of the three tiers in the Lyra family. Not to be confused with the Astra-1 space telescope.',
+            summary: 'The largest of the three tiers in the Lyra family. It is not connected to the Astra-1 space telescope, which was named first. Renaming the telescope has been considered but not decided.',
             page: 'vehicles-programs.html#lyra',
             related: ['lyra', 'lyra-selene', 'lyra-sol']
         },
@@ -193,9 +203,9 @@ window.WSA = {
             designation: 'BWP-1LC',
             category: 'aircraft',
             program: 'Aircraft & spaceplanes',
-            role: 'Atlas-related crew return craft',
-            status: 'experimental',
-            summary: 'A special crew return craft in the Atlas line, associated with rare pickup and recovery operations on Kerbin. No individual flights are documented yet.',
+            role: 'Mass-transport spaceplane (abandoned)',
+            status: 'failed',
+            summary: 'Blue Whale 1 was meant to be a mass-transport spaceplane that would dock with KGOSS-1. It was later abandoned: getting spaceplanes into orbit is still hard for WSA, and only a few have ever made it.',
             aliases: ['Blue Whale', 'Blue Whale 1', 'BWP-1LC', 'Atlas', 'Atlas A'],
             specs: [
                 ['Crew (one configuration)', '6 engineers'],
@@ -397,6 +407,25 @@ window.WSA = {
             evidence: ['Vessels "OYR-1P \"Odysseus\" + Aegis-1.1 SH" and "OYR-1P2 \"Odysseus\" + Aegis-1.1 SH" (3 crew); craft files of the same names and "Odysseus P2"', 'Operator: its own program, built on Aegis as the launcher, an attempt at a better lander, largely abandoned as focus moved to AutoLand']
         },
         {
+            id: 'dawn-1',
+            name: 'DAWN-1',
+            designation: 'DAWN-1',
+            category: 'landers',
+            program: 'DAWN',
+            role: 'Duna science and exploration rover',
+            status: 'flown',
+            summary: 'DAWN-1, the Duna Autonomous Wheeled Navigator, is an uncrewed rover for science and exploration on Duna, which earlier missions could do little of. It was WSA\'s first completely successful Duna mission. In the current save it is on the surface.',
+            aliases: ['DAWN', 'Duna Autonomous Wheeled Navigator'],
+            specs: [
+                ['Destination', 'Duna'],
+                ['Crew', 'Uncrewed'],
+                ['Equipment', 'Four wheels, cameras, a robotic arm scanner, science sensors, a relay antenna, solar panels and RTGs']
+            ],
+            page: 'missions-archive.html#dawn-1',
+            evidence: ['Current save: vessel "DAWN-1" (rover, 60 parts) LANDED on Duna', 'Craft files "DAWN-1 Rover" and "DAWN-1 Launch", described "Duna Autonomus Wheeled Navigator"'],
+            verify: ['What was DAWN-1 sent to do, and is it working? (A save is named "dawn stuck".) Is it WSA\'s first rover on another world?']
+        },
+        {
             id: 'project-kepler',
             name: 'Project Kepler',
             designation: 'KEPLER',
@@ -420,18 +449,17 @@ window.WSA = {
             program: 'KGOSS',
             role: 'Orbital station and assembly hub',
             status: 'in-service',
-            summary: 'WSA\'s orbital station and assembly hub, built in Kerbin orbit from separately launched modules.',
+            summary: 'WSA\'s orbital station and assembly hub, built in Kerbin orbit from separately launched modules. KGOSS stands for Kerbin Gateway Orbital Space Station.',
             specs: [
                 ['Orbit', '≈ 200 × 204 km round Kerbin (current save)'],
                 ['Docked', 'Seraph SPC-1 "Haven", centrifuge module (≈ 43 t), fuel module (≈ 84 t)'],
                 ['Cabins', 'Three attached'],
                 ['Crew aboard', '38 (current save)']
             ],
-            note: 'Measured in the stock-scale Kerbol system of the current installation. Under the rescaled KSRSS Reborn system, the earlier working altitude was inside the atmosphere.',
+            note: 'Measured in the stock-scale Kerbol system of the current installation.',
             page: 'kgoss.html',
             related: ['seraph-spc-1', 'kgoss-centrifuge', 'kgoss-cabins', 'kgoss-fuel-tanks'],
-            evidence: ['Current save: vessel "KGOSS-1" (Station) ORBITING Kerbin 200 × 204 km, 260 parts, 38 crew; docking records name "KGOSS-1 core launch 1", "Centri KGOSS-1 launch1", "KGOSS-1 Fuel Mdl Mk1" and "Seraph 1 SPC-1 \\"Haven\\""', 'Assembly saves: "kgoss core undock", "kgs hab1 inter", "kgs match", "HAb1 b4rdvb1", attempts "ab at2 1_6k" … "at3soclose" (KGOSS-1A Habitation 1), "centi b4 interc at1", "centi detah1", "centi atch", "fuelmdl1 rdzv 1", "isru1 kgosssmd det1"'],
-            verify: ['A "KGOSS-1 ISRU + AegisSH-1" flight is in the saves, but no ISRU module appears in KGOSS-1\'s docking records. Was it docked?', 'Which altitude did KGOSS-1 use in the KSRSS test save, and is the stock-scale 200 km orbit now the current one?']
+            evidence: ['Current save: vessel "KGOSS-1" (Station) ORBITING Kerbin 200 × 204 km, 260 parts, 38 crew; docking records name "KGOSS-1 core launch 1", "Centri KGOSS-1 launch1", "KGOSS-1 Fuel Mdl Mk1" and "Seraph 1 SPC-1 \\"Haven\\""', 'Assembly saves: "kgoss core undock", "kgs hab1 inter", "kgs match", "HAb1 b4rdvb1", attempts "ab at2 1_6k" … "at3soclose" (KGOSS-1A Habitation 1), "centi b4 interc at1", "centi detah1", "centi atch", "fuelmdl1 rdzv 1", "isru1 kgosssmd det1"']
         },
         {
             id: 'seraph-spc-1',
@@ -447,7 +475,7 @@ window.WSA = {
             page: 'kgoss.html',
             related: ['kgoss-1'],
             evidence: ['Save "spcb4rdv1": "Seraph 1 SPC-1 \\"Haven\\"" (3 crew) before rendezvous; current save: docked at KGOSS-1', 'Save "spc-1-1 duna transferang": "Seraph SPC-1 \\"Haven\\" + Aegis1SHMD" on the launch pad with 3 crew'],
-            verify: ['What was the "spc-1-1 duna transferang" Seraph launch? Was a second Seraph flown toward Duna?']
+            // "spc-1-1 duna transferang" holds a second Seraph that never left the launch pad in any save
         },
         {
             id: 'kgoss-centrifuge',
@@ -502,11 +530,11 @@ window.WSA = {
             program: 'KGOSS',
             role: 'Station module (to be docked)',
             status: 'planned',
-            summary: 'An ISRU module for KGOSS-1. Its first docking attempt was called off because it lacked the RCS to control the docking reliably, and it came back to a safe splashdown on Kerbin. WSA plans to dock it in the future.',
-            specs: [['Launch vehicle', 'Aegis-1 Super Heavy (AegisSH-1)'], ['Status', 'First docking attempt abandoned; to be docked later']],
+            summary: 'An ISRU module for KGOSS-1. Two attempts to add one have failed. The first docking failed at the wrong port, and that module was left to burn up safely. The second module docked, but it had no docking ports leading out from it, so that attempt failed too. The tug later brought it back to Kerbin. WSA plans to dock one in the future.',
+            specs: [['Launch vehicle', 'Aegis-1 Super Heavy (AegisSH-1)'], ['Status', 'Two attempts failed; another is planned']],
             page: 'kgoss.html',
             related: ['kgoss-1', 'aegis-1-super-heavy'],
-            evidence: ['Save "isru1 kgosssmd det1": "KGOSS-1 ISRU + AegisSH-1" in Kerbin orbit; craft files "KGOSS-1 ISRU Module", "KGOSS-1 ISRU + AegisSH-1"', 'Operator: first docking failed for lack of RCS control; safe splashdown; to be docked in the future']
+            evidence: ['Save "isru1 kgosssmd det1": "KGOSS-1 ISRU + AegisSH-1" in Kerbin orbit; craft files "KGOSS-1 ISRU Module", "KGOSS-1 ISRU + AegisSH-1"', 'Operator, 14 Dec 2026: first attempt failed (wrong port) and burned up safely; the second (read as: docked) had no docking ports going out from the module, so it failed too and was later returned to Kerbin with the tug. No save still on disk holds either flight']
         },
         {
             id: 'astra-1',
@@ -602,7 +630,7 @@ window.WSA = {
         {
             id: 'kgoss-fuel', stage: 'infrastructure', program: 'KGOSS', status: 'in-service',
             title: 'KGOSS-1 Fuel Module',
-            description: 'A fuel module of about 84 tonnes is docked at KGOSS-1. A second matching tank is planned to make the station symmetrical. An ISRU module\'s first docking attempt was called off for lack of RCS control; it splashed down safely and will be docked later.',
+            description: 'A fuel module of about 84 tonnes is docked at KGOSS-1. A second matching tank is planned to make the station symmetrical. Two attempts to add an ISRU module have failed.',
             href: 'kgoss.html', linkLabel: 'KGOSS Station', vehicle: 'kgoss-fuel-tanks'
         },
         {
@@ -659,7 +687,7 @@ window.WSA = {
         {
             id: 'minmus-firework', stage: 'exploration', program: 'Minmus Firework', status: 'completed',
             title: 'Minmus Firework',
-            description: 'A crewed flight on an Aegis Mk1.3 that landed on Minmus, planted a flag and returned to a splashdown on Kerbin.',
+            description: 'A crewed flight that landed on Minmus, set off eight fireworks to celebrate WSA\'s first successful booster landing on land, and came home to a splashdown.',
             href: 'missions-archive.html#minmus-firework', linkLabel: 'Mission record'
         },
         {
@@ -667,6 +695,12 @@ window.WSA = {
             title: 'Project Kepler: Asteroid Capture',
             description: 'A crewed test of asteroid capture. Project Kepler grappled an asteroid in solar orbit; bringing it into Kerbin orbit was judged too risky, so the crew renamed it "Kepler", released it and headed home. After reentry a parachute failed, and the command module\'s high-speed splashdown killed its three crew: Hilwell, Aldory and Hilwig Kerman.',
             href: 'missions-archive.html#project-kepler', linkLabel: 'Mission record', vehicle: 'project-kepler'
+        },
+        {
+            id: 'dawn-1', stage: 'exploration', program: 'DAWN', status: 'completed',
+            title: 'DAWN-1: A Rover on Duna',
+            description: 'WSA\'s first completely successful Duna mission. An Aegis Mk1.7 launched the uncrewed Duna Autonomous Wheeled Navigator, a rover for science and exploration, which flew straight into Duna\'s atmosphere and landed. In the current save it is on the surface.',
+            href: 'missions-archive.html#dawn-1', linkLabel: 'Mission record', vehicle: 'dawn-1'
         },
         {
             id: 'ssto-orbit', stage: 'guidance', program: 'Aircraft', status: 'experimental',
@@ -729,7 +763,7 @@ window.WSA = {
         {
             id: 'aegis-catch', stage: 'next-gen', program: 'Aegis', status: 'in-development',
             title: 'Booster Catch',
-            description: 'A separate recovery project: a mechanical structure to catch and secure returning Aegis boosters instead of landing them on legs or recovering them from the sea. After considering a capture ring and cable systems, WSA chose to pursue an original chopstick-style design. The new Aegis Mk1.7 adds a hinge for the catch. More about it will be released soon; a catch has not been demonstrated yet.',
+            description: 'A separate recovery project: a mechanical structure to catch and secure returning Aegis boosters instead of landing them on legs or recovering them from the sea. After considering a capture ring and cable systems, WSA chose to pursue an original chopstick-style design. Aegis Mk1.7 adds a hinge for the catch, and the arms are called SkyHook. The SkyHook Prototype is for testing how a catch works, including a booster hovering at catch height and the arms closing. SkyHook-1, under development, is designed for a soft catch: its springy arms bend and let the caught booster slide slowly down toward the ground. The final SkyHook-1 concept is a hard catch. A catch has not been demonstrated yet.',
             href: 'vehicles-programs.html#aegis', linkLabel: 'Aegis program', vehicle: 'aegis'
         },
         {
@@ -792,12 +826,12 @@ window.WSA = {
         {
             id: 'kgoss-1',
             name: 'KGOSS-1 construction',
-            aliases: ['KGOSS', 'KGOSS-1', 'station assembly'],
+            aliases: ['KGOSS', 'KGOSS-1', 'station assembly', 'Kerbin Gateway Orbital Space Station'],
             program: 'KGOSS',
             objective: 'Build WSA\'s orbital station and assembly hub in Kerbin orbit.',
             destination: 'Kerbin orbit',
             vehicles: ['kgoss-1', 'kgoss-centrifuge', 'kgoss-cabins', 'kgoss-fuel-tanks', 'kgoss-isru', 'seraph-spc-1'],
-            relatedMissions: ['seraph-haven', 'mk2-ssto', 'silver-bridge'],
+            relatedMissions: ['aegis-crew-2', 'seraph-haven', 'mk2-ssto', 'silver-bridge'],
             status: 'in-service',
             outcome: 'Assembled and in service at about 200 km',
             summary: 'WSA\'s orbital station, assembled in Kerbin orbit from separately launched modules: the core, a habitation module, a centrifuge and a fuel module, with the Seraph SPC-1 "Haven" capsule docked as the crew\'s way home.',
@@ -812,15 +846,18 @@ window.WSA = {
                   text: 'KGOSS-1\'s docking records show the core, the centrifuge (about 43 t), the fuel module (about 84 t) and the Seraph SPC-1 "Haven" capsule.' },
                 { at: 2, title: 'Current state', basis: 'save', source: 'save',
                   text: 'In the current save KGOSS-1 orbits Kerbin at about 200 × 204 km with 38 crew aboard.' },
-                { at: 2, title: 'ISRU module: first docking attempt called off', basis: 'operator', source: 'operator',
-                  text: 'An ISRU module launched on an Aegis-1 Super Heavy could not be controlled precisely enough for docking because it lacked RCS. A safe splashdown back on Kerbin was judged the best option.' },
-                { at: 2, kind: 'planned', title: 'Planned: dock the ISRU module', basis: 'operator', source: 'operator',
-                  text: 'WSA plans to dock the ISRU module in the future.' },
+                { at: 2, title: 'Crew exchange', basis: 'save', source: 'save', text: 'Aegis Crew-2 brought Hilwell, Barley and Hilwig up, and Bob, Debger and Pafal went home.' },
+                { at: 2, title: 'ISRU module: first attempt failed', basis: 'operator', source: 'operator',
+                  text: 'The first docking failed at the wrong port, and that module was left to burn up safely.' },
+                { at: 2, title: 'ISRU module: second attempt failed', basis: 'operator', source: 'operator',
+                  text: 'The second module docked, but it had no docking ports leading out from it, so that attempt failed too. The tug later brought it back to Kerbin.' },
+                { at: 2, kind: 'planned', title: 'Planned: dock an ISRU module', basis: 'operator', source: 'operator',
+                  text: 'WSA plans to dock an ISRU module in the future.' },
                 { at: 2, kind: 'planned', title: 'Planned: second fuel tank', basis: 'operator', source: 'operator',
                   text: 'A second tank matching the docked fuel module is planned, to make the station symmetrical.' }
             ],
             replayNote: 'Shows one representative module flight. The order in which the modules arrived is drawn from the saves only loosely.',
-            notes: ['The working orbit was discussed at about 200 km, with about 250 km considered. Under the rescaled KSRSS Reborn system, the earlier working altitude turned out to be inside the atmosphere; the current save uses the stock-scale system.'],
+            notes: ['The working orbit was discussed at about 200 km, with about 250 km considered. The current save uses the stock-scale system.'],
             links: [{ label: 'KGOSS Station', href: 'kgoss.html' }],
             evidence: ['See the kgoss-1 vehicle record']
         },
@@ -868,7 +905,7 @@ window.WSA = {
                 { at: 1.6, title: 'AutoLand descent', basis: 'operator', source: 'operator',
                   text: 'AutoLand predicts where the booster will touch down and corrects toward the target with powered-glide guidance, easing the booster toward a near-vertical landing attitude.' },
                 { at: 2, title: 'Earlier recoveries', basis: 'site', source: 'vehicles',
-                  text: 'WSA\'s earlier records count more than 47 successful recoveries, including water landings. Boosters sometimes tipped over after touchdown.' },
+                  text: 'WSA counts around 60 successful recoveries so far, including water landings, and expects to near 100 as more launches use Aegis and Lyra. Some early boosters tipped over after touchdown.' },
                 { at: 2, title: 'Super Heavy recovery tests', basis: 'save', source: 'save',
                   text: 'Recovery test flights of Aegis Super Heavy versions 1.1 to 1.7 are in the saves, with boosters coming down on land and in the sea.' },
                 { at: 2, title: 'First target-pad landing', basis: 'operator', source: 'operator',
@@ -883,8 +920,23 @@ window.WSA = {
             ],
             links: [{ label: 'Watch the pad landing', href: 'autoland.html#pad-landing' }, { label: 'AutoLand Engineering', href: 'autoland.html' },
                     { label: 'Aegis photos', href: 'gallery.html?album=aegis' }],
-            evidence: ['Vessels "KGOSS1-MD Aegis1SH/1.2SH/1.3SH/1.5SH/1.6SH/1.7SH Recovery…" and "Aegis1.62SH Recovery" in the saves (LANDED and SPLASHED on Kerbin)', 'Pad landing: operator\'s confirmation and video (recorded 15 November 2026); AutoLand script repository commits 77df774 "Added stable V2.2 … error less than 600m", cdba0fc "V2.3 prototype, on pad uncentered" and d371aca "Percision pad landing, pending V3.0 cert, added catch hinge…"'],
-            verify: ['The "47+ successful recoveries" figure comes from the site\'s earlier text.']
+            evidence: ['Vessels "KGOSS1-MD Aegis1SH/1.2SH/1.3SH/1.5SH/1.6SH/1.7SH Recovery…" and "Aegis1.62SH Recovery" in the saves (LANDED and SPLASHED on Kerbin)', 'Pad landing: operator\'s confirmation and video (recorded 15 November 2026); AutoLand script repository commits 77df774 "Added stable V2.2 … error less than 600m", cdba0fc "V2.3 prototype, on pad uncentered" and d371aca "Percision pad landing, pending V3.0 cert, added catch hinge…"']
+        },
+        {
+            id: 'aegis-crew-2', name: 'Aegis Crew-2', aliases: ['Crew-2', 'crew exchange', 'Aegis Mk1.6 Crew-2'], program: 'Aegis',
+            objective: 'Take a new crew to KGOSS-1 and bring another home.', destination: 'KGOSS-1', vehicles: ['aegis', 'kgoss-1'],
+            relatedMissions: ['kgoss-1'], status: 'completed', outcome: 'Crew exchanged at KGOSS-1; booster came down about 500 m from the pad',
+            summary: 'The second Aegis crew flight to KGOSS-1. It took Hilwell, Barley and Hilwig up and exchanged them for Bob, Debger and Pafal, who splashed down safely on Kerbin. The booster came down about 500 m from the pad on test landing code, an error WSA then judged steady enough to fly a crew.',
+            locations: ['kerbin', 'lko', 'kgoss'],
+            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'kgoss' }] },
+            events: [
+                { at: 0, title: 'Launch', basis: 'save', source: 'save', text: 'An Aegis Mk1.6 launched with Hilwell, Barley and Hilwig aboard.' },
+                { at: 0, title: 'Booster comes down near the pad', basis: 'operator', source: 'operator', text: 'Running a piece of AutoLand test code, the booster came back and came down about 500 m from the pad.' },
+                { at: 2, title: 'Crew exchange', basis: 'save', source: 'save', text: 'Hilwell, Barley and Hilwig boarded KGOSS-1.' },
+                { at: 2, title: 'Home again', basis: 'operator', source: 'operator', text: 'Bob, Debger and Pafal left the station and splashed down safely on Kerbin.' }
+            ],
+            replayNote: 'A representative flight profile: the path is modelled on orbital mechanics.',
+            evidence: ['Saves FMRS_save_3 and "crew 2 rdzv1" (3 November 2026): Hilwell, Barley, Hilwig in "Aegis Mk1.6 Crew-2"; by "WSA-live-create-test-1" (11 November) they are aboard KGOSS-1 and Bob, Debger, Pafal are not', 'Operator, 14 December 2026: second Aegis crew flight to KGOSS-1; no pad landing, about 500 m off on test code; splashdown of the returning crew']
         },
         {
             id: 'fammok-1',
@@ -898,7 +950,7 @@ window.WSA = {
             crew: 1,
             status: 'flown',
             outcome: 'WSA\'s first Mun landing',
-            summary: 'The first FAMMOK lander, flown with one crew member, made WSA\'s first landing on the Mun.',
+            summary: 'The first FAMMOK lander, flown with one crew member, made WSA\'s first landing on the Mun. It came home safely.',
             locations: ['kerbin', 'mun'],
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'mun/low' }, { to: 'mun/surface' }, { to: 'mun/low' }, { to: 'kerbin/low' }] },
             events: [
@@ -906,14 +958,13 @@ window.WSA = {
                   text: 'FAMMOK-1 reached Kerbin orbit with one crew member aboard.' },
                 { at: 3, title: 'WSA\'s first landing on the Mun', basis: 'save', source: 'save',
                   text: 'Its flag on the Mun reads: "WSA\'s first landing on Mun with the FAMMOK Mk1 spacecraft".' },
-                { at: 5, title: 'Return from the Mun', basis: 'site', source: 'archive',
-                  text: 'WSA\'s archive credits FAMMOK-1 with returning from the Mun. How it came home is not recorded.' }
+                { at: 5, title: 'Return from the Mun', basis: 'operator', source: 'operator',
+                  text: 'FAMMOK-1 came home the normal way: from the Mun into an elliptical orbit round Kerbin, then aerobraking and parachutes. Everything went perfectly.' }
             ],
             replayNote: 'Kerbin orbit and the Mun landing are recorded. The flight paths are modelled on orbital mechanics, not recorded.',
             notes: ['Flown in an earlier save that used a different set of mods from the current one.'],
             links: [{ label: 'FAMMOK program', href: 'missions-archive.html#fammok' }],
-            evidence: ['See the fammok-1 vehicle record'],
-            verify: ['Did FAMMOK-1 itself return from the Mun? The earlier save\'s progress records a return from the Mun\'s surface but not by which craft.']
+            evidence: ['See the fammok-1 vehicle record']
         },
         {
             id: 'fammok-2-minmus-mun',
@@ -927,16 +978,18 @@ window.WSA = {
             crew: 2,
             status: 'flown',
             outcome: 'First WSA landing on Minmus, then a landing on the Mun',
-            summary: 'The first FAMMOK-2 flight made WSA\'s first landing on Minmus and planted a flag. It then landed on the Mun instead of taking a planned gravity assist.',
+            summary: 'The first FAMMOK-2 flight made WSA\'s first landing on Minmus and planted a flag. It then landed on the Mun instead of taking a planned gravity assist, and came home to Kerbin.',
             locations: ['kerbin', 'minmus', 'mun'],
-            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'minmus/low' }, { to: 'minmus/surface' }, { to: 'minmus/low' }, { to: 'mun/low' }, { to: 'mun/surface' }] },
+            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'minmus/low' }, { to: 'minmus/surface' }, { to: 'minmus/low' }, { to: 'mun/low' }, { to: 'mun/surface' }, { to: 'mun/low' }, { to: 'kerbin/low' }, { to: 'kerbin/surface' }] },
             events: [
                 { at: 3, title: 'First WSA landing on Minmus', basis: 'save', source: 'save',
                   text: 'FAMMOK-2 landed on Minmus. Its flag reads: "First ever landing on Minmus!"' },
                 { at: 6, kind: 'decision', title: 'Landing on the Mun', basis: 'save', source: 'save',
-                  text: 'Its flag on the Mun reads: "Second landing on Mun, wanted a gravity assist from a Minmus mission but decided to land."' }
+                  text: 'Its flag on the Mun reads: "Second landing on Mun, wanted a gravity assist from a Minmus mission but decided to land."' },
+                { at: 9, title: 'Home on Kerbin', basis: 'save', source: 'save',
+                  text: 'The game\'s records show a return to Kerbin from the surfaces of both Minmus and the Mun. The crew were Valentina Kerman and Bob Kerman.' }
             ],
-            replayNote: 'The flight paths are modelled on orbital mechanics, not recorded. What FAMMOK-2 did after the Mun landing is not recorded.',
+            replayNote: 'The flight paths are modelled on orbital mechanics, not recorded. The saves record that FAMMOK-2 came home, not the route it took.',
             links: [{ label: 'FAMMOK program', href: 'missions-archive.html#fammok' }],
             evidence: ['Flags "First WSA Minmus landing" and "WSA second landing on Mum"; saves "fammok 2 min good landing", "fam2 flag plant", "fam 2 mum flag" show Fammok 2 landed on Minmus and the Mun (2 crew)']
         },
@@ -952,7 +1005,7 @@ window.WSA = {
             crew: 3,
             status: 'stranded',
             outcome: 'First WSA Duna landing; stranded in Duna orbit',
-            summary: 'A second FAMMOK-2 flew to Duna with three crew. With about 2,300 m/s of delta-v, not enough to land and come home, the landing was attempted anyway. FAMMOK-2 made WSA\'s first landing on Duna and lifted off again, but was left stranded in Duna orbit. WSA counts it as the first of four attempts to reach Duna.',
+            summary: 'A second FAMMOK-2 flew to Duna with three crew. With about 2,300 m/s of delta-v, not enough to land and come home, the landing was attempted anyway. FAMMOK-2 made WSA\'s first landing on Duna and lifted off again, but was left stranded in Duna orbit. WSA counts it as the first of four attempts to reach Duna. The parachutes did not work as expected and the landing used far more fuel than planned, leaving too little to get home.',
             locations: ['kerbin', 'duna', 'solar'],
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'duna/high' }, { to: 'duna/surface' }, { to: 'duna/low' }], endOrbit: true },
             events: [
@@ -962,8 +1015,8 @@ window.WSA = {
                   text: 'It arrived in an orbit of about 258 × 260 km round Duna.' },
                 { at: 2, kind: 'decision', title: 'Landing attempted without the margin to return', basis: 'operator', source: 'operator',
                   text: 'About 2,300 m/s of delta-v was left: not enough to land on Duna and come home. The landing was attempted anyway.' },
-                { at: 2.9, title: 'Parachute problem', basis: 'site', source: 'archive',
-                  text: 'WSA\'s archive records that the parachute malfunctioned or under-performed during the descent.' },
+                { at: 2.9, title: 'Parachute problem', basis: 'operator', source: 'operator',
+                  text: 'The parachutes did not work as expected on the way down, so far more fuel was spent on the landing.' },
                 { at: 3, title: 'First WSA landing on Duna', basis: 'save', source: 'save',
                   text: 'FAMMOK-2 landed on Duna, and a flag reading "Craft: WSA FAMMOK-2" marks WSA\'s first Duna landing.' },
                 { at: 4, title: 'Stranded in Duna orbit', basis: 'save', source: 'save',
@@ -971,10 +1024,8 @@ window.WSA = {
             ],
             replayNote: 'Duna orbit, the landing and the return to orbit are recorded; the flight paths are modelled on orbital mechanics.',
             notes: ['Earlier campaign figures (approximate, possibly from different configurations or phases): about 6,000 m/s before the injection burn, about 3,690 m/s lander capability, about 3,100 m/s in the Duna-orbit phase.'],
-            conflicts: ['Duna orbit: the earlier archive gives about 440 × 260 km; the arrival checkpoint in the saves shows about 258 × 260 km. They may describe different moments.'],
             links: [{ label: 'FAMMOK program', href: 'missions-archive.html#fammok' }],
-            evidence: ['Saves "fm2dunab4tb" … "fam2 duna b4 transfer" (see the vehicle record); current save: Fammok 2 in Duna orbit 81 × 202 km, 3 crew; flag "First WSA landing on Duna"', 'Operator: about 2,300 m/s, not enough to land and return; the attempt stranded them'],
-            verify: ['The parachute problem is from the earlier archive; the saves cannot confirm it.']
+            evidence: ['Saves "fm2dunab4tb" … "fam2 duna b4 transfer" (see the vehicle record); current save: Fammok 2 in Duna orbit 81 × 202 km, 3 crew; flag "First WSA landing on Duna"', 'Operator: about 2,300 m/s, not enough to land and return; the attempt stranded them']
         },
         {
             id: 'fammok-3',
@@ -1014,17 +1065,16 @@ window.WSA = {
             craft: ['Craft (name not recorded)'],
             relatedMissions: ['fammok-2', 'fammok-3', 'odysseus'],
             status: 'lost',
-            outcome: 'Crashed into Duna',
-            summary: 'One of WSA\'s attempts to reach Duna before Odysseus. It reached Duna but crashed into the planet. The craft\'s name, its purpose and the cause of the crash are not recorded.',
+            outcome: 'Crashed into Duna; two crew lost',
+            summary: 'One of WSA\'s attempts to reach Duna, probably an early Odysseus flight. Aerobraking on entry was not as effective as expected, the parachute tore apart, and two kerbals died. Their names are not recorded.',
             locations: ['kerbin', 'duna', 'solar'],
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'duna/near' }, { to: 'duna/surface' }] },
             events: [
                 { at: 3, title: 'Crashed into Duna', basis: 'operator', source: 'operator',
-                  text: 'The craft crashed into Duna. Its name and the cause are not recorded.' }
+                  text: 'Aerobraking on the way in was weaker than expected. The parachute tore apart, and the craft crashed, killing two kerbals.' }
             ],
             replayNote: 'The flight paths are modelled; only the crash at Duna is recorded.',
-            links: [],
-            verify: ['Which craft was it and what was it for? The operator says it was not a rescue craft.']
+            links: []
         },
         {
             id: 'odysseus',
@@ -1109,21 +1159,62 @@ window.WSA = {
             crew: 3,
             status: 'completed',
             outcome: 'Landed on Minmus and splashed down on Kerbin',
-            summary: 'A crewed flight on an Aegis Mk1.3 that landed on Minmus, planted a flag and came home to a splashdown on Kerbin.',
+            summary: 'A crewed flight on an Aegis Mk1.3 that landed on Minmus, planted a flag, set off eight fireworks and came home to a splashdown on Kerbin. The fireworks celebrated WSA\'s first successful booster landing on land, which gave the mission its name.',
             locations: ['kerbin', 'lko', 'minmus'],
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'minmus/low' }, { to: 'minmus/surface' }, { to: 'minmus/low' }, { to: 'kerbin/low' }, { to: 'kerbin/surface' }] },
             events: [
                 { at: 1, title: 'In Kerbin orbit', basis: 'site', source: 'gallery', text: 'Photo of the spacecraft in Kerbin orbit with the planet behind it.' },
                 { at: 2, title: 'Minmus orbit', basis: 'save', source: 'save', text: 'The spacecraft entered an orbit of about 22 × 48 km round Minmus with three crew.' },
                 { at: 3, title: 'On the surface of Minmus', basis: 'save', source: 'save', text: 'It landed on Minmus, and the crew planted a flag named "WSA Minmus Firework". The Flight Gallery has a photo of the lander there.' },
+                { at: 3, title: 'Eight fireworks', basis: 'operator', source: 'operator', text: 'On Minmus the crew set off eight fireworks to celebrate WSA\'s first successful booster landing on land.' },
                 { at: 5.9, title: 'Reentry', basis: 'site', source: 'gallery', text: 'Photos of the spacecraft glowing during reentry high above the coastline.' },
                 { at: 5.98, title: 'Landing burn', basis: 'site', source: 'gallery', text: 'Photo of the spacecraft firing its engine above the ocean.' },
                 { at: 6, title: 'Splashdown', basis: 'site', source: 'gallery', text: 'Photo of the capsule floating in the ocean.' }
             ],
             replayNote: 'Milestones come from the saves and the Flight Gallery photos; the paths between them are modelled on orbital mechanics.',
             links: [{ label: 'Minmus Firework photos', href: 'gallery.html?album=minmus-firework' }],
-            evidence: ['Vessel "WSA Minmus Fireworks + Aegis mk1.3" (3 crew) in saves "minmus firework apr trans1", "minmus firework dep tr2", "min firework orbit" (Minmus 22 × 48 km), "min firew land", "min firew b4 dep1" (landed), "min firew earth return", "before splash fireworks"; flag "WSA Minmus Firework" on Minmus'],
-            verify: ['Where does the "fireworks" name come from? Did the mission carry anything beyond the landing?']
+            evidence: ['Vessel "WSA Minmus Fireworks + Aegis mk1.3" (3 crew) in saves "minmus firework apr trans1", "minmus firework dep tr2", "min firework orbit" (Minmus 22 × 48 km), "min firew land", "min firew b4 dep1" (landed), "min firew earth return", "before splash fireworks"; flag "WSA Minmus Firework" on Minmus']
+        },
+        {
+            id: 'dawn-1',
+            name: 'DAWN-1 Duna rover',
+            aliases: ['DAWN', 'Duna Autonomous Wheeled Navigator', 'rover'],
+            program: 'DAWN',
+            objective: 'Put an uncrewed science rover on Duna.',
+            destination: 'Duna',
+            vehicles: ['dawn-1', 'aegis'],
+            status: 'completed',
+            outcome: 'Landed on Duna',
+            summary: 'WSA\'s first completely successful Duna mission. An Aegis Mk1.7 launched the uncrewed Duna Autonomous Wheeled Navigator, a rover for science and exploration, which flew straight into Duna\'s atmosphere and landed. In the current save it is on the surface.',
+            locations: ['kerbin', 'solar', 'duna'],
+            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'duna/surface' }] },
+            events: [
+                { at: 0, title: 'Launched on an Aegis Mk1.7', basis: 'operator', source: 'operator', text: 'An Aegis Mk1.7 launched DAWN-1. The payload was so light that the booster landed away from the pad; WSA plans to add a pad for light-payload flights.' },
+                { at: 1, title: 'In Kerbin orbit', basis: 'save', source: 'save',
+                  text: 'The rover and its transfer stage waited in an orbit of about 109 × 109 km round Kerbin.' },
+                { at: 1.5, title: 'Crossing to Duna', basis: 'save', source: 'save',
+                  text: 'The spacecraft left Kerbin and flew round Kerbol towards Duna.' },
+                { at: 2, title: 'Straight into the atmosphere', basis: 'operator', source: 'operator', text: 'The entry speed was low enough to aerobrake on a path leading straight into Duna, without skipping through the atmosphere first.' },
+                { at: 2, title: 'On the surface of Duna', basis: 'save', source: 'save',
+                  text: 'DAWN-1 landed on Duna. It is there in the current save.' }
+            ],
+            replayNote: 'Milestones come from the saves; the paths between them are modelled on orbital mechanics.',
+            evidence: ['Saves "dawn trans angle" (Kerbin orbit 109 × 109 km), "dawn first trans burn", "dawn crash test" (solar orbit), "dawn stuck", current persistent (landed on Duna)']
+        },
+        {
+            id: 'mun-isru-2', name: 'Mun ISRU 2', aliases: ['ISRU', 'Mum ISRU2', 'Mun ISRU'], program: 'ISRU',
+            objective: 'Test ISRU equipment on the Mun with an uncrewed craft.', destination: 'Mun', vehicles: [],
+            status: 'lost', outcome: 'Landing aborted; expected to crash on the Mun',
+            summary: 'An uncrewed craft for testing ISRU. Trouble with manoeuvring and staging, with no quicksave to go back to, ended the landing: seconds before touchdown the engines fired for far too long and the landing was aborted. It can no longer be controlled and is expected to crash back onto the Mun soon.',
+            locations: ['kerbin', 'mun'],
+            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'mun/low' }] },
+            events: [
+                { at: 0, title: 'Launch', basis: 'save', source: 'save', text: 'Mun ISRU 2 left Kerbin with no crew.' },
+                { at: 2, title: 'Landing aborted', basis: 'operator', source: 'operator', text: 'A few seconds before touchdown the engines fired for far too long, and the landing was aborted.' },
+                { at: 2, title: 'Out of control', basis: 'operator', source: 'operator', text: 'The craft cannot be controlled and is expected to crash onto the Mun soon.' }
+            ],
+            replayNote: 'A representative flight profile: the path is modelled on orbital mechanics.',
+            evidence: ['Vessel "Mum ISRU2": launch in the 13 December backup and FMRS saves; current persistent shows its debris on a suborbital path at the Mun', 'Operator, 14 December 2026: the account of the aborted landing']
         },
         {
             id: 'project-kepler',
@@ -1230,15 +1321,14 @@ window.WSA = {
                   text: 'The prototype LunaLink relay was released at the Mun. WSA has since put LunaLink-1 into Munar orbit.' },
                 { at: 5, title: 'Could not dock with KGOSS', basis: 'operator', source: 'operator',
                   text: 'The plan was to bring the command module and lander home together and dock them at KGOSS-1, but their docking ports did not match the station\'s.' },
-                { at: 5, title: 'Recovery', basis: 'site', source: 'archive',
-                  text: 'WSA\'s earlier archive records that the vehicle was nearly stranded in low Kerbin orbit and that a rescue mission recovered the vehicle and crew.' }
+                { at: 5, title: 'Recovery', basis: 'operator', source: 'operator',
+                  text: 'The vehicle was nearly stranded in low Kerbin orbit. WSA believes the crew got home with a "get-out-and-push" manoeuvre, a kerbal on a spacewalk pushing the craft: one of WSA\'s important breakthroughs. It is no longer in orbit.' }
             ],
             replayNote: 'The order of events is documented; the paths between them are modelled on orbital mechanics.',
             notes: ['Lesson: compatible docking hardware, return options and rescue planning are essential.'],
             conflicts: ['Recovery: the earlier archive says a rescue mission recovered the vehicle and crew; the Hangar and Development Timeline said only that the near-stranding required recovery planning.'],
             links: [{ label: 'Silver Bridge in the Hangar', href: 'vehicles-programs.html?vehicle=silver-bridge#hangar' }],
-            evidence: ['See the silver-bridge vehicle record; the relay is probably the vessel "Mum ComLink Sat-Exp" (same parts) still in Mun orbit'],
-            verify: ['Which craft carried out the rescue from low Kerbin orbit, if there was one?']
+            evidence: ['See the silver-bridge vehicle record; the relay is probably the vessel "Mum ComLink Sat-Exp" (same parts) still in Mun orbit']
         },
         {
             id: 'silver-connect',
@@ -1250,12 +1340,13 @@ window.WSA = {
             craft: ['Project Silver Connect'],
             relatedMissions: ['silver-bridge'],
             crew: 3,
-            status: 'record-incomplete',
-            outcome: 'Landed on the Mun; later in Kerbin orbit',
-            summary: 'A later crewed flight that landed on the Mun, where its crew planted a flag named "Project Silver Connect Landing Site". Later saves have it in Kerbin orbit with three crew. Its purpose has not been documented yet.',
+            status: 'completed',
+            outcome: 'First docking in Mun orbit; landed on the Mun',
+            summary: 'WSA\'s first docking test in orbit round the Mun, and its first ever docking there, before Project Silver Bridge. Its crew also landed on the Mun and planted a flag named "Project Silver Connect Landing Site". Later saves have it in Kerbin orbit with three crew.',
             locations: ['kerbin', 'mun'],
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'mun/low' }, { to: 'mun/surface' }, { to: 'mun/low' }, { to: 'kerbin/low' }], endOrbit: true },
             events: [
+                { at: 2, title: 'First docking in Mun orbit', basis: 'operator', source: 'operator', text: 'WSA\'s first ever docking in orbit round the Mun.' },
                 { at: 3, title: 'Landed on the Mun', basis: 'save', source: 'save',
                   text: 'The crew planted a flag named "Project Silver Connect Landing Site" on the Mun.' },
                 { at: 5, title: 'In Kerbin orbit', basis: 'save', source: 'save',
@@ -1263,8 +1354,7 @@ window.WSA = {
             ],
             replayNote: 'The flight paths are modelled on orbital mechanics, not recorded.',
             links: [],
-            evidence: ['Vessel "Project Silver Connect (AG-1 SH ERCY)" (3 crew) in 21 saves; craft file of the same name; flag "Project Silver Connect Landing Site" (plaque "Craft: Project Silver Connect … Aiming For the Stars")'],
-            verify: ['What was Silver Connect for, and what do "AG-1 SH" and "ERCY" stand for? Its crew included Hilwell, Barley and Hilwig Kerman.']
+            evidence: ['Vessel "Project Silver Connect (AG-1 SH ERCY)" (3 crew) in 21 saves; craft file of the same name; flag "Project Silver Connect Landing Site" (plaque "Craft: Project Silver Connect … Aiming For the Stars")']
         },
         {
             id: 'mk2-ssto',
@@ -1283,6 +1373,7 @@ window.WSA = {
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'kerbin/surface@+60' }] },
             planned: [{ from: 1, legs: [{ to: 'kgoss' }], label: 'Intended: dock with KGOSS' }],
             events: [
+                { at: 0, title: 'SDE-01: an earlier attempt', basis: 'operator', source: 'operator', text: 'SDE-01 was one of the attempts to dock with KGOSS-1 using a spaceplane. Like most early ones, it failed to reach orbit.' },
                 { at: 0, title: 'Earlier design: out of fuel near 25 km', basis: 'site', source: 'hangar',
                   text: 'An earlier version of the design ran out of liquid fuel near 25 km.' },
                 { at: 1, title: 'In KGOSS\'s orbit', basis: 'save', source: 'save',
@@ -1338,7 +1429,7 @@ window.WSA = {
     /* Named by the operator or on the site, but with no mission record yet */
     MISSIONS_AWAITING: [
         { name: 'Blue Whale missions', vehicle: 'blue-whale',
-          note: 'Blue Whale 1 / BWP-1LC is documented as a crew return craft for rare pickup and recovery operations on Kerbin, but no individual flights are recorded.' }
+          note: 'Blue Whale 1 / BWP-1LC was planned as a mass-transport spaceplane to dock with KGOSS-1, and was abandoned with no flights recorded.' }
     ],
 
     GALLERY_CATEGORIES: {
