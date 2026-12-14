@@ -13,7 +13,8 @@
 (function () {
     var root = document.documentElement;
     var KEY = 'wsa-home-version';
-    var page = location.pathname.split('/').pop() || 'index.html';
+    // Cloudflare serves /news for news.html, so put the ending back before looking the page up
+    var page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html';
     var home = /^(index\.html)?$/.test(page);
     // The world on each page's horizon (ui2.css draws it): its colours echo the worlds of the homepage
     var WORLDS = {

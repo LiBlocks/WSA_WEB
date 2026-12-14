@@ -26,6 +26,9 @@ const tele = name => panel.querySelector(`[data-t="${name}"]`);
 
 /* ---------- Storage (all optional: blocked or corrupted storage just starts fresh) ---------- */
 
+// With storage blocked, even naming localStorage throws, so look it up inside a try
+const storage = name => { try { return window[name]; } catch { return null; } };
+const local = storage('localStorage'), tab = storage('sessionStorage');
 function readJSON(store, key, fallback, valid) {
     try {
         const v = JSON.parse(store.getItem(key));
@@ -38,11 +41,11 @@ function writeJSON(store, key, value) {
 }
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 
-const settings = readJSON(localStorage, SETTINGS_KEY, {}, () => true);
+const settings = readJSON(local, SETTINGS_KEY, {}, () => true);
 if (!DIFFICULTIES[settings.difficulty]) settings.difficulty = 'training';
 if (!SCENARIOS[settings.scenario]) settings.scenario = 'first';
 if (![0.6, 1, 1.4].includes(settings.sensitivity)) settings.sensitivity = 1;
-const saveSettings = () => writeJSON(localStorage, SETTINGS_KEY, {
+const saveSettings = () => writeJSON(local, SETTINGS_KEY, {
     difficulty: settings.difficulty, scenario: settings.scenario, sensitivity: settings.sensitivity,
 });
 
@@ -51,7 +54,7 @@ const saveSettings = () => writeJSON(localStorage, SETTINGS_KEY, {
 const validRecord = r => r && typeof r === 'object' && num(r.best, 0, 100) && /^[SABCD]$/.test(r.grade)
     && num(r.dv, 0, 1e4) && num(r.time, 0, 1e7) && Number.isInteger(r.completions) && r.completions > 0 && r.completions < 1e7;
 const records = (() => {
-    const raw = readJSON(localStorage, RECORDS_KEY, {}, () => true);
+    const raw = readJSON(local, RECORDS_KEY, {}, () => true);
     const out = {};
     for (const sc of Object.keys(SCENARIOS)) for (const df of Object.keys(DIFFICULTIES)) {
         const key = `${sc}/${df}`;
@@ -59,7 +62,7 @@ const records = (() => {
     }
     return out;
 })();
-const session = readJSON(sessionStorage, SESSION_KEY, { fails: {} }, v => v.fails && typeof v.fails === 'object');
+const session = readJSON(tab, SESSION_KEY, { fails: {} }, v => v.fails && typeof v.fails === 'object');
 const failsFor = key => (Number.isInteger(session.fails[key]) && session.fails[key] >= 0 ? session.fails[key] : 0);
 
 /* ---------- State ---------- */
@@ -161,7 +164,7 @@ function toSetup() {
 function countFailure(s) {
     const key = `${s.scenario}/${s.difficulty}`;
     session.fails[key] = failsFor(key) + 1;
-    writeJSON(sessionStorage, SESSION_KEY, session);
+    writeJSON(tab, SESSION_KEY, session);
 }
 
 function cancelEnd() {
@@ -188,9 +191,9 @@ function missionOver() {
             completions: (prev ? prev.completions : 0) + 1,
             date: isBest ? new Date().toLocaleDateString('en-CA') : prev.date,     // YYYY-MM-DD, local
         };
-        writeJSON(localStorage, RECORDS_KEY, records);
+        writeJSON(local, RECORDS_KEY, records);
         session.fails[key] = 0;
-        writeJSON(sessionStorage, SESSION_KEY, session);
+        writeJSON(tab, SESSION_KEY, session);
         app.result = { sc, prev, isBest, failed };
         ui.banner.hidden = false;
         ui.banner.classList.toggle('still', reduceMotion.matches);

@@ -306,7 +306,11 @@ export function setupPlanner({ parseNumber, formatNumber, env }) {
 
     /* ---------- Start ---------- */
 
-    for (const name of ['year', 'day', 'calendar', 'park', 'arrival', 'capture']) if (saved[name] != null) f(name).value = saved[name];
+    for (const name of ['year', 'day', 'calendar', 'park', 'arrival', 'capture']) {
+        const el = f(name), was = el.value;
+        if (saved[name] != null) el.value = saved[name];
+        if (el.tagName === 'SELECT' && el.selectedIndex < 0) el.value = was;     // a saved choice that no longer exists
+    }
     fillBodies();
     const defaults = which => { const b = get(f(which === 'park' ? 'from' : 'to').value); if (b) f(which).value = lowOrbit(b); };
     if (saved.park == null) defaults('park');

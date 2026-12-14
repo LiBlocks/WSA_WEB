@@ -272,7 +272,7 @@ document.addEventListener('fullscreenchange', () => {
 
 /* ---------- Results ---------- */
 
-const fmtTime = t => `${Math.floor(t / 60)} min ${String(Math.round(t % 60)).padStart(2, '0')} s`;
+const fmtTime = t => { const s = Math.round(t); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };   // round first, or 119.6 s reads "1 min 60 s"
 
 function showResult(kind, r) {
     const card = ui.result;

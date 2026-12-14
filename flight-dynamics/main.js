@@ -2,7 +2,7 @@
 // the results. Each calculator card works on its own; results refresh as you type and on Calculate.
 import { ENVIRONMENTS, DEFAULT_ENV, body as findBody, bodiesOf, surfaceGravity } from '../celestial-bodies.js';
 import * as C from './calc.js';
-import { setupPlanner } from './planner.js?v=1';
+import { setupPlanner } from './planner.js?v=2';
 
 const DEFAULT_BODY = 'kerbin';
 const CUSTOM = 'custom';
@@ -51,7 +51,8 @@ const mass = (kg, inTonnes) => inTonnes ? unit(kg / 1000, 't') + sub(`${formatNu
 
 /** 1,958.1 s, with the same span as hours, minutes and seconds (no "days": Kerbin's and Earth's differ) */
 function duration(s) {
-    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s - h * 3600 - m * 60;
+    const t = s >= 60 ? Math.round(s * 10) / 10 : s;      // round first, or 119.96 s reads "1 min 60 s"
+    const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t - h * 3600 - m * 60;
     const parts = [];
     if (h) parts.push(`${group(h, 0)} h`);
     if (h || m) parts.push(`${m} min`);

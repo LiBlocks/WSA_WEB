@@ -137,7 +137,8 @@ export function hohmann({ mu, radius, alt1, alt2 }) {
     return {
         ok: true, r1, r2, at, vc1, vc2, vt1, vt2, dv1, dv2, total: dv1 + dv2, t,
         direction, eccentricity: Math.abs(r2 - r1) / (r1 + r2),
-        // Lead angle: how far ahead of the craft a target in the final orbit must be when the first burn starts
-        phase: Math.PI * (1 - Math.pow(at / r2, 1.5)),
+        // Lead angle: how far ahead of the craft a target in the final orbit must be when the first burn starts,
+        // as the angle from −180° to 180° (dropping from high up, the target laps many times during the transfer)
+        phase: Math.atan2(Math.sin(Math.PI * (1 - Math.pow(at / r2, 1.5))), Math.cos(Math.PI * (1 - Math.pow(at / r2, 1.5)))),
     };
 }

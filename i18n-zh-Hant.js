@@ -4347,6 +4347,26 @@ exact: {
 },
 patterns: [
  [
+  "on {*}'s surface (g = {#} m/s²)",
+  "{1} 地表，g = {2} m/s²"
+ ],
+ [
+  "where g = {#} m/s²",
+  "g = {1} m/s² 的地方"
+ ],
+ [
+  "{#} of {#} missions",
+  "{2} 項任務中的 {1} 項"
+ ],
+ [
+  "Showing {#} of {#} vehicles",
+  "顯示 {2} 具載具中的 {1} 具"
+ ],
+ [
+  "<0> The target needs {#} kN more thrust than this configuration has.",
+  "<0> 目標比這個構型多需要 {1} kN 推力。"
+ ],
+ [
   "<0> Blue Whale {#} / BWP-{#}LC was planned as a mass-transport spaceplane to dock with KGOSS-{#}, and was abandoned with no flights recorded. <1>",
   "<0> Blue Whale {1} / BWP-{2}LC 原計畫做為與 KGOSS-{3} 對接的大量運輸太空飛機，後已放棄，沒有飛行紀錄。<1>"
  ],

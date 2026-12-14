@@ -6,7 +6,6 @@
     if (!data) return;
 
     const HANGAR_PAGE = 'vehicles-programs.html';
-    const currentPage = location.pathname.split('/').pop() || 'index.html';
 
     const ICONS = {
         search: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
@@ -628,15 +627,18 @@
             expandAll.setAttribute('aria-pressed', String(expand));
             expandAll.textContent = expand ? 'Collapse all' : 'Expand all';
         });
-        bindChips(root.querySelector('.chip-group'), program => {
+        const chips = root.querySelector('.chip-group');
+        const showProgram = program => {
             root.querySelectorAll('.mission-group').forEach(g => { g.hidden = program !== 'all' && g.dataset.program !== program; });
-        });
+        };
+        bindChips(chips, showProgram);
 
         // Deep links: #<mission id> opens that mission; #<program> (e.g. #fammok) shows the program's group
         function openFromHash() {
             const key = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
             const target = key && (document.getElementById(key) || document.getElementById(`program-${key}`));
             if (!target || !root.contains(target)) return;
+            if (target.closest('.mission-group[hidden]')) { setChip(chips, 'all'); showProgram('all'); }      // filtered out
             if (target.classList.contains('mission-item')) {
                 setOpen(target, true);
                 target.scrollIntoView({ block: 'start' });

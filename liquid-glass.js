@@ -368,7 +368,7 @@
     const scene = { cosmos: null, current: null, plan: null, frame: 0 };
 
     function pagePlan() {
-        const page = location.pathname.split('/').pop() || 'index.html';
+        const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html';      // Cloudflare serves /news
         const plan = PAGE_SCENES[page] || ['orbit', []];
         // Phones, tablets and small windows keep one calm scene
         return lite.matches ? ['orbit', []] : plan;

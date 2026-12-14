@@ -14,8 +14,11 @@
     var PAGE_ORDER = ['index.html', 'news.html', 'about.html', 'goals-achievements.html', 'vehicles-programs.html',
         'missions-archive.html', 'mission-map.html', 'gallery.html', 'autoland.html', 'flight-dynamics.html', 'games.html', 'game.html', 'docking-simulator.html', 'ssto-landing.html', 'orbital-rendezvous.html', 'engineering-sandbox.html', 'aegis-landing.html', 'kgoss.html', 'support.html', 'contact.html'];
 
+    // Cloudflare serves /news for news.html: compare addresses without the ending
+    function bare(path) { return path.replace(/\.html$/, '').replace(/\/index$/, '/'); }
     function pageIndex(url) {
-        return PAGE_ORDER.indexOf(new URL(url, location.href).pathname.split('/').pop() || 'index.html');
+        var file = bare(new URL(url, location.href).pathname).split('/').pop() || 'index';
+        return PAGE_ORDER.indexOf(file + '.html');
     }
 
     // Browsers without cross-document view transitions (Firefox, so Zen too) get the same effect by hand: a same-page view
@@ -65,7 +68,7 @@
             var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
             if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
             var u = new URL(a.href, location.href);
-            if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+            if (u.origin !== location.origin || (bare(u.pathname) === bare(location.pathname) && u.search === location.search)) return;
             e.preventDefault();
             leave(u.href, function () { location.href = u.href; });
         });

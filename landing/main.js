@@ -59,6 +59,9 @@ ui.canvas.addEventListener('webglcontextlost', e => {
 
 /* ---------- Settings and statistics (browser storage, all optional) ---------- */
 
+// With storage blocked, even naming localStorage throws, so look it up inside a try
+const storage = name => { try { return window[name]; } catch { return null; } };
+const local = storage('localStorage'), tab = storage('sessionStorage');
 function readJSON(store, key, fallback, valid) {
     try {
         const v = JSON.parse(store.getItem(key));
@@ -71,17 +74,17 @@ function writeJSON(store, key, value) {
 }
 const isCount = v => Number.isInteger(v) && v >= 0 && v < 1e7;
 
-const settings = readJSON(localStorage, SETTINGS_KEY, {}, () => true);
+const settings = readJSON(local, SETTINGS_KEY, {}, () => true);
 if (!SCENARIOS[settings.scenario]) settings.scenario = 'standard';
 if (settings.control !== 'mouse') settings.control = 'keyboard';
 if (settings.touchControl !== 'tilt') settings.touchControl = 'stick';
 settings.invert = settings.invert === true;
 settings.assist = settings.assist !== false;
-const saveSettings = () => writeJSON(localStorage, SETTINGS_KEY, settings);
+const saveSettings = () => writeJSON(local, SETTINGS_KEY, settings);
 
-const session = readJSON(sessionStorage, SESSION_KEY, { attempts: 0, landings: 0 },
+const session = readJSON(tab, SESSION_KEY, { attempts: 0, landings: 0 },
     v => isCount(v.attempts) && isCount(v.landings) && v.landings <= v.attempts);
-const record = readJSON(localStorage, RECORD_KEY, { landings: 0 }, v => isCount(v.landings));
+const record = readJSON(local, RECORD_KEY, { landings: 0 }, v => isCount(v.landings));
 
 /* ---------- State ---------- */
 
@@ -428,9 +431,9 @@ function finishFlight(r) {
         session.landings++;
         first = record.landings === 0;
         record.landings++;
-        writeJSON(localStorage, RECORD_KEY, record);
+        writeJSON(local, RECORD_KEY, record);
     }
-    writeJSON(sessionStorage, SESSION_KEY, session);
+    writeJSON(tab, SESSION_KEY, session);
     const gr = grade(r);
     const aw = awardsFor(r, gr, { first });
     app.outcome = { success: r.success, gr, award: aw.main, others: aw.others, attempt: session.attempts };
@@ -496,7 +499,7 @@ function showSuccess(r) {
     row(dl, 'Flight Assist', r.assistUsed ? 'Used' : 'Off throughout');
     if (r.bounces) row(dl, 'Bounces', String(r.bounces));
     row(dl, 'Scenario', SCENARIOS[r.scenario].label);
-    row(dl, 'Flight time', `${Math.floor(r.time / 60)} min ${String(Math.round(r.time % 60)).padStart(2, '0')} s`);
+    row(dl, 'Flight time', `${Math.floor(Math.round(r.time) / 60)} min ${String(Math.round(r.time) % 60).padStart(2, '0')} s`);
     overlay('result');
     card.scrollTop = 0;
     renderCard(r);

@@ -602,7 +602,9 @@
         if (!pressed || e.pointerId !== pressed.pointerId) return;
         pressed = null;
         if (drag && drag.kind === 'new') {
+            // swallow the click that a mouse drag ends with; a finger drag sends none, so don't leave this armed
             suppressClick = true;
+            setTimeout(() => { suppressClick = false; });
             endDrag(cancelled);
         }
     };

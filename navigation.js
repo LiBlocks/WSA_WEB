@@ -22,7 +22,7 @@ function syncThemeToggles() {
 function toggleTheme() {
     const newTheme = isDark() ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
+    try { localStorage.setItem('theme', newTheme); } catch (e) { /* storage blocked: the choice lasts for this page */ }
     syncThemeToggles();
 }
 
@@ -335,7 +335,8 @@ function onScroll() {
 document.addEventListener('DOMContentLoaded', function() {
     // Pages without their own nav entry light up the section they belong to
     const SECTION = { 'game.html': 'games.html', 'docking-simulator.html': 'games.html', 'ssto-landing.html': 'games.html', 'orbital-rendezvous.html': 'games.html', 'engineering-sandbox.html': 'games.html', 'aegis-landing.html': 'games.html', 'mission-map.html': 'missions-archive.html' };
-    const page = window.location.pathname.split('/').pop() || 'index.html';
+    // Cloudflare serves /news for news.html, so put the ending back before looking the page up
+    const page = (window.location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html';
     const currentPage = SECTION[page] || page;
 
     document.querySelectorAll('.nav-menu a').forEach(link => {
@@ -398,6 +399,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const target = anchor && anchor.getAttribute('href').length > 1 && document.getElementById(anchor.getAttribute('href').slice(1));
         if (!target) return;
         e.preventDefault();
+        // Cancelling the click also cancels what the browser would do with the address: put that back, so Back
+        // works and the pages that open things from the address (missions, timeline) hear about it
+        const hash = anchor.getAttribute('href');
+        if (location.hash !== hash) history.pushState(null, '', hash);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
         target.scrollIntoView({ behavior: 'smooth' });
     });
 
