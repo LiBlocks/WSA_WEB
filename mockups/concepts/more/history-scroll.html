@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../../../">
+<title>Concept: History as a scroll</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05070f;color:#e9eef8;font-family:'Outfit','Segoe UI',system-ui,sans-serif}
+.intro{height:100vh;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 8vw 12vh;background:linear-gradient(#05070f00 40%,#05070f),url(mockups/redesign/assets/u-hero.jpg) center/cover}
+.intro h1{font-size:clamp(54px,9vw,150px);line-height:.88;margin:0;letter-spacing:-.045em;font-weight:800}
+.intro p{max-width:34ch;font-size:19px;color:#b9c6e4}
+.spine{position:relative;padding:6vh 0 14vh}
+.spine::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(#5b86ff,#a07bff 50%,#ff9a6b)}
+.ch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:62vh;align-items:center}
+.ch .node{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(120,150,255,.3),0 0 30px #7ba0ff}
+.ch .pic{height:46vh;margin:0 4vw;border-radius:18px;background-size:cover;background-position:center;box-shadow:0 30px 80px #000a}
+.ch .txt{padding:0 5vw}.ch .txt small{color:#8fa6ff;font-size:14px}.ch .txt h2{font-size:clamp(30px,4.2vw,64px);line-height:1;margin:.2em 0 .3em;letter-spacing:-.03em}
+.ch .txt p{font-size:18px;color:#b9c6e4;max-width:36ch;margin:0}
+.ch:nth-child(even) .pic{order:2}.ch:nth-child(even) .txt{text-align:right;order:1}.ch:nth-child(even) .txt p{margin-left:auto}
+.note{position:fixed;right:14px;bottom:8px;font-size:11px;color:#7f8db0}
+@media(max-width:760px){.spine::before{left:22px}.ch{grid-template-columns:1fr;padding-left:48px}.ch .node{left:22px}.ch:nth-child(even) .pic,.ch:nth-child(even) .txt{order:initial;text-align:left}.ch .pic{margin:0 16px 0 0;height:30vh}.ch .txt{padding:16px 16px 0 0}}
+</style></head><body>
+<section class="intro"><h1>Everything WSA<br>has flown</h1><p>Scroll down the line. The sky behind it changes with each chapter.</p></section>
+<div class="spine">
+ <section class="ch"><div class="node"></div><div class="pic" style="background-image:url(images/gallery/missions/fsx-3-mach-5.jpg)"></div><div class="txt"><small>Chapter</small><h2>Spaceplanes first</h2><p>FSX-3 reaches Mach 5 and the Manta Ray flies at sunrise.</p></div></section>
+ <section class="ch"><div class="node"></div><div class="pic" style="background-image:url(mockups/redesign/assets/u-luna.jpg)"></div><div class="txt"><small>Chapter</small><h2>The Mun, then docking</h2><p>The first Mun landing, then the first docking test in Mun orbit.</p></div></section>
+ <section class="ch"><div class="node"></div><div class="pic" style="background-image:url(mockups/redesign/assets/u-fammok.jpg)"></div><div class="txt"><small>Chapter</small><h2>Minmus and Duna</h2><p>FAMMOK-2 lands on Minmus and on Duna, the farthest world WSA has landed on.</p></div></section>
+ <section class="ch"><div class="node"></div><div class="pic" style="background-image:url(images/gallery/missions/autoland-pad-landing.jpg)"></div><div class="txt"><small>Chapter</small><h2>A booster comes back</h2><p>Aegis tests land a booster on a target pad.</p></div></section>
+ <section class="ch"><div class="node"></div><div class="pic" style="background-image:url(images/gallery/missions/astra-telescope-launch.jpg)"></div><div class="txt"><small>Chapter</small><h2>Eyes in orbit</h2><p>The Astra-1 telescope and the KGOSS-1 station.</p></div></section>
+</div><div class="note">Chapter order is an example, not the real order.</div></body></html>

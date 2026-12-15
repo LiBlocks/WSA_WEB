@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: 2. Fly the Astra-1 launch</title>
+<link rel="stylesheet" href="mock.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+<div class="bar"><span>Rough mock-up: 2. Fly the Astra-1 launch</span><a href="index.html">All mock-ups</a></div>
+<div class="story" style="height: 520vh">
+  <div class="stage">
+    <div id="limb" style="position:absolute;left:-25%;right:-25%;top:100%;height:150vw;border-radius:50%;background:radial-gradient(circle at 50% 0,#2d6fb3,#10304f 30%,#06101f 60%);box-shadow:0 0 60px 8px rgba(120,180,255,.5)"></div>
+    <div class="cap" data-at="0,0.18"><h2>Astra-1</h2><p>WSA's space telescope leaves Kerbin, folded away inside its fairing.</p></div>
+    <div class="cap" data-at="0.22,0.38"><h2>Stage away</h2><p>The launcher has done its job and drops behind.</p></div>
+    <div class="cap" data-at="0.42,0.56"><h2>Fairing gone</h2><p>The telescope sees space for the first time, still folded.</p></div>
+    <div class="cap" data-at="0.62,1"><h2>Unfold</h2><p>About 30 minutes after separation, with the trajectory nominal, everything deploys. Today it orbits about 561 km up.</p></div>
+    <div class="meter"></div><div class="hint">Scroll to fly</div>
+  </div>
+</div>
+<script type="module">
+import { setup, scrollStory, ramp, lerp, THREE } from './mock.js';
+const story = document.querySelector('.story'), stage = document.querySelector('.stage'), limb = document.getElementById('limb');
+const m = await setup(stage, '../models/astra-1.glb.gz');
+const deploy = m.clip('PayloadDeploy');
+const [launcher, fairing, payload] = ['Launcher', 'Fairing', 'Payload'].map(n => m.model.getObjectByName(n));
+const box = new THREE.Box3().setFromObject(m.model), H = box.max.y - box.min.y;
+scrollStory(story, stage, p => {
+  const drop = ramp(p, 0.2, 0.4), open = ramp(p, 0.4, 0.56);
+  launcher.position.y = -drop * drop * H * 1.3; launcher.rotation.z = drop * 0.25; launcher.visible = drop < 0.999;
+  fairing.position.set(open * H * 0.7, open * H * 0.45, 0); fairing.rotation.z = -open * 0.9; fairing.visible = open < 0.999;
+  payload.visible = open > 0.02;
+  deploy(ramp(p, 0.62, 0.95));
+  const near = ramp(p, 0.3, 0.6), y = lerp(box.min.y + H * 0.5, box.min.y + H * 0.91, near), d = lerp(H * 2.3, H * 0.62, near), a = 0.5 + p * 2;
+  m.camera.position.set(Math.sin(a) * d, y + d * 0.12, Math.cos(a) * d);
+  m.camera.lookAt(0, y, 0);
+  m.camera.setViewOffset(stage.clientWidth, stage.clientHeight, -stage.clientWidth * (stage.clientWidth > 700 ? 0.17 : 0), 0, stage.clientWidth, stage.clientHeight);
+  limb.style.top = `${lerp(100, 68, ramp(p, 0, 0.6))}%`;
+  m.draw();
+});
+window.ready = true;
+</script>
+</body></html>

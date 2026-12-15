@@ -1,0 +1,82 @@
+/* Experiment: H's showroom plus a live blueprint, using the site's own tokens. */
+.sr { --bp: #0a2452; --bp-ink: #bfe4ff; --wipe: 1.2s cubic-bezier(0.45, 0, 0.25, 1); position: relative; height: clamp(600px, calc(100svh - 72px), 920px); overflow: hidden; user-select: none; }
+.sr-drawing, .sr-stage, .sr-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sr-drawing { background-color: var(--bp); clip-path: inset(0 0 100% 0); transition: clip-path var(--wipe); pointer-events: none;
+    background-image: linear-gradient(rgb(160 210 255 / 0.16) 1px, transparent 1px), linear-gradient(90deg, rgb(160 210 255 / 0.16) 1px, transparent 1px),
+        linear-gradient(rgb(160 210 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(160 210 255 / 0.06) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+.sr-stage { cursor: grab; touch-action: pan-y; }
+.sr-stage:active { cursor: grabbing; }
+.sr-stage canvas { width: 100%; height: 100%; display: block; }
+.sr-stage .st-status { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; white-space: nowrap; color: var(--ui-ink-2, #ccd); }
+.sr.blueprint .sr-drawing { clip-path: inset(0); pointer-events: auto; }
+.sr-scanline { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #7fd0ff; box-shadow: 0 0 18px 3px rgb(127 208 255 / 0.65); pointer-events: none; opacity: 0; transition: top var(--wipe), opacity 0.2s 1.1s; }
+.sr.blueprint .sr-scanline { top: 100%; }
+.sr.wiping .sr-scanline { opacity: 1; transition: top var(--wipe), opacity 0.15s; }
+.sr-sheet { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--bp-ink); stroke-width: 1; }
+.sr-sheet text { fill: var(--bp-ink); stroke: none; font: 600 13px system-ui; text-anchor: middle; }
+.sr-sheet .view { font-weight: 400; opacity: 0.75; }
+.sr-sheet .ext { opacity: 0.45; }
+.sr-sheet .frame { opacity: 0.55; }
+.sr-title { position: absolute; left: clamp(20px, 5vw, 72px); bottom: 110px; width: 268px; border: 1px solid rgb(191 228 255 / 0.6); color: var(--bp-ink); font-size: 0.82rem; line-height: 1.35; background: var(--bp); }
+.sr-title b { display: block; font-size: 1.05rem; padding: 8px 10px; border-bottom: 1px solid rgb(191 228 255 / 0.6); }
+.sr-title dl { display: grid; grid-template-columns: auto 1fr; margin: 0; }
+.sr-title dt, .sr-title dd { margin: 0; padding: 4px 10px; border-bottom: 1px solid rgb(191 228 255 / 0.25); }
+.sr-title dd { font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sr-title p { margin: 0; padding: 6px 10px; color: inherit; opacity: 0.8; font-size: 0.75rem; }
+.sr.blueprint .sr-name { font-size: clamp(40px, 4.6vw, 68px); }
+.sr.blueprint .sr-line { display: none; }
+.sr-lines { pointer-events: none; fill: none; stroke: rgb(190 225 255 / 0.55); stroke-width: 1; }
+.sr-lines circle { fill: #7fd0ff; stroke: none; }
+.sr-head { position: absolute; left: clamp(20px, 5vw, 72px); top: clamp(20px, 5vh, 56px); max-width: 340px; pointer-events: none; }
+.sr-head button, .sr-head .sr-mode { pointer-events: auto; }
+.sr-name { font-size: clamp(56px, 9vw, 128px); line-height: 0.92; letter-spacing: -0.045em; font-weight: 800; margin: 0 0 14px; white-space: nowrap; text-shadow: 0 2px 30px rgb(0 0 0 / 0.55); }
+.sr-line { margin: 0 0 18px; font-size: 1.05rem; line-height: 1.5; color: var(--ui-ink-2, #dde); text-shadow: 0 1px 12px #000; }
+.sr-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sr-mode { display: inline-flex; border: 1px solid var(--ui-edge, #456); border-radius: 99px; padding: 3px; background: var(--ui-pane, #123); }
+.sr-mode button { border: 0; background: none; color: inherit; font: inherit; font-size: 0.9rem; padding: 6px 14px; border-radius: 99px; cursor: pointer; }
+.sr-mode button[aria-pressed="true"] { background: #e8f3ff; color: #06142e; font-weight: 700; }
+.sr-open { color: #eef4ff; }
+.sr-call { position: absolute; width: 190px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 8px 0 0; border-top: 1px solid rgb(127 208 255 / 0.75); cursor: default; translate: 0 0; text-shadow: 0 1px 10px #000; }
+.sr-call b { display: block; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; }
+.sr-call span { display: block; font-size: 0.85rem; line-height: 1.4; color: var(--ui-ink-2, #cbd); }
+.sr-call[data-clip] { cursor: pointer; }
+.sr-call[data-clip]::after { content: 'Tap to see it move'; display: block; font-size: 0.75rem; color: #7fd0ff; margin-top: 3px; }
+.sr-call:is(:hover, :focus-visible) { border-top-color: #fff; }
+.sr-picker { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; display: flex; gap: 10px; }
+.sr-pick { width: 116px; padding: 8px 6px; border: 1px solid var(--ui-edge, #456); border-radius: 14px; background: var(--ui-pane, #123); color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.sr-pick img { display: block; width: 100%; height: 56px; object-fit: contain; margin-bottom: 4px; }
+.sr-pick[aria-pressed="true"] { border-color: #7fd0ff; box-shadow: 0 0 0 1px #7fd0ff inset; }
+.sr-dev[hidden] { display: none; }
+@media (max-width: 760px) { .sr-pick { flex-basis: 78px !important; } }
+#hangar-root .hg-family h3 { border-top: 1px solid var(--ui-edge, #456); padding-top: 14px; }
+
+/* light theme: an observatory plate above, the blueprint stays blue */
+:root:not(.dark-mode) .sr-head, :root:not(.dark-mode) .sr-call { --ui-ink-2: #e2ecff; }
+.sr { color: #eef4ff; background: #03050c; }
+/* the stage is dark in both themes, so its controls keep the dark materials */
+.sr-actions, .sr-picker { --ui-pane: rgb(9 13 28 / 0.78); --ui-edge: rgb(205 218 255 / 0.18); color: #eef4ff; }
+.sr .sr-pick, .sr .sr-mode { background: var(--ui-pane) !important; border-color: var(--ui-edge); color: #eef4ff; }
+.sr .sr-pick[aria-pressed="true"] { border-color: #7fd0ff; }
+.sr .sr-mode button { color: #eef4ff; }
+.sr .sr-mode button[aria-pressed="true"] { color: #06142e; }
+
+@media (min-width: 761px) { .sr:is(:not(.ready), .blueprint) .sr-call { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .sr-drawing, .sr-scanline { transition: none !important; } .sr-scanline { display: none; } }
+@media (max-width: 760px) {
+    .sr { --stage-h: max(68svh, 480px); height: auto; overflow: visible; background: none; }
+    .sr.blueprint { --stage-h: 860px; }
+    .sr-drawing, .sr-stage, .sr-lines { height: var(--stage-h); bottom: auto; }
+    .sr-stage, .sr-drawing { background-color: #03050c; }
+    .sr-drawing { background-color: var(--bp); }
+    .sr-scanline { display: none; }
+    .sr-title { left: 18px; right: 70px; bottom: 14px; width: auto; }   /* clear of the floating buttons */
+    .sr-head { left: 18px; top: 16px; right: 18px; max-width: none; }
+    .sr-name { font-size: clamp(48px, 16vw, 76px); }
+    .sr-line { font-size: 0.95rem; margin-bottom: 12px; }
+    .sr-calls { position: relative; margin-top: var(--stage-h); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px 18px 0; color: var(--text-primary); }
+    .sr-call { position: static; width: auto; text-shadow: none; }
+    .sr-call span { color: var(--text-secondary); }
+    .sr-picker { position: static; translate: none; overflow-x: auto; padding: 16px 18px; background: #03050c; }
+    .sr-pick { flex: 0 0 96px; }
+}

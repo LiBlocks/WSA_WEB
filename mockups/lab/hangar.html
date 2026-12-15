@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="../../">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiment: Hangar showroom</title>
+    <script src="page-init.js?v=16"></script>
+    <script src="i18n.js?v=24"></script>
+    <script src="ui-boot.js?v=2"></script>
+    <script>document.documentElement.dataset.world = 'minmus';</script>
+    <link rel="stylesheet" href="intro.css?v=12">
+    
+    <link rel="stylesheet" href="styles.css?v=22">
+    <link rel="stylesheet" href="liquid-glass.css?v=21">
+    <link rel="stylesheet" href="assistant.css?v=2">
+    <link rel="stylesheet" href="ui2.css?v=1">
+    <link rel="stylesheet" href="model-showcase.css?v=3">
+    <link rel="stylesheet" href="stories.css?v=3">
+    <link rel="stylesheet" href="mockups/lab/hangar.css">
+    <script src="liquid-glass.js?v=27"></script>
+    <script type="importmap">
+        { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+</head>
+<body class="hg-page">
+    <header>
+        <nav class="navbar" aria-label="Main">
+            <a href="index.html" class="logo" aria-label="Woody Space Agency home"><span class="logo-short">WSA</span><span class="logo-full">Woody Space Agency</span></a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="news.html">News</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="goals-achievements.html">Goals & Achievements</a></li>
+                <li><a href="mockups/lab/hangar.html">Vehicles & Programs</a></li>
+                <li><a href="mockups/lab/missions.html">Missions</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="autoland.html">AutoLand</a></li>
+                <li><a href="flight-dynamics.html">Tools</a></li>
+                <li><a href="games.html">Games</a></li>
+            </ul>
+            <button type="button" class="icon-button search-button" aria-label="Search" title="Search (/ or Ctrl+K)" aria-keyshortcuts="/ Control+K">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </button>
+            <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+                <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                <span class="knob" aria-hidden="true"></span>
+                <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button type="button" class="icon-button menu-button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </nav>
+    </header>
+
+    <section class="sr" aria-label="Featured craft">
+        <div class="sr-stage"></div>
+        <svg class="sr-lines" aria-hidden="true"></svg>
+        <div class="sr-drawing" aria-hidden="true" inert>
+            <svg class="sr-sheet" role="img"></svg>
+            <div class="sr-title"></div>
+        </div>
+        <div class="sr-scanline" aria-hidden="true"></div>
+        <div class="sr-head">
+            <h1 class="sr-name"></h1>
+            <p class="sr-line"></p>
+            <div class="sr-actions">
+                <button type="button" class="btn btn-primary sr-open"></button>
+                <button type="button" class="btn btn-primary sr-open sr-dev" hidden>Development</button>
+                <div class="sr-mode" role="group" aria-label="How to show the craft">
+                    <button type="button" data-mode="1" aria-pressed="true">Craft</button>
+                    <button type="button" data-mode="0" aria-pressed="false">Blueprint</button>
+                </div>
+            </div>
+        </div>
+        <div class="sr-calls"></div>
+        <div class="sr-picker" role="group" aria-label="Choose a craft"></div>
+    </section>
+
+    <section id="hangar">
+        <div class="container">
+            <h2>Every craft</h2>
+            <p class="section-intro">Tap a craft with a 3D model to fly it. Unknown values are left out rather than estimated.</p>
+            <div id="hangar-root"></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2019–2026 Woody Space Agency. All systems nominal.</p>
+            <p class="footer-links"><a href="support.html">Support WSA</a></p>
+            <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">A fictional aerospace organization developed for Kerbal Space Program.</p>
+        </div>
+    </footer>
+
+    <script src="wsa-data.js?v=29"></script>
+    <script src="navigation.js?v=22"></script>
+    <script src="assistant.js?v=2"></script>
+    <script src="features.js?v=12"></script>
+    <script type="module" src="mockups/lab/showroom.js"></script>
+</body>
+</html>

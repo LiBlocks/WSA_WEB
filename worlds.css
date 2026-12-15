@@ -1,0 +1,132 @@
+/* Worlds: the menu as a flight through the Kerbol system (worlds.js). Always dark, whatever the site theme. */
+html.wl-lock { overflow: hidden; }
+.wl {
+    --tint: 120, 160, 255; --fade: 0;
+    position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: #02040a; color: #eaf0ff; overflow: hidden; font-family: inherit; overscroll-behavior: contain; touch-action: none;
+    opacity: 0; transition: opacity 0.35s ease;
+}
+.wl.wl-in { opacity: 1; }
+.wl::backdrop { background: #02040a; }
+.wl button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wl :focus-visible { outline: 2px solid #9fc2ff; outline-offset: 3px; }
+.wl:focus { outline: none; }
+
+/* the sky: clouds of the nearest world's colour that slide slower than the worlds do */
+.wl-neb, .wl-halo { position: absolute; pointer-events: none; }
+.wl-neb {
+    inset: -12%; --wx: 0px;
+    background:
+        radial-gradient(52% 46% at calc(24% + var(--wx) * 0.05) 38%, rgba(var(--tint), 0.30), transparent 72%),
+        radial-gradient(46% 54% at calc(80% + var(--wx) * 0.09) 66%, rgba(var(--tint), 0.20), transparent 72%),
+        radial-gradient(70% 40% at calc(50% + var(--wx) * 0.03) 112%, rgba(var(--tint), 0.28), transparent 75%),
+        radial-gradient(120% 90% at 50% 40%, #060a18, #02040a 80%);
+    transition: background 0.2s linear;
+}
+.wl-halo {
+    left: 50%; top: 41%; width: min(120vw, 130vh); aspect-ratio: 1; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(var(--tint), 0.34), rgba(var(--tint), 0.10) 45%, transparent 72%);
+}
+/* the page's name, huge, behind the world */
+.wl-word {
+    position: absolute; z-index: 1; left: 50%; top: 41%; margin: 0; white-space: nowrap; pointer-events: none; user-select: none; text-align: center;
+    font-weight: 800; line-height: 0.84; letter-spacing: -0.045em; text-transform: uppercase; --wx: 0px;
+    color: rgba(var(--tint), 0.16); -webkit-text-stroke: 1.5px rgba(var(--tint), 0.8);
+    transform: translate(calc(-50% + var(--wx)), -50%);
+}
+.wl-word .wl-wl { display: block; }
+.wl-ch { display: inline-block; animation: wl-letter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes wl-letter { from { opacity: 0; transform: translateY(0.28em) scale(0.92); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.wl-stage { position: absolute; inset: 0; z-index: 2; cursor: grab; touch-action: none; }
+.wl.wl-drag .wl-stage { cursor: grabbing; }
+.wl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* top bar */
+.wl-top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: max(0.9rem, env(safe-area-inset-top)) 1rem 0; pointer-events: none; }
+.wl-top > * { pointer-events: auto; }
+.wl-title { margin: 0; font-size: 0.82rem; letter-spacing: 0.02em; color: rgba(214, 226, 255, 0.78); position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.wl-count { margin: 0; min-width: 48px; text-align: right; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: rgba(214, 226, 255, 0.7); pointer-events: none; }
+.wl-close, .wl-arrow {
+    display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(190, 210, 255, 0.28);
+    background: rgba(12, 18, 36, 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background 0.2s, transform 0.2s, border-color 0.2s;
+}
+.wl-close { width: 48px; height: 48px; }
+.wl-close svg, .wl-arrow svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wl-close:hover, .wl-arrow:hover:not(:disabled) { background: rgba(60, 90, 170, 0.4); border-color: rgba(190, 210, 255, 0.55); }
+.wl-arrow { position: absolute; z-index: 5; top: 41%; width: 56px; height: 56px; transform: translateY(-50%); }
+.wl-prev { left: clamp(0.8rem, 3vw, 2.4rem); } .wl-next { right: clamp(0.8rem, 3vw, 2.4rem); }
+.wl-arrow:disabled { opacity: 0.25; cursor: default; }
+.wl-arrow:active:not(:disabled) { transform: translateY(-50%) scale(0.94); }
+
+/* the card and the dock */
+.wl-bottom { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 0 0 max(1rem, env(safe-area-inset-bottom)); pointer-events: none; }
+.wl-bottom > * { pointer-events: auto; }
+.wl-card {
+    width: min(560px, calc(100% - 1.6rem)); box-sizing: border-box; padding: 1.1rem 1.3rem 1.2rem; border-radius: 26px; text-align: center;
+    border: 1px solid rgba(190, 210, 255, 0.24); background: rgba(10, 15, 32, 0.52); box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+:root:not([data-liquid-glass]) .wl-card { background: rgba(10, 15, 32, 0.82); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.wl-kicker { margin: 0 0 0.3rem; font-size: 0.82rem; letter-spacing: 0.04em; color: rgba(var(--tint), 1); filter: brightness(1.35); }
+.wl-line { margin: 0 0 0.95rem; font-size: 1.02rem; line-height: 1.4; color: #d6e0f7; min-height: 2.8em; display: flex; align-items: center; justify-content: center; }
+.wl-go {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 52px; padding: 0 1.9rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 1.02rem;
+    color: #06101f; background: linear-gradient(180deg, #ffffff, rgb(var(--tint))); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 10px 34px rgba(var(--tint), 0.5);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.wl-go:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 14px 44px rgba(var(--tint), 0.7); }
+.wl-go::after { content: ''; width: 0.55em; height: 0.55em; border-top: 2.5px solid currentColor; border-right: 2.5px solid currentColor; transform: rotate(45deg); margin-left: -0.1em; }
+
+.wl-dock { display: flex; gap: 0.35rem; max-width: 100%; box-sizing: border-box; padding: 0.35rem 0.6rem 0.2rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; touch-action: pan-x; }
+.wl-dock::-webkit-scrollbar { display: none; }
+.wl-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 78px; padding: 0.3rem 0 0.1rem; border: 0; background: none; scroll-snap-align: center; opacity: 0.62; transition: opacity 0.25s, transform 0.25s; }
+.wl-chip:hover { opacity: 1; }
+.wl-chip[aria-current] { opacity: 1; transform: translateY(-3px); }
+.wl-orb {
+    position: relative; width: 34px; height: 34px; border-radius: 50%; transition: width 0.25s, height 0.25s, box-shadow 0.25s;
+    background: radial-gradient(circle at 32% 28%, var(--w1), var(--w2) 52%, var(--w3) 100%); box-shadow: inset -6px -7px 12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.wl-chip[aria-current] .wl-orb { width: 42px; height: 42px; box-shadow: inset -7px -8px 14px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 24px rgba(var(--glow), 0.8); }
+.wl-orb-ring { position: absolute; left: 50%; top: 50%; width: 62px; height: 15px; margin: -7px 0 0 -31px; border-radius: 50%; border: 2px solid rgba(233, 214, 170, 0.85); transform: rotate(-16deg); pointer-events: none; }
+.wl-chip-name { max-width: 78px; font-size: 0.7rem; line-height: 1.15; color: #c8d5f2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.wl-chip[aria-current] .wl-chip-name { color: #fff; font-weight: 600; }
+.wl-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+
+/* going: the world fills the screen, the words step aside */
+.wl-going .wl-top, .wl-going .wl-bottom, .wl-going .wl-arrow, .wl-going .wl-word { opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.wl::after { content: ''; position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: var(--fade); background: radial-gradient(circle at 50% 46%, rgba(var(--tint), 0.95), rgba(var(--tint), 0.55) 55%, #02040a); }
+
+/* no 3D: the name, the card and the dock still work */
+.wl-flat .wl-stage { background: radial-gradient(circle at 50% 44%, rgba(var(--tint), 0.5), transparent 28%); }
+
+@media (max-width: 760px) {
+    .wl-word { top: 19%; }
+    .wl-word-front { display: none; }
+    .wl-halo { top: 46%; width: 150vw; }
+    .wl-arrow { display: none; }
+    .wl-title { font-size: 0.78rem; }
+    .wl-card { padding: 0.9rem 1rem 1rem; border-radius: 22px; }
+    .wl-line { font-size: 0.95rem; min-height: 2.6em; margin-bottom: 0.8rem; }
+    .wl-go { width: 100%; min-height: 54px; }
+    .wl-bottom { gap: 0.5rem; }
+    .wl-chip { width: 66px; } .wl-chip-name { max-width: 66px; font-size: 0.66rem; }
+}
+@media (max-height: 560px) and (orientation: landscape) { .wl-line { display: none; } .wl-card { padding: 0.7rem 1rem; } .wl-bottom { gap: 0.4rem; } }
+@media (prefers-reduced-motion: reduce) { .wl, .wl-ch, .wl-chip, .wl-orb, .wl-go { transition: none; animation: none; } }
+
+/* the header button */
+.worlds-button { position: relative; }
+.worlds-button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.worlds-button::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 1px solid rgba(130, 170, 255, 0.55); animation: wl-ping 4.5s ease-out infinite; pointer-events: none; }
+@keyframes wl-ping { 0% { transform: scale(0.8); opacity: 0.9; } 60%, 100% { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .worlds-button::after { animation: none; display: none; } }
+
+.worlds-drawer {
+    display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0 1.1rem; margin-right: auto; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; color: inherit;
+    border: 1px solid rgba(130, 170, 255, 0.5); background: linear-gradient(135deg, rgba(60, 100, 220, 0.28), rgba(150, 90, 255, 0.2));
+}
+.worlds-drawer svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* the same name again, in front of the world: only the outline, so a small world never hides it */
+.wl-word-front { z-index: 3; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.3); }
+@media (max-width: 1080px) { .js .navbar > .worlds-button { margin-left: auto; } .js .navbar > .worlds-button + .search-button { margin-left: 0; } }

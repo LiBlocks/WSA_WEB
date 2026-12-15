@@ -251,6 +251,33 @@ fitLogo();
 window.addEventListener('resize', refitLogo);
 window.addEventListener('wsa-langchange', fitLogo);
 
+// Worlds: the site's menu as a flight through the Kerbol system (worlds.js). A planet button sits beside the search button
+// in the bar, and a wider one at the top of the phone menu; the module and its styles load when they are first needed.
+const WORLDS_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-24 12 12)"/></svg>';
+function buildWorlds() {
+    const search = header.querySelector('.search-button');
+    if (!search || document.querySelector('.worlds-button')) return;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'worlds.css?v=1';
+    document.head.appendChild(css);
+    const open = (from, before) => import('./worlds.js?v=1').then(m => { before?.(); m.open(from); }).catch(e => console.error('worlds', e));
+    const bar = document.createElement('button');
+    bar.type = 'button'; bar.className = 'icon-button worlds-button';
+    bar.setAttribute('aria-label', 'Fly to a world'); bar.title = 'Fly to a world';
+    bar.innerHTML = WORLDS_ICON;
+    bar.addEventListener('click', () => open(bar));
+    search.before(bar);
+    document.querySelectorAll('[data-worlds]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); open(b); }));
+    const foot = document.querySelector('.nav-drawer-foot');
+    if (foot) {
+        const wide = document.createElement('button');
+        wide.type = 'button'; wide.className = 'worlds-drawer';
+        wide.innerHTML = WORLDS_ICON + '<span>Fly to a world</span>';
+        wide.addEventListener('click', () => { document.querySelector('.nav-drawer .nav-close')?.click(); open(bar); });
+        foot.prepend(wide);
+    }
+}
+
 // Mobile drawer + floating menu button. Appended to <body> because the header's
 // backdrop-filter/transform would make fixed-position children position relative to it.
 function buildMobileNav() {
@@ -359,6 +386,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // The drawer copies the bar's theme switch first; then the settings panel takes the original
     mobileNav = buildMobileNav();
     settings = buildSettings();
+    buildWorlds();
     fitLogo();
 
     if (window.WSAi18n) {

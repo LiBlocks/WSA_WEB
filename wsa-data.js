@@ -79,7 +79,7 @@ window.WSA = {
         {
             id: 'aegis',
             name: 'Aegis',
-            story: 'aegis',
+            story: 'aegis', development: 'aegis-dev',
             poster: 'images/aegis-mk17/full.webp',
             designation: 'AEGIS',
             category: 'launch-vehicles',
@@ -422,7 +422,7 @@ window.WSA = {
                 ['Equipment', 'Four wheels, cameras, a robotic arm scanner, science sensors, a relay antenna, solar panels and RTGs']
             ],
             page: 'missions-archive.html#dawn-1',
-            evidence: ['Current save: vessel "DAWN-1" (rover, 60 parts) LANDED on Duna', 'Craft files "DAWN-1 Rover" and "DAWN-1 Launch", described "Duna Autonomus Wheeled Navigator"', 'Operator, 16 December 2026: DAWN-1 still works; first rover on another world; first fully successful interplanetary mission (Project Kepler lost its crew, so it was not fully successful)']
+            evidence: ['Current save: vessel "DAWN-1" (rover, 60 parts) LANDED on Duna', 'Craft files "DAWN-1 Rover" and "DAWN-1 Launch", described "Duna Autonomus Wheeled Navigator"']
         },
         {
             id: 'project-kepler',

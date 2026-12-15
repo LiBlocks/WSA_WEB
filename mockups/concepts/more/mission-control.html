@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../../../">
+<title>Concept: Mission control</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#04070d;color:#cfe6e0;font-family:'Outfit','Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:url(mockups/redesign/assets/u-hero.jpg) center/cover;opacity:.32;filter:saturate(.7)}
+.bg::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,transparent,#04070d 85%),repeating-linear-gradient(0deg,rgba(120,255,220,.035) 0 1px,transparent 1px 4px)}
+.hud{position:relative;display:grid;grid-template-columns:300px minmax(0,1fr) 340px;grid-template-rows:56px minmax(0,1fr) 88px;gap:14px;height:100vh;padding:14px}
+.panel{position:relative;border:1px solid rgba(120,230,210,.28);background:rgba(6,16,22,.62);backdrop-filter:blur(8px);padding:14px 16px}
+.panel::before,.panel::after{content:'';position:absolute;width:14px;height:14px;border:2px solid #5ff0d0}
+.panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.top{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.top b{letter-spacing:.2em;font-size:15px;color:#e8fffa}.top span{font-size:13px;color:#7fb9ae}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5ff0d0;box-shadow:0 0 10px #5ff0d0;margin-right:8px}
+h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;color:#7fd8c6;font-weight:600}
+.craft{padding:10px 0;border-top:1px solid rgba(120,230,210,.15)}.craft:first-of-type{border-top:0}
+.craft b{display:block;font-size:17px;color:#fff}.craft small{color:#8fb7ae}.craft .v{float:right;font-variant-numeric:tabular-nums;color:#5ff0d0}
+.stage{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage img{position:relative;max-height:80%;max-width:80%;width:auto;height:auto;filter:drop-shadow(0 0 40px rgba(95,240,208,.25))}
+.tag{position:absolute;font-size:12px;color:#bff7ea;padding:3px 8px;border:1px solid rgba(95,240,208,.45);background:rgba(4,20,24,.8)}
+.log{display:flex;gap:10px;padding:9px 0;border-top:1px solid rgba(120,230,210,.15);font-size:14px}.log i{font-style:normal;color:#5ff0d0;min-width:24px}
+.log small{display:block;color:#8fb7ae}
+.bottom{grid-column:1/4;display:flex;align-items:center;gap:22px}
+.tick{flex:1;height:34px;background:repeating-linear-gradient(90deg,rgba(95,240,208,.55) 0 1px,transparent 1px 14px);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.btn{border:1px solid #5ff0d0;color:#04140f;background:#5ff0d0;padding:12px 22px;font-weight:700;letter-spacing:.06em}
+.note{position:fixed;right:18px;bottom:6px;font-size:11px;color:#6f968d}
+@media(max-width:860px){.hud{grid-template-columns:1fr;grid-template-rows:auto;height:auto}.top,.bottom{grid-column:1}.stage{min-height:340px}}
+</style></head><body><div class="bg"></div>
+<div class="hud">
+ <div class="panel top"><b><span class="dot"></span>WSA MISSION CONTROL</b><span>Console concept · example layout</span></div>
+ <div class="panel"><h3>CRAFT ON ORBIT</h3>
+  <div class="craft"><span class="v">200 km</span><b>KGOSS-1</b><small>Station · 38 crew aboard</small></div>
+  <div class="craft"><span class="v">561 km</span><b>Astra-1</b><small>Space telescope</small></div>
+  <div class="craft"><span class="v">Duna</span><b>DAWN-1</b><small>Rover on the surface</small></div>
+  <div class="craft"><span class="v">Kerbin</span><b>SkyHook-1</b><small>Booster catch tower, in development</small></div>
+  <h3 style="margin-top:18px">WORLDS LANDED ON</h3><div style="font-size:30px;color:#fff">3 <small style="font-size:13px;color:#8fb7ae">Mun · Minmus · Duna</small></div></div>
+ <div class="panel stage">
+  <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="rgba(95,240,208,.4)"><circle cx="400" cy="300" r="120"/><circle cx="400" cy="300" r="210" stroke-dasharray="3 8"/><circle cx="400" cy="300" r="290" stroke-dasharray="1 10"/></g><g stroke="rgba(95,240,208,.6)"><path d="M400 20v40M400 540v40M20 300h40M740 300h40"/></g></svg>
+  <img src="mockups/redesign/assets/kgoss.png" alt="">
+  <span class="tag" style="left:9%;top:16%">KGOSS-1 · 200 km</span><span class="tag" style="right:8%;bottom:20%">Docking ports · 5 modules</span>
+ </div>
+ <div class="panel"><h3>MISSION LOG</h3>
+  <div class="log"><i>01</i><div>KGOSS-1 construction<small>Assembled and in service</small></div></div>
+  <div class="log"><i>02</i><div>Aegis Crew-2<small>Crew exchange at KGOSS-1</small></div></div>
+  <div class="log"><i>03</i><div>FAMMOK-2: Duna<small>First WSA Duna landing</small></div></div>
+  <div class="log"><i>04</i><div>Minmus Firework<small>Eight fireworks on Minmus</small></div></div>
+  <div class="log"><i>05</i><div>DAWN-1<small>A rover on Duna</small></div></div></div>
+ <div class="panel bottom"><span style="font-size:13px;color:#8fb7ae;min-width:150px">SELECT A CRAFT, THEN A MISSION</span><div class="tick"></div><span class="btn">OPEN THE ARCHIVE</span></div>
+</div><div class="note">Layout and wording are an example; no live data.</div></body></html>

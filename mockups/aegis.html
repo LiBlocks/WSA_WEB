@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: 1. Take Aegis apart</title>
+<link rel="stylesheet" href="mock.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+<div class="bar"><span>Rough mock-up: 1. Take Aegis apart</span><a href="index.html">All mock-ups</a></div>
+<div class="story" style="height: 520vh">
+  <div class="stage">
+    <div class="cap" data-at="0,0.2"><h2>Aegis Mk1.7</h2><p>Three boosters in a row. Scroll to take it apart.</p></div>
+    <div class="cap" data-at="0.24,0.46"><h2>The sides let go</h2><p>Only the middle core is a landing stage. The side boosters are not recovered.</p></div>
+    <div class="cap" data-at="0.5,0.68"><h2>Flip at the top</h2><p>At apogee the flaps turn over to help it fly down.</p></div>
+    <div class="cap" data-at="0.72,1"><h2>Four legs out</h2><p>The legs unfold for touchdown.</p></div>
+    <div class="meter"></div><div class="hint">Scroll</div>
+  </div>
+</div>
+<script type="module">
+import { setup, scrollStory, ramp, lerp, THREE } from './mock.js';
+const story = document.querySelector('.story'), stage = document.querySelector('.stage');
+const m = await setup(stage, '../models/aegis-mk17.glb.gz');
+const flaps = m.clip('FlapsFlip'), legs = m.clip('LegsDeploy');
+const sides = ['SideBoosterA', 'SideBoosterB'].map(n => m.model.getObjectByName(n));
+m.scene.updateMatrixWorld(true);
+const out = sides.map(g => new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()).setY(0).normalize());
+scrollStory(story, stage, p => {
+  const apart = ramp(p, 0.22, 0.46);
+  sides.forEach((g, i) => { g.position.copy(out[i]).multiplyScalar(apart * 14); g.position.y = -apart * apart * 22; g.visible = apart < 0.999; });
+  flaps(ramp(p, 0.52, 0.66)); legs(ramp(p, 0.72, 0.92));
+  const close = ramp(p, 0.46, 0.55), foot = ramp(p, 0.68, 0.78);
+  const y = lerp(lerp(12, 17, close), 5, foot), d = lerp(lerp(70, 40, close), 36, foot), a = 0.6 + p * 2.4;
+  m.camera.position.set(Math.sin(a) * d, y + 6, Math.cos(a) * d);
+  m.camera.lookAt(0, y, 0);
+  m.camera.setViewOffset(stage.clientWidth, stage.clientHeight, -stage.clientWidth * (stage.clientWidth > 700 ? 0.18 : 0), 0, stage.clientWidth, stage.clientHeight);
+  m.draw();
+});
+window.ready = true;
+</script>
+</body></html>

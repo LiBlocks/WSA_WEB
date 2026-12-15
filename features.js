@@ -336,26 +336,46 @@
         });
         document.addEventListener('click', e => {
             const trigger = e.target.closest('[data-open-vehicle]');
-            if (trigger) open(trigger.dataset.openVehicle);
+            if (trigger) open(trigger.dataset.openVehicle, trigger.dataset.openStory);
         });
         apply();
 
         const dialog = createDialog('vehicle-dialog');
         dialog.setAttribute('aria-labelledby', 'vehicle-dialog-title');
         dialog.addEventListener('click', e => {
-            const related = e.target.closest('.related-chip');
+            const related = e.target.closest('.related-chip'), film = e.target.closest('[data-film]');
             if (related) open(related.dataset.id);
+            if (film) open(dialog.dataset.vehicle, film.dataset.film);             // flight <-> development
         });
 
         let takeDown = null;                       // the 3D story in the pop-up, if one is running
         const stopStory = () => { if (takeDown) takeDown(); takeDown = null; };
         dialog.addEventListener('close', stopStory);
 
-        function open(id) {
+        // Back (the button, or the phone's gesture) closes the pop-up instead of leaving the page: opening it adds
+        // one history entry, and closing it any other way takes that entry off again
+        if (history.state?.wsaVehicle) history.replaceState(null, '');     // reloaded with the pop-up open
+        let leaving = false;
+        dialog.addEventListener('click', e => {
+            const link = e.target.closest('a[href]');
+            if (!link || link.target || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // we stay here
+            e.preventDefault();
+            leaving = true;
+            location.replace(link.href);          // the pop-up's entry becomes the destination
+        });
+        dialog.addEventListener('close', () => {
+            if (!leaving && history.state?.wsaVehicle) history.back();
+            leaving = false;
+        });
+        window.addEventListener('popstate', () => { if (dialog.open && !history.state?.wsaVehicle) dialog.close(); });
+
+        function open(id, story) {
             const v = vehiclesById.get(id);
             if (!v) return;
             stopStory();
-            dialog.classList.toggle('has-story', !!v.story);
+            const film = story || v.story;
+            dialog.classList.toggle('has-story', !!film);
+            dialog.dataset.vehicle = v.id;
             const status = statusOf(v.status);
             const related = (v.related || []).map(r => vehiclesById.get(r)).filter(Boolean);
             const links = [
@@ -363,13 +383,14 @@
                 ...data.MILESTONES.filter(m => m.vehicle === v.id)
                     .map(m => ({ label: `Timeline: ${m.title}`, href: `goals-achievements.html#m-${m.id}` }))
             ];
-            dialog.innerHTML = v.story ? `
+            dialog.innerHTML = film ? `
                 <h2 id="vehicle-dialog-title" class="visually-hidden">${esc(v.name)}</h2>
                 <div class="st-bar"><div>
+                    ${v.development ? `<button type="button" class="st-page" data-film="${esc(film === v.development ? v.story : v.development)}">${film === v.development ? 'Watch a flight' : 'Development'}</button>` : ''}
                     ${v.page ? `<a class="st-page" href="${esc(v.page)}">Open project page</a>` : ''}
                     <button type="button" class="icon-button dialog-close" aria-label="Close">${ICONS.close}</button>
                 </div></div>
-                <div class="st" data-story="${esc(v.story)}"></div>` : `
+                <div class="st" data-story="${esc(film)}"></div>` : `
                 <div class="dialog-head">
                     <div>
                         <p class="dialog-kicker">${vehicleMeta(v)}</p>
@@ -397,11 +418,12 @@
                         <ul class="link-list">${links.map(l => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('')}</ul>` : ''}
                 </div>
                 ${v.page ? `<div class="dialog-actions"><a class="btn btn-primary" href="${esc(v.page)}">Open project page</a></div>` : ''}`;
+            if (!dialog.open) history.pushState({ wsaVehicle: true }, '');
             showDialog(dialog);
             dialog.scrollTop = 0;
             dialog.querySelector('.dialog-close').focus();
             const host = dialog.querySelector('.st');
-            if (host) import('./stories.js?v=4').then(m => { if (host.isConnected && dialog.open && !takeDown) takeDown = m.mount(host); });
+            if (host) import('./stories.js?v=3').then(m => { if (host.isConnected && dialog.open && !takeDown) takeDown = m.mount(host); });
         }
 
         window.WSAHangar = { open };

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: 3. Walk round KGOSS-1</title>
+<link rel="stylesheet" href="mock.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+<div class="bar"><span>Rough mock-up: 3. Walk round KGOSS-1</span><a href="index.html">All mock-ups</a></div>
+<style>
+.stage { height: 100vh; }
+.chips { position: absolute; left: 0; right: 0; bottom: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; padding: 0 1rem; }
+.chips button { font: inherit; font-size: 0.9rem; color: #e9eef8; background: rgba(10,18,36,.85); border: 1px solid #2a3b5f; border-radius: 999px; padding: 0.45rem 1rem; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: #6fa8ff; border-color: #6fa8ff; color: #07101f; font-weight: 600; }
+.cap { opacity: 1; text-shadow: 0 0 12px #04060d, 0 0 24px #04060d; }
+</style>
+<div class="stage">
+  <div class="cap" aria-live="polite"><h2></h2><p></p></div>
+  <div class="chips"></div>
+</div>
+<script type="module">
+import { setup, lerp, THREE } from './mock.js';
+const stage = document.querySelector('.stage');
+const m = await setup(stage, '../models/kgoss-1.glb.gz');
+const INFO = [
+  ['Whole station', 'KGOSS-1', 'Five docked modules in Kerbin orbit, about 200 × 204 km, with 38 crew. Pick a module, or click one.'],
+  ['Habitation', 'Habitation section', 'Living space, with the cupola dome on top.'],
+  ['Core', 'Station core', 'The piece the others dock to.'],
+  ['Haven', 'Seraph SPC-1 "Haven"', 'The crew rescue capsule. It stays docked, so there is always a way home.'],
+  ['Centrifuge', 'Centrifuge', 'About 43 tonnes, turning at 35 degrees a second.'],
+  ['Fuel', 'Fuel module', 'About 84 tonnes. A second matching tank is planned.'],
+];
+const groups = [0, 1, 2, 3, 4].map(i => m.model.getObjectByName('Module' + i));
+const boxes = [m.model, ...groups].map(g => new THREE.Box3().setFromObject(g));
+// everything but the chosen module is dimmed
+const skins = groups.map(g => { const list = []; g.traverse(o => { if (o.isMesh) { o.material = [].concat(o.material).map(x => x.clone()); if (o.material.length === 1) o.material = o.material[0]; list.push(...[].concat(o.material)); } }); return list; });
+const chips = document.querySelector('.chips'), title = document.querySelector('.cap h2'), text = document.querySelector('.cap p');
+const at = new THREE.Vector3(), want = new THREE.Vector3(), eye = new THREE.Vector3(), eyeWant = new THREE.Vector3();
+let chosen = 0;
+function pick(i, jump) {
+  chosen = i;
+  [...chips.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  title.textContent = INFO[i][1]; text.textContent = INFO[i][2];
+  boxes[i].getCenter(want);
+  const r = boxes[i].getSize(new THREE.Vector3()).length() / 2;
+  // look at a module from the side it sticks out on, and never so close that it fills the words
+  const out = i ? want.clone().sub(boxes[0].getCenter(new THREE.Vector3())).setY(0).normalize().multiplyScalar(0.8) : new THREE.Vector3();
+  eyeWant.set(0.3, 0.3, 1).add(out).normalize().multiplyScalar(Math.max(r * (i ? 4.4 : 3.4), i ? 48 : 0)).add(want);
+  skins.forEach((list, k) => list.forEach(x => { x.color.setScalar(i && k !== i - 1 ? 0.16 : 1); x.envMapIntensity = i && k !== i - 1 ? 0.15 : 1; }));
+  if (jump) { at.copy(want); eye.copy(eyeWant); }
+  run();
+}
+let raf = 0;
+function run() { if (!raf) raf = requestAnimationFrame(step); }
+function step() {
+  raf = 0;
+  at.lerp(want, 0.12); eye.lerp(eyeWant, 0.12);
+  m.camera.position.copy(eye); m.camera.lookAt(at);
+  m.camera.setViewOffset(stage.clientWidth, stage.clientHeight, -stage.clientWidth * (stage.clientWidth > 700 ? 0.16 : 0), 0, stage.clientWidth, stage.clientHeight);
+  m.draw();
+  if (eye.distanceTo(eyeWant) > 0.05) run();
+}
+INFO.forEach((d, i) => { const b = document.createElement('button'); b.textContent = d[0]; b.onclick = () => pick(i); chips.appendChild(b); });
+const ray = new THREE.Raycaster();
+m.renderer.domElement.addEventListener('click', e => {
+  const r = e.target.getBoundingClientRect();
+  ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, m.camera);
+  const hit = ray.intersectObjects(groups, true)[0];
+  if (!hit) return pick(0);
+  let o = hit.object; while (o && !groups.includes(o)) o = o.parent;
+  pick(groups.indexOf(o) + 1);
+});
+addEventListener('resize', () => { m.size(); run(); });
+pick(0, true);
+window.pick = pick; window.ready = true;
+</script>
+</body></html>

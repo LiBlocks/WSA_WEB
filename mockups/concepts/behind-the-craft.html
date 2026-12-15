@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="../../">
+    <meta name="robots" content="noindex">
+    <script>sessionStorage.setItem('wsa-intro-seen', '1'); sessionStorage.setItem('tour', '1');</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicles & Programs | Woody Space Agency</title>
+    <script src="page-init.js?v=16"></script>
+    <script src="i18n.js?v=24"></script>
+    <script src="ui-boot.js?v=2"></script>
+    <link rel="stylesheet" href="intro.css?v=12">
+    <script src="intro.js?v=14"></script>
+    <link rel="stylesheet" href="styles.css?v=22">
+    <link rel="stylesheet" href="liquid-glass.css?v=21">
+    <link rel="stylesheet" href="assistant.css?v=2">
+    <link rel="stylesheet" href="ui2.css?v=1">
+    <link rel="stylesheet" href="model-showcase.css?v=3">
+    <link rel="stylesheet" href="stories.css?v=3">
+    <script src="liquid-glass.js?v=27"></script>
+    <script type="importmap">
+        { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="stylesheet" href="mockups/concepts/concepts.css">
+</head>
+<body class="hg-page">
+    <header>
+        <nav class="navbar" aria-label="Main">
+            <a href="index.html" class="logo" aria-label="Woody Space Agency home"><span class="logo-short">WSA</span><span class="logo-full">Woody Space Agency</span></a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="news.html">News</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="goals-achievements.html">Goals & Achievements</a></li>
+                <li><a href="vehicles-programs.html">Vehicles & Programs</a></li>
+                <li><a href="missions-archive.html">Missions</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="autoland.html">AutoLand</a></li>
+                <li><a href="flight-dynamics.html">Tools</a></li>
+                <li><a href="games.html">Games</a></li>
+            </ul>
+            <button type="button" class="icon-button search-button" aria-label="Search" title="Search (/ or Ctrl+K)" aria-keyshortcuts="/ Control+K">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </button>
+            <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+                <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                <span class="knob" aria-hidden="true"></span>
+                <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button type="button" class="icon-button menu-button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </nav>
+    </header>
+
+    <section id="dp" aria-labelledby="dp-title">
+        <h1 id="dp-title" class="dp-hidden">Vehicles &amp; Programs</h1>
+        <div class="dp-word" aria-hidden="true"></div>
+        <canvas aria-label="The selected craft, turning"></canvas>
+        <div class="dp-glass"><div class="dp-pick"><button type="button" data-craft="Aegis">Aegis</button><button type="button" data-craft="KGOSS">KGOSS</button><button type="button" data-craft="Astra">Astra</button><button type="button" data-craft="DAWN">DAWN</button></div><p></p><a class="card-link" href="#">Open</a></div>
+    </section>
+
+    <section id="hangar">
+        <div class="container">
+            <h2>Vehicle Hangar</h2>
+            <p class="section-intro">Tap a craft with a 3D model to fly it. Unknown values are left out rather than estimated.</p>
+            <div id="hangar-root">
+                <noscript><p class="muted">The interactive registry needs JavaScript. Full program details are in the sections below.</p></noscript>
+            </div>
+        </div>
+    </section>
+
+    <section id="aegis">
+        <div class="container">
+            <div class="section-lead">
+                <div>
+                    <h2>Aegis: Reusable Booster Family</h2>
+                    <p style="margin-bottom: 2rem; max-width: 900px;">
+                        Aegis is WSA's reusable booster family and the launcher behind many WSA missions. Guided by WSA AutoLand V2.3, an Aegis booster has now touched down directly on its designated landing pad. Aegis Mk1.7, the newest design to have flown, adds a hinge for WSA's future booster catch. Aegis Mk1.8, still under development, is the test version for landing the side boosters. It is expected to be the last before Aegis 2.0, which has not been started. The next step is making the landing repeatable and dependable.
+                    </p>
+                </div>
+                <a class="mission-patch" href="gallery.html?album=aegis" title="Aegis photos in the Flight Gallery">
+                    <img src="images/gallery/aegis-patch.png" alt="Aegis program patch" width="140" height="140">
+                </a>
+            </div>
+
+            <h3 id="aegis-story">An Aegis flight, step by step</h3>
+            <p style="max-width: 70ch;">The stack is WSA's Aegis test craft with a copy of the KGOSS-1 tug as its payload, built from the craft file. How far things move apart is not to scale.</p>
+            <p style="margin: 1rem 0 2rem;"><button type="button" class="btn btn-primary" data-open-vehicle="aegis">Fly it in 3D</button> <button type="button" class="btn btn-secondary" data-open-vehicle="aegis" data-open-story="aegis-dev">Show development in 3D</button></p>
+
+            <div class="av-card" id="aegis-viewer" data-showcase="aegis" data-posters="images/aegis-mk17" data-model="models/aegis-mk17.glb.gz" data-loading-text="Loading the 3D model…" data-fail-text="The 3D view is not available on this device. The pictures show the same views.">
+                <h3>Aegis Mk1.7 in 3D</h3>
+                <p class="av-lede">This craft is WSA's most-used Aegis test setup for heavy payloads. Its top section is an almost exact replica of the KGOSS-1 tug, which recovered a docked ISRU module from KGOSS and brought it back to Kerbin, landing on the sea next to KSC. The model is built from WSA's own craft file. Drag to turn it, pinch or hold Ctrl and scroll to zoom, and pick a view.</p>
+                <div class="av-tabs" role="group" aria-label="Choose a view">
+                    <button type="button" data-view="full" aria-pressed="true">Full stack</button>
+                    <button type="button" data-view="landed" aria-pressed="false">Landing stage</button>
+                    <button type="button" data-view="catch" aria-pressed="false">Catch hinges</button>
+                    <button type="button" data-view="flaps" aria-pressed="false">Flap flip</button>
+                </div>
+                <div class="av-stage">
+                    <img class="av-poster" src="images/aegis-mk17/full.webp" alt="Full stack" width="565" height="703" loading="lazy">
+                    <p class="av-status" role="status"></p>
+                </div>
+                <div class="av-actions">
+                    <button type="button" class="av-tool" data-av-replay hidden>Replay</button>
+                    <button type="button" class="av-tool" data-av-spin aria-pressed="true">Auto-rotate</button>
+                    <button type="button" class="av-tool" data-av-load hidden>Load 3D model (2.3 MB)</button>
+                </div>
+                <div class="av-notes" aria-live="polite">
+                    <p data-view-note="full">The central core with a side booster on each side. Only the middle core is the landing stage. The side boosters are not recovered yet; recovering them is planned for Mark II.</p>
+                    <p data-view-note="landed" hidden>The landing stage on its own, with its flaps flipped and its four landing legs out. Press Replay to watch the legs extend. The legs are the aero landing legs from the Kerbal Reusability Expansion.</p>
+                    <p data-view-note="catch" hidden><span class="av-note-tag">Concept</span>The four hinges at the top of the core, opening for the planned booster catch. Replay follows the hinge sequence saved in the craft: 50°, then 90°. A catch has not been demonstrated yet. The flaps are already flipped.</p>
+                    <p data-view-note="flaps" hidden>The flap flip happens at apogee and helps the stage fly back down: the four upper flaps and the four lower flaps each turn 180° on their rotation servos, following the flap sequence saved in the craft.</p>
+                </div>
+                <h4 class="av-sub">Blueprints</h4>
+                <div class="av-blueprints">
+                    <figure>
+                        <div class="av-bp"><img src="images/aegis-mk17/blueprint-full.webp" alt="Line drawing, side view, of the full Aegis Mk1.7 stack: the central core with a side booster on each side" width="1100" height="1500" loading="lazy"></div>
+                        <figcaption>Full stack, side view. 25.6 m tall with the legs folded, from the craft file.</figcaption>
+                    </figure>
+                    <figure>
+                        <div class="av-bp"><img src="images/aegis-mk17/blueprint-landing.webp" alt="Line drawing, side view, of the Aegis Mk1.7 landing stage with its flaps flipped and its four landing legs out" width="800" height="1500" loading="lazy"></div>
+                        <figcaption>Landing stage on its own, with the flaps flipped and the four legs out.</figcaption>
+                    </figure>
+                </div>
+                <p class="av-credit">Made from the craft file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Hullcam VDS, Airplane Plus, FreeIva, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.</p>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Configurations and Versions</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <p style="margin-bottom: 1rem;">Aegis configurations are named Quartet, Quintet, Nonet, Heavy, Super Heavy and Max. Engine counts and performance figures for each are not documented.</p>
+                    <p style="margin-bottom: 0.5rem;">Versions named in WSA flight records include:</p>
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>Aegis Mk1.3:</strong> launched the Minmus Firework mission.</li>
+                        <li><strong>Aegis-1 Super Heavy (AegisSH-1):</strong> launched FAMMOK-3, Project Kepler and a KGOSS-1 ISRU module.</li>
+                        <li><strong>Aegis-1.1 Super Heavy:</strong> launched Odysseus.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Landing and Recovery</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <p style="margin-bottom: 1rem;">Aegis boosters come back under AutoLand, WSA's own kOS landing software, written instead of relying on MechJeb.</p>
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>First target-pad landing:</strong> with AutoLand V2.3, an Aegis booster touched down directly on its designated landing pad. In the precision landing on video, an Aegis Mk1.7 came down on the pad's marked centre and stayed upright. <a href="autoland.html#pad-landing" style="color: var(--accent);">Watch the landing</a>.</li>
+                        <li><strong>How it got there:</strong> AutoLand V2.2's powered-glide guidance kept missing by more than 1.6 km until the team realised it was missing Kerbin's rotation. Accounting for it cut the miss to about 500 m, and V2.3 closed the rest.</li>
+                        <li><strong>Earlier recoveries:</strong> WSA counts around 60 successful recoveries so far, including water landings, and expects to near 100 as more launches use Aegis and Lyra. Some early boosters tipped over after touchdown.</li>
+                        <li><strong>Super Heavy recovery tests:</strong> test flights of Super Heavy versions 1.1 to 1.7 brought boosters down on land and in the sea.</li>
+                        <li><strong>Next:</strong> repeatable, dependable landings across conditions and Aegis configurations, the goal of AutoLand V3.0.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Separate Recovery and Automation Projects</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>Booster catch (in development):</strong> a mechanical structure to catch and secure returning boosters instead of landing them on legs or recovering them from the sea. After considering a capture ring and cable systems, WSA chose to pursue an original chopstick-style design. Aegis Mk1.7 adds a hinge for the catch, and the arms are called SkyHook. The SkyHook Prototype is for testing how a catch works; SkyHook-1, under development, is designed for a soft catch, with springy arms that let the booster slide slowly down, and its final concept is a hard catch. A catch has not been demonstrated yet. It is separate from AutoLand. <a href="vehicles-programs.html?vehicle=skyhook#hangar" style="color: var(--accent);">See how SkyHook developed</a></li>
+                        <li><strong>Aegis flight automation (concept):</strong> automated ascent, staging, boostback burns and custom recovery locations. These would be parts of a wider Aegis automation system; AutoLand's job is the powered descent and landing.</li>
+                        <li><strong>Mark II (planned):</strong> recovering side boosters.</li>
+                        <li><strong>Mark V (possible):</strong> recovering the main booster.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Failures and Lessons</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>Tipping after touchdown:</strong> even AutoLand V1.6, the last stable version, could land a booster that then tipped over.</li>
+                        <li><strong>AutoLand B1:</strong> an experimental build that failed in testing.</li>
+                        <li><strong>Flipping near apogee:</strong> an Aegis stabilizer setup has flipped near apogee.</li>
+                        <li><strong>A persistent 1.6 km miss:</strong> AutoLand V2.2 kept missing by more than 1.6 km. That made the team suspicious, and they realised the guidance was missing Kerbin's rotation; accounting for it cut the miss to about 500 m.</li>
+                        <li><strong>Splashdown:</strong> an Aegis splashdown is what led to the catch-structure concept.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="lyra">
+        <div class="container">
+            <h2>Lyra: Next-Generation Booster Family</h2>
+            <p style="margin-bottom: 2rem; max-width: 900px;">
+                Lyra is a newer, larger and more powerful reusable booster family, intended for future high-capacity missions and KGOSS construction. It is in development: no Lyra flight is recorded yet.
+            </p>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Tiers and Prototype</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>Tiers:</strong> Selene (smallest), Sol (middle) and Astra (largest).</li>
+                        <li><strong>Lyra P-1E:</strong> Prototype 1 Experimental, the first Lyra prototype. A design exists; it has not flown.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Engine Concept</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <p>The Lyra concept uses 21 main Vector engines, with up to 9 more on each side depending on the configuration. These are concept-level figures, not final production specifications; the actual design and thrust will be confirmed when the vehicle is built and tested.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="aircraft">
+        <div class="container">
+            <h2>Aircraft &amp; Spaceplane Program</h2>
+            <p style="margin-bottom: 2rem; max-width: 900px;">
+                WSA builds aircraft and spaceplanes to try out flight-control ideas, high-speed flight and reusable transport to orbit. Many of the designs below are still undocumented.
+            </p>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Swift-1X Test Aircraft</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <p>A stable, fast, small aircraft used for testing aircraft concepts. It can fly crewed or uncrewed.</p>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Crew Return Craft</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>Blue Whale 1 / BWP-1LC:</strong> meant to be a mass-transport spaceplane docking with KGOSS-1, and later abandoned. One configuration carries six engineers with about 6,600 m/s of delta-v before RCS.</li>
+                        <li><strong>Manta Ray (MRR-1XLR), "Starfield":</strong> a spaceplane photographed above the planet at sunrise. Its role and flights still need documenting.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>Other Designations</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>FSX series</strong> (FSX-1P, FSX-2, FSX-2S, FSX-3): FSX-3 has been flown to Mach 5.</li>
+                        <li><strong>FX series</strong> (FX-1 to FX-4), <strong>FAX series</strong> (FAX-1, FAX-2, FAX-3, FAX-3E, FAX-3C, FAX-3S) and <strong>SRX-1</strong>: named designs that are not documented yet.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <h3>SSTO Development</h3>
+                    <span class="expand-toggle">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <p style="margin-bottom: 1rem;">Single-stage-to-orbit work asks whether a spaceplane can reach orbit, and KGOSS, without dropping stages.</p>
+                    <ul style="margin-left: 2rem; line-height: 1.9;">
+                        <li><strong>Design:</strong> a Mk2-based spaceplane of about 80 tonnes in its expanded form, with four engines, two shock-cone and four radial intakes, four crew modules and about 800 units of monopropellant.</li>
+                        <li><strong>Earlier design:</strong> ran out of liquid fuel near 25 km.</li>
+                        <li><strong>Later design:</strong> with RAPIER and NERV engines, it reached KGOSS's orbit at about 200 km. Docking had never been done with it before and the risk of hitting the station's centrifuge was too great, so the docking was aborted, and the SSTO flew home and landed safely at KSC.</li>
+                        <li><strong>Lesson:</strong> reaching orbit is not the same as completing the mission. A single stage has to carry the fuel for the climb, the rendezvous, the docking and the trip home.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2019–2026 Woody Space Agency. All systems nominal.</p>
+            <p class="footer-links"><a href="support.html">Support WSA</a></p>
+            <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">A fictional aerospace organization developed for Kerbal Space Program.</p>
+        </div>
+    </footer>
+
+    <script src="wsa-data.js?v=29"></script>
+    <script src="navigation.js?v=22"></script>
+    <script src="assistant.js?v=2"></script>
+    <script src="features.js?v=12"></script>
+    <script src="decorations.js?v=3"></script>
+    <script type="module" src="model-showcase.js?v=9"></script>
+    <p class="cx-note" onclick="if (!event.target.closest('a')) this.remove()"><strong>Concept D: behind the craft.</strong> Replaces the plain page title. <a href="mockups/concepts/index.html">Back to the report</a> (tap to hide)</p>
+    <script type="module" src="mockups/concepts/depth.js"></script>
+</body>
+</html>

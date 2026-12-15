@@ -355,6 +355,61 @@ void main() {
 
 const color = hex => new THREE.Color(hex);
 
+// One of these worlds on its own, at any size, for other pages (the missions journey). sun is a shared Vector3 and the
+// centre is wherever the returned group is put.
+export function createWorld(def, { radius, sun, octaves = 5, segments = 96 }) {
+    const atmo = def.atmo || [0, 0, 0, 0], group = new THREE.Group();
+    if (def.type === 'star') {                                // the star: a boiling surface and its glow; tick(seconds) keeps it moving
+        const mat = new THREE.ShaderMaterial({ vertexShader: PLANET_VERT, fragmentShader: STAR_FRAG, uniforms: { uTime: { value: 0 }, uTheme: { value: 0 } } });
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, segments, Math.round(segments * 0.66)), mat);
+        mesh.scale.setScalar(radius);
+        const glowMat = new THREE.ShaderMaterial({
+            vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+            uniforms: { uColor: { value: color('#ffd9a0') }, uTheme: { value: 0 }, uStrength: { value: 1.15 }, uScale: { value: radius * 5.5 }, uSpikes: { value: 1 } },
+        });
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), glowMat);
+        glow.frustumCulled = false; glow.renderOrder = 20;
+        group.add(mesh, glow);
+        return { group, uniforms: { uClouds: { value: 0 } }, tick: t => { mat.uniforms.uTime.value = t; } };
+    }
+    const uniforms = {
+        uType: { value: TYPES[def.type] }, uC1: { value: color(def.c1) }, uC2: { value: color(def.c2) }, uC3: { value: color(def.c3) },
+        uSeed: { value: stream('seed:' + def.id)() * 50 }, uSun: { value: sun }, uTheme: { value: 0 }, uHover: { value: 0 },
+        uAtmo: { value: new THREE.Vector4(...atmo) }, uClouds: { value: 0 }, uCenter: { value: group.position }, uRadius: { value: radius },
+        uRing: { value: new THREE.Vector4() }, uRingNormal: { value: new THREE.Vector3(0, 1, 0) },
+    };
+    const sphere = new THREE.SphereGeometry(1, segments, Math.round(segments * 0.66));
+    // seen from just above, the fixed octaves turn into smooth blobs: break the coasts up and grain the ground
+    const frag = buildPlanetFrag(octaves).replace('vec3 albedo = surface(normalize(vObj), spec);', `vec3 q = normalize(vObj);
+    float near = 1.0 - smoothstep(0.03, 0.9, distance(cameraPosition, vPosW) / uRadius);
+    vec3 warp = vec3(snoise(q * 23.0), snoise(q * 23.0 + 7.0), snoise(q * 23.0 + 13.0)) * 0.018 * near + vec3(snoise(q * 71.0), snoise(q * 71.0 + 5.0), snoise(q * 71.0 + 9.0)) * 0.006 * near;
+    vec3 albedo = surface(normalize(q + warp), spec);
+    if (near > 0.0) albedo *= 1.0 + near * (snoise(q * 48.0) * 0.16 + snoise(q * 150.0) * 0.12 + snoise(q * 420.0) * 0.08);`);
+    const mesh = new THREE.Mesh(sphere, new THREE.ShaderMaterial({ vertexShader: PLANET_VERT, fragmentShader: frag, uniforms }));
+    mesh.scale.setScalar(radius);
+    group.add(mesh);
+    if (def.atmo) {
+        const shell = new THREE.Mesh(sphere, new THREE.ShaderMaterial({ vertexShader: PLANET_VERT, fragmentShader: ATMO_FRAG, side: THREE.BackSide,
+            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uSun: uniforms.uSun, uAtmo: uniforms.uAtmo, uTheme: uniforms.uTheme } }));
+        shell.scale.setScalar(radius * 1.11);
+        group.add(shell);
+    }
+    if (def.ring) {                                           // rings as the homepage draws them, with the shadows both ways
+        const k = radius / def.r, tilt = def.ring.tilt * DEG;
+        uniforms.uRing.value.set(def.ring.inner * k, def.ring.outer * k, 1, 0);
+        uniforms.uRingNormal.value.set(0, 1, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), tilt);
+        const rmat = new THREE.ShaderMaterial({
+            vertexShader: PLANET_VERT, fragmentShader: RING_FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+            uniforms: { uRing: uniforms.uRing, uSun: uniforms.uSun, uCenter: uniforms.uCenter, uRadius: { value: radius }, uTheme: { value: 0 },
+                uC1: { value: color('#e9d6aa') }, uC2: { value: color('#9a8360') } },
+        });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(def.ring.inner * k, def.ring.outer * k, 160, 1), rmat);
+        ring.rotation.x = -Math.PI / 2;
+        const holder = new THREE.Group(); holder.rotation.z = tilt; holder.add(ring); group.add(holder);
+    }
+    return { group, uniforms, tick: () => {} };
+}
+
 export function createSystem(ctx) {
     const octaves = ctx.quality === 'low' ? 3 : ctx.quality === 'ultra' ? 6 : 5;
     const group = new THREE.Group();

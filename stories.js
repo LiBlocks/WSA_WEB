@@ -42,6 +42,21 @@ const FLIGHTS = {
 // Development stories: one model holds every version (merge_dev.mjs), and parts new since the version before glow.
 // v: which version a caption shows; only: which of its new parts to light (all of them if not said).
 const DEVELOPMENT = {
+    'aegis-dev': {
+        url: 'models/aegis-dev.glb.gz', az: 1.2, el: 0.12,
+        credit: "Made from WSA's craft files with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, Hullcam VDS, Airplane Plus, FreeIva, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.",
+        beats: [
+            { v: 'v1.0', az: 1.2, h: 'Aegis 1.0', p: 'Where this test series starts: a core with a booster on each side, and four landing legs. Scroll to see what each version added.' },
+            { v: 'v1.2', az: 1.35, h: 'New legs', tag: '1.2', p: 'The four legs are swapped for a different set and booster cameras go on. Before this, 1.1 only added two fuel lines, which the model does not draw.' },
+            { v: 'v1.3', az: 1.55, h: 'Six legs', tag: '1.3', p: 'Six aero landing legs take their place.' },
+            { v: 'v1.4', az: 1.75, h: 'Twelve small thrusters', tag: '1.4', p: 'Twelve vernier engines join the booster.' },
+            { v: 'v1.5', az: 1.95, h: 'Instruments aboard', tag: '1.5', p: 'A thermometer, an accelerometer and a gravimeter.' },
+            { v: 'v1.6', az: 2.1, h: 'Flaps that turn', tag: '1.6', p: 'The fixed winglets give way to canards and flaps on rotation servos, and the landing legs go from six to four.' },
+            { v: 'v1.7', az: 2.25, h: 'Hinges for the catch', tag: '1.7', p: 'Four hinges for the future booster catch, with new docking ports, panels and lights. A catch has not been demonstrated yet.' },
+            { v: 'v1.8', az: 1.0, h: 'Legs on the side boosters', tag: '1.8', p: 'Small legs are going onto the side boosters, to test landing them. Mk1.8 is still under development, so they are only partly fitted. It is expected to be the last version before 2.0.' },
+            { v: 'v1.8', az: 1.3, h: 'Aegis 2.0', tag: 'Concept', p: 'Aegis 2.0 has not been started, so there is nothing to show yet. This is Mk1.8.', only: /^$/ },
+        ],
+    },
     'skyhook-dev': {
         url: 'models/skyhook-dev.glb.gz', az: 0.7, el: 0.18,
         credit: "Made from WSA's craft files with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+ and Station Parts Expansion Redux. The booster in the last picture also uses Airplane Plus, FreeIva, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.",

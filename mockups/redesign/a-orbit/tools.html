@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer window (mock-up)</title><link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a.css"></head><body><header><a class="logo" href="home.html">WSA</a><nav class="track"><a href="#" class="stop kerbin"><i></i>Craft</a><a href="#" class="stop duna"><i></i>Missions</a><a href="#" class="stop mun on"><i></i>Engineering</a><a href="#" class="stop minmus"><i></i>Play</a><a href="#" class="stop jool"><i></i>Agency</a></nav></header>
+<section class="tool duna">
+  <aside class="panel"><h1>Transfer window</h1>
+    <div class="pair"><label>From<span class="field">Kerbin</span></label><label>To<span class="field">Duna</span></label></div>
+    <div class="pair"><label>Year<span class="field">1</span></label><label>Day<span class="field">1</span></label></div>
+    <div class="pair"><label>Parking orbit<span class="field">100 km</span></label><label>Arrival orbit<span class="field">100 km</span></label></div>
+    <button>Find windows</button>
+    <table><tr><th>Leave</th><th>Flight</th><th>Total</th></tr><tr><td>Year 1, Day 237</td><td>258 days</td><td>1,691 m/s</td></tr><tr><td>Year 3, Day 311</td><td>268 days</td><td>1,656 m/s</td></tr><tr><td>Year 5, Day 368</td><td>304 days</td><td>1,627 m/s</td></tr><tr><td>Year 7, Day 404</td><td>341 days</td><td>1,639 m/s</td></tr><tr><td>Year 10, Day 21</td><td>346 days</td><td>1,661 m/s</td></tr></table></aside>
+  <div class="map"><svg viewBox="0 0 900 800" aria-label="Transfer from Kerbin to Duna">
+    <circle class="orbit" cx="450" cy="400" r="190"/><circle class="orbit" cx="450" cy="400" r="330"/>
+    <path class="transfer" d="M450 590 C 640 590, 780 470, 780 330 C 780 190, 640 80, 470 70"/>
+    <circle cx="450" cy="400" r="34" fill="#ffd27a"/><circle cx="450" cy="590" r="17" fill="#4f9be8"/><circle cx="470" cy="70" r="20" fill="#e0603a"/>
+    <text x="478" y="628">Leave Kerbin, Year 1, Day 237</text><text x="500" y="62">Arrive at Duna, Year 2, Day 70</text><text x="640" y="560">258 days</text></svg>
+    <div class="result"><div><b>1,691</b><span>m/s total</span></div><div><b>1,047</b><span>ejection</span></div><div><b>644</b><span>capture</span></div><div><b>36°</b><span>phase angle</span></div></div>
+  </div>
+</section><nav class="pick "><a href="home.html">Home</a><a href="mission.html">Mission page</a><a href="tools.html">Tool page</a></nav></body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: 6. Where everything is now</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+header { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(1.2rem, 9vw, 9rem); }
+header h1 { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; max-width: 14ch; }
+header p { color: #b9c6de; margin-top: 1rem; max-width: 40ch; }
+section { min-height: 90vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; padding: 2rem clamp(1.2rem, 9vw, 9rem); border-top: 1px solid #141d33; }
+section:nth-of-type(even) svg { order: -1; }
+.num { font-size: clamp(3.4rem, 9vw, 8rem); font-weight: 700; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--c); }
+.unit { font-size: 0.24em; letter-spacing: 0; color: #8b99b5; margin-left: 0.3em; font-weight: 500; }
+h2 { font-size: 1.7rem; margin: 0.6rem 0 0.4rem; }
+section p { color: #b9c6de; max-width: 36ch; }
+svg { width: 100%; max-width: 460px; justify-self: center; overflow: visible; }
+@media (max-width: 800px) { section { grid-template-columns: 1fr; } section:nth-of-type(even) svg { order: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><span>Rough mock-up: 6. Mission data as a story</span><a href="index.html">All mock-ups</a></div>
+<header><h1>Where everything is now</h1><p>Every figure comes from WSA's saves. Each orbit is drawn to scale around its world, and draws itself as you reach it.</p></header>
+<main></main>
+<script>
+// [big number, unit, title, sentence, body, radius km, periapsis km, apoapsis km, body colour, accent]
+const DATA = [
+  [38, 'crew', 'KGOSS-1', 'In orbit about 200 × 204 km above Kerbin, with five docked modules.', 'Kerbin', 600, 200, 204, '#2d6fb3', '#7fe0b0'],
+  [561, 'km up', 'Astra-1 space telescope', 'A near-circular orbit, 561 × 562 km round Kerbin.', 'Kerbin', 600, 561, 562, '#2d6fb3', '#9ac6ff'],
+  [108, 'km high point', 'Odysseus at Duna', 'Into a 95 × 108 km orbit. With too little fuel to land safely, it chose not to, and came home.', 'Duna', 320, 95, 108, '#b5532f', '#ffd27a'],
+  [3, 'crew waiting', 'FAMMOK-2, stranded at Duna', 'WSA\'s first Duna landing, then back up to 81 × 202 km without the fuel to get home. They are still there.', 'Duna', 320, 81, 202, '#b5532f', '#ff9b85'],
+  [80, 'km up', 'LunaLink-1', 'A relay satellite circling the Mun.', 'Mun', 200, 80, 80, '#8f9196', '#c3a6ff'],
+];
+const main = document.querySelector('main'), NS = 'http://www.w3.org/2000/svg';
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const items = DATA.map(([n, unit, title, text, body, R, pe, ap, col, accent]) => {
+  const k = 170 / (R + ap), a = (R + (pe + ap) / 2) * k, c = (ap - pe) / 2 * k, b = Math.sqrt(a * a - c * c);
+  const s = document.createElement('section');
+  s.style.setProperty('--c', accent);
+  s.innerHTML = `<div><div class="num"><span>0</span><span class="unit">${unit}</span></div><h2>${title}</h2><p>${text}</p></div>
+    <svg viewBox="-230 -210 460 420" role="img" aria-label="${title}: orbit ${pe} by ${ap} kilometres round ${body}, to scale">
+      <circle r="${R * k}" fill="${col}" opacity="0.9"/><text y="5" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">${body}</text>
+      <ellipse cx="${-c}" rx="${a}" ry="${b}" fill="none" stroke="#24314e" stroke-width="1.5"/>
+      <ellipse class="path" cx="${-c}" rx="${a}" ry="${b}" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+      <circle class="dot" r="6" fill="#fff"/>
+    </svg>`;
+  main.appendChild(s);
+  return { s, n, a, b, c, num: s.querySelector('.num span'), path: s.querySelector('.path'), dot: s.querySelector('.dot') };
+});
+let queued = false;
+function frame() {
+  queued = false;
+  for (const it of items) {
+    const box = it.s.getBoundingClientRect();
+    const p = still ? 1 : Math.min(1, Math.max(0, (innerHeight - box.top) / (innerHeight * 0.75)));
+    it.num.textContent = Math.round(it.n * p);
+    it.path.setAttribute('stroke-dashoffset', 1 - p);
+    const t = p * Math.PI * 2;
+    it.dot.setAttribute('cx', -it.c + it.a * Math.cos(t)); it.dot.setAttribute('cy', it.b * Math.sin(t));
+  }
+}
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+addEventListener('resize', frame);
+frame();
+window.ready = true;
+</script>
+</body></html>
