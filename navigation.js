@@ -105,10 +105,23 @@ function buildSettings() {
                 <button type="button" data-design="v1" aria-pressed="false">Version 1.0</button>
             </div>
         </div>
-        <div class="settings-egg" style="display: flex; justify-content: flex-end; margin-top: 8px">
+        <div class="settings-egg" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px">
+            <a class="settings-lab" href="#" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid currentColor; border-radius: 99px; color: inherit; opacity: 0.7; font-size: 0.8rem; text-decoration: none"></a>
             <button type="button" aria-label="A hidden egg" aria-expanded="false"
                 style="border: 0; background: none; cursor: pointer; font-size: 1.15rem; line-height: 1; padding: 8px; opacity: 0.55">🥚</button>
         </div>`;
+    // the experimental version: where new designs are tried first (a copy of the site on its own address, from a branch of the repository)
+    const lab = panel.querySelector('.settings-lab');
+    const onLab = location.hostname.startsWith('experimental.');
+    lab.textContent = onLab ? 'Back to the main version' : 'Experimental version';
+    lab.href = (onLab ? 'https://wsa-web.pages.dev' : 'https://experimental.wsa-web.pages.dev') + location.pathname + location.search;
+    if (onLab) {
+        document.title = 'Experimental · ' + document.title;
+        const strip = document.createElement('div');
+        strip.setAttribute('aria-hidden', 'true');
+        strip.style.cssText = 'position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 99999; pointer-events: none; background: linear-gradient(90deg, #ff9a3c, #ff5fa2, #7b8cff)';
+        document.body.appendChild(strip);
+    }
     // the Easter egg: crack it open for the way back to the site's first version (kept as it was, in first/)
     const egg = panel.querySelector('.settings-egg button');
     egg.addEventListener('click', () => {

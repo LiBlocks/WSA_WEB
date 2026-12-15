@@ -1329,6 +1329,8 @@ exact: {
  "Patches & insignia": "徽章與標誌",
  "Mission patches and the agency insignia": "任務徽章與機構標誌",
  "Close": "關閉",
+ "Experimental version": "實驗版本",
+ "Back to the main version": "回到主要版本",
  "Contact lost; burnt up in Jool": "失去聯繫；在 Jool 燒毀",
  "It later tried to reach Laythe, lost contact with Kerbin during the capture burn, and is recorded as having burnt up in Jool.": "之後它嘗試前往 Laythe，在捕獲點火時與 Kerbin 失去聯繫，紀錄顯示它在 Jool 燒毀。",
  "Burnt up in Jool": "在 Jool 燒毀",
