@@ -1,0 +1,46 @@
+/* The shared look of the three chosen proposals (History, Trailer, and the Vehicles top "Behind the craft"):
+   the site's own dark sky, a huge outlined name, and panes of glass. */
+:root { --pr-ink: #eaf0ff; --pr-line: rgba(176, 205, 255, 0.5); --pr-fill: rgba(120, 160, 255, 0.16); --pr-glass: rgba(10, 15, 32, 0.52); --pr-glass-edge: rgba(190, 210, 255, 0.22); }
+.pr-word {
+    margin: 0; font-weight: 800; line-height: 0.84; letter-spacing: -0.045em; text-transform: uppercase; user-select: none;
+    color: var(--pr-fill); -webkit-text-stroke: 1.5px var(--pr-line);
+}
+.pr-word span { display: inline-block; }
+.pr-letter { animation: pr-letter 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes pr-letter { from { opacity: 0; transform: translateY(0.3em) scale(0.92); filter: blur(7px); } to { opacity: 1; transform: none; filter: none; } }
+.pr-pane {
+    border: 1px solid var(--pr-glass-edge); border-radius: 26px; background: rgba(10, 15, 32, 0.82); color: var(--pr-ink);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+:root[data-liquid-glass] .pr-pane { background: var(--pr-glass); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); }
+.pr-chip {
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 28px; padding: 0 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    border: 1px solid var(--pr-glass-edge); background: rgba(255, 255, 255, 0.07); color: var(--pr-ink);
+}
+.pr-chip i { width: 8px; height: 8px; border-radius: 50%; background: #9fb4e6; }
+.pr-chip[data-tone="operational"] i { background: #34d399; box-shadow: 0 0 8px #34d399; }
+.pr-chip[data-tone="planned"] i { background: #9fb4e6; }
+.pr-chip[data-tone="caution"] i, .pr-chip[data-tone="partial"] i { background: #fbbf24; }
+.pr-chip[data-tone="failed"] i, .pr-chip[data-tone="lost"] i { background: #f87171; }
+.pr-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0 1.4rem; border-radius: 999px; text-decoration: none; font: inherit; font-weight: 700; cursor: pointer;
+    color: #06101f; background: linear-gradient(180deg, #ffffff, #b9ceff); border: 0; box-shadow: 0 8px 28px rgba(110, 150, 255, 0.4);
+}
+.pr-btn.ghost { color: var(--pr-ink); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--pr-glass-edge); box-shadow: none; }
+.pr-btn:focus-visible, .pr-ico:focus-visible { outline: 2px solid #9fc2ff; outline-offset: 3px; }
+.pr-ico {
+    width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--pr-ink);
+    border: 1px solid var(--pr-glass-edge); background: rgba(12, 18, 36, 0.55); font: inherit;
+}
+.pr-ico svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pr-ico:hover { background: rgba(60, 90, 170, 0.45); }
+@media (prefers-reduced-motion: reduce) { .pr-letter { animation: none; } }
+
+/* these pages are always dark, like the top of Vehicles & Programs, so the bar over them is dark in both themes */
+.pr-history > header, .pr-trailer > header {
+    --text-primary: #eaf0ff; --text-secondary: #cdd8f2; --border: rgba(190, 210, 255, 0.2); --bg-primary: rgba(8, 12, 26, 0.7); --bg-secondary: rgba(255, 255, 255, 0.08);
+    background: rgba(8, 12, 26, 0.62); color: #eaf0ff;
+}
+.pr-history > header, .pr-trailer > header, .pr-history > header .navbar, .pr-trailer > header .navbar { background: rgba(8, 12, 26, 0.62) !important; background-image: none !important; }
+.pr-history > header .nav-menu a, .pr-trailer > header .nav-menu a, .pr-history > header .logo, .pr-trailer > header .logo { color: #dbe6ff; }
+.pr-history > header .icon-button, .pr-trailer > header .icon-button { color: #eaf0ff; background: rgba(255, 255, 255, 0.1); border-color: rgba(190, 210, 255, 0.25); }
