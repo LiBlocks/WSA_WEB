@@ -57,7 +57,7 @@ export const NOTES = {
     duna: 'The red planet, and the farthest world WSA has landed on.',
     ike: 'Duna\'s moon, close enough to fill its sky.',
     dres: 'A small dwarf planet between Duna and Jool. No WSA mission has gone here yet.',
-    jool: 'The green gas giant, with five moons. A WSA relay probe meant for Duna reached it by accident and was last known in Jool orbit.',
+    jool: 'The green gas giant, with five moons. A WSA relay probe meant for Duna reached it by accident and is recorded as burnt up there.',
     laythe: 'Jool\'s ocean moon, with an atmosphere of its own. WSA\'s stray relay probe lost contact trying to reach it.',
     vall: 'An icy moon of Jool. An accidental gravity assist sent WSA\'s relay probe past it.',
     tylo: 'Jool\'s largest moon: no atmosphere, and four-fifths of Kerbin\'s gravity.',

@@ -399,7 +399,7 @@ window.WSA = {
             program: 'Odysseus',
             role: 'Lander development program',
             status: 'on-hold',
-            summary: 'Odysseus is WSA\'s own program to build a better lander, launched on Aegis. Its crewed spacecraft made WSA\'s fourth Duna attempt. The program has been largely set aside as WSA\'s focus shifted to AutoLand.',
+            summary: 'Odysseus is WSA\'s own program to build a better lander, launched on Aegis. Its crewed spacecraft made WSA\'s third Duna attempt. The program has been largely set aside as WSA\'s focus shifted to AutoLand.',
             aliases: ['Odysseus', 'OYR-1P', 'OYR-1P2', 'OYR'],
             specs: [['Launch vehicle', 'Aegis-1.1 Super Heavy'], ['Crew', '3']],
             page: 'missions-archive.html#odysseus',
@@ -414,7 +414,7 @@ window.WSA = {
             program: 'DAWN',
             role: 'Duna science and exploration rover',
             status: 'flown',
-            summary: 'DAWN-1, the Duna Autonomous Wheeled Navigator, is an uncrewed rover for science and exploration on Duna, which earlier missions could do little of. It was WSA\'s first completely successful Duna mission. In the current save it is on the surface.',
+            summary: 'DAWN-1, the Duna Autonomous Wheeled Navigator, is an uncrewed rover for science and exploration on Duna, which earlier missions could do little of. It was WSA\'s first completely successful Duna mission. In the current save it is on the surface. It still works. It was also WSA\'s first rover on another world and its first fully successful interplanetary mission.',
             aliases: ['DAWN', 'Duna Autonomous Wheeled Navigator'],
             specs: [
                 ['Destination', 'Duna'],
@@ -422,8 +422,7 @@ window.WSA = {
                 ['Equipment', 'Four wheels, cameras, a robotic arm scanner, science sensors, a relay antenna, solar panels and RTGs']
             ],
             page: 'missions-archive.html#dawn-1',
-            evidence: ['Current save: vessel "DAWN-1" (rover, 60 parts) LANDED on Duna', 'Craft files "DAWN-1 Rover" and "DAWN-1 Launch", described "Duna Autonomus Wheeled Navigator"'],
-            verify: ['What was DAWN-1 sent to do, and is it working? (A save is named "dawn stuck".) Is it WSA\'s first rover on another world?']
+            evidence: ['Current save: vessel "DAWN-1" (rover, 60 parts) LANDED on Duna', 'Craft files "DAWN-1 Rover" and "DAWN-1 Launch", described "Duna Autonomus Wheeled Navigator"', 'Operator, 16 December 2026: DAWN-1 still works; first rover on another world; first fully successful interplanetary mission (Project Kepler lost its crew, so it was not fully successful)']
         },
         {
             id: 'project-kepler',
@@ -679,7 +678,7 @@ window.WSA = {
         },
         {
             id: 'odysseus', stage: 'exploration', program: 'Odysseus', status: 'flown',
-            title: 'Odysseus: Fourth Duna Attempt',
+            title: 'Odysseus: Third Duna Attempt',
             description: 'Odysseus reached Duna and entered orbit. With too little fuel for a safe landing, it deliberately did not land and returned to Kerbin.',
             lesson: 'Turning back with the crew safe was the right call: getting there and home again is a result.',
             href: 'missions-archive.html#odysseus', linkLabel: 'Mission record', vehicle: 'odysseus'
@@ -699,7 +698,7 @@ window.WSA = {
         {
             id: 'dawn-1', stage: 'exploration', program: 'DAWN', status: 'completed',
             title: 'DAWN-1: A Rover on Duna',
-            description: 'WSA\'s first completely successful Duna mission. An Aegis Mk1.7 launched the uncrewed Duna Autonomous Wheeled Navigator, a rover for science and exploration, which flew straight into Duna\'s atmosphere and landed. In the current save it is on the surface.',
+            description: 'WSA\'s first completely successful Duna mission. An Aegis Mk1.7 launched the uncrewed Duna Autonomous Wheeled Navigator, a rover for science and exploration, which flew straight into Duna\'s atmosphere and landed. In the current save it is on the surface. It still works. It was also WSA\'s first rover on another world and its first fully successful interplanetary mission.',
             href: 'missions-archive.html#dawn-1', linkLabel: 'Mission record', vehicle: 'dawn-1'
         },
         {
@@ -1001,7 +1000,7 @@ window.WSA = {
             objective: 'Land on Duna.',
             destination: 'Duna',
             vehicles: ['fammok-2'],
-            relatedMissions: ['fammok-2-minmus-mun', 'fammok-3', 'duna-crash', 'odysseus'],
+            relatedMissions: ['fammok-2-minmus-mun', 'fammok-3', 'odysseus'],
             crew: 3,
             status: 'stranded',
             outcome: 'First WSA Duna landing; stranded in Duna orbit',
@@ -1036,7 +1035,7 @@ window.WSA = {
             destination: 'Duna',
             launchVehicle: 'Aegis-1 Super Heavy',
             vehicles: ['fammok-3', 'aegis-1-super-heavy'],
-            relatedMissions: ['fammok-2', 'duna-crash', 'odysseus'],
+            relatedMissions: ['fammok-2', 'odysseus'],
             crew: 2,
             status: 'stranded',
             outcome: 'Stranded in solar orbit, short of Duna',
@@ -1057,47 +1056,27 @@ window.WSA = {
             evidence: ['See the fammok-3 vehicle record']
         },
         {
-            id: 'duna-crash',
-            name: 'Duna attempt (crashed into Duna)',
-            aliases: ['Duna attempt', 'crash', 'Duna crash'],
-            program: 'Not recorded',
-            destination: 'Duna',
-            craft: ['Craft (name not recorded)'],
-            relatedMissions: ['fammok-2', 'fammok-3', 'odysseus'],
-            status: 'lost',
-            outcome: 'Crashed into Duna; two crew lost',
-            summary: 'One of WSA\'s attempts to reach Duna, probably an early Odysseus flight. Aerobraking on entry was not as effective as expected, the parachute tore apart, and two kerbals died. Their names are not recorded.',
-            locations: ['kerbin', 'duna', 'solar'],
-            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'duna/near' }, { to: 'duna/surface' }] },
-            events: [
-                { at: 3, title: 'Crashed into Duna', basis: 'operator', source: 'operator',
-                  text: 'Aerobraking on the way in was weaker than expected. The parachute tore apart, and the craft crashed, killing two kerbals.' }
-            ],
-            replayNote: 'The flight paths are modelled; only the crash at Duna is recorded.',
-            links: []
-        },
-        {
             id: 'odysseus',
             name: 'Odysseus',
-            aliases: ['Duna', 'fourth Duna attempt', 'OYR-1P', 'OYR'],
+            aliases: ['Duna', 'third Duna attempt', 'OYR-1P', 'OYR'],
             program: 'Odysseus',
             objective: 'Reach Duna, and land if it was safe to.',
             destination: 'Duna',
             launchVehicle: 'Aegis-1.1 Super Heavy',
             vehicles: ['odysseus', 'aegis-1-super-heavy'],
-            relatedMissions: ['fammok-2', 'fammok-3', 'duna-crash'],
+            relatedMissions: ['fammok-2', 'fammok-3'],
             crew: 3,
             status: 'flown',
             outcome: 'Reached Duna orbit, did not land, returned to Kerbin',
-            summary: 'The fourth attempt to reach Duna, flown by WSA\'s Odysseus lander program. Odysseus entered orbit around Duna, but with too little fuel for a safe landing it deliberately did not try to land, and returned to Kerbin instead.',
+            summary: 'The third attempt to reach Duna, flown by WSA\'s Odysseus lander program. Odysseus entered orbit around Duna, but with too little fuel for a safe landing it deliberately did not try to land, and returned to Kerbin instead.',
             locations: ['kerbin', 'duna', 'solar'],
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'duna/low' }, { to: 'kerbin/near' }] },
             planned: [{ from: 2, legs: [{ to: 'duna/surface' }], label: 'Intended landing (not attempted)' }],
             events: [
                 { at: 0, title: 'Launch on Aegis-1.1 Super Heavy', basis: 'save', source: 'save',
                   text: 'Odysseus (OYR-1P) lifted off on an Aegis-1.1 Super Heavy with three crew.' },
-                { at: 0, title: 'Fourth attempt to reach Duna', basis: 'operator', source: 'operator',
-                  text: 'Odysseus followed FAMMOK-2, the FAMMOK-3 rescue mission and a craft that crashed into Duna.' },
+                { at: 0, title: 'Third attempt to reach Duna', basis: 'operator', source: 'operator',
+                  text: 'Odysseus followed FAMMOK-2 and the FAMMOK-3 rescue mission.' },
                 { at: 2, title: 'In orbit around Duna', basis: 'save', source: 'save',
                   text: 'Odysseus entered an orbit of about 95 × 108 km round Duna.' },
                 { at: 2, kind: 'decision', title: 'Landing not attempted', basis: 'operator', source: 'operator',
@@ -1120,10 +1099,10 @@ window.WSA = {
             destination: 'Duna (intended); Jool system',
             craft: ['Relay Probe wdy'],
             status: 'lost',
-            outcome: 'Contact lost; last known in Jool orbit',
-            summary: 'A relay probe, Relay Probe wdy, meant for Duna orbit. An accidental gravity assist sent it to Vall instead. It later tried to reach Laythe, lost contact with Kerbin during the capture burn, and was last known to be in Jool orbit.',
+            outcome: 'Contact lost; burnt up in Jool',
+            summary: 'A relay probe, Relay Probe wdy, meant for Duna orbit. An accidental gravity assist sent it to Vall instead. It later tried to reach Laythe, lost contact with Kerbin during the capture burn, and is recorded as having burnt up in Jool.',
             locations: ['kerbin', 'duna', 'solar', 'jool', 'vall', 'laythe'],
-            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'vall/near' }, { to: 'laythe/near' }, { to: 'jool/1.85' }], endOrbit: true },
+            route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'vall/near' }, { to: 'laythe/near' }, { to: 'jool/air' }] },
             planned: [
                 { from: 1, legs: [{ to: 'duna/low' }], label: 'Intended: Duna orbit' },
                 { from: 3, legs: [{ to: 'laythe/low' }], label: 'Intended: Laythe orbit' }
@@ -1139,13 +1118,13 @@ window.WSA = {
                   text: 'It later attempted a transfer toward Laythe.' },
                 { at: 3, title: 'Contact lost in the capture burn', basis: 'operator', source: 'operator',
                   text: 'During the deceleration burn meant to capture it into Laythe orbit, contact with Kerbin was lost.' },
-                { at: 4, title: 'Last known state: Jool orbit', basis: 'operator', source: 'operator',
-                  text: 'Its last known state is an orbit around Jool, not Laythe. It did not enter Laythe orbit. Its present orbit and condition are not recorded.' }
+                { at: 4, title: 'Burnt up in Jool', basis: 'operator', source: 'operator',
+                  text: 'It is recorded as having burnt up in Jool. It did not enter Laythe orbit. How it was lost is not recorded.' }
             ],
-            replayNote: 'Only the climb to Kerbin orbit is modelled. The legs after it are schematic, because the gravity assist is not recorded. The final Jool orbit is drawn for illustration only.',
-            notes: ['Flown in an earlier save that used a different set of mods. It is WSA\'s only craft in the Jool system.'],
+            replayNote: 'Only the climb to Kerbin orbit is modelled. The legs after it are schematic, because the gravity assist is not recorded. The final dive into Jool is drawn for illustration only.',
+            notes: ['Flown in an earlier save that used a different set of mods. It is WSA\'s only craft to have reached the Jool system.'],
             links: [],
-            evidence: ['A probe called "Relay Probe wdy" orbits and then leaves a body the save calls Vall in the earlier [NEW]MODDEDWSASANDBOX save, within days of launch. That save used a different planet setup, so it cannot be matched to this story with confidence. Is that the satellite, and what is its name?']
+            evidence: ['Operator, 16 December 2026: the probe was probably lost while experimenting with KSRSS; record it as burnt up in Jool', 'A probe called "Relay Probe wdy" orbits and then leaves a body the save calls Vall in the earlier [NEW]MODDEDWSASANDBOX save, within days of launch. That save used a different planet setup, so it cannot be matched to this story with confidence. Is that the satellite, and what is its name?']
         },
         {
             id: 'minmus-firework',
@@ -1185,7 +1164,7 @@ window.WSA = {
             vehicles: ['dawn-1', 'aegis'],
             status: 'completed',
             outcome: 'Landed on Duna',
-            summary: 'WSA\'s first completely successful Duna mission. An Aegis Mk1.7 launched the uncrewed Duna Autonomous Wheeled Navigator, a rover for science and exploration, which flew straight into Duna\'s atmosphere and landed. In the current save it is on the surface.',
+            summary: 'WSA\'s first completely successful Duna mission. An Aegis Mk1.7 launched the uncrewed Duna Autonomous Wheeled Navigator, a rover for science and exploration, which flew straight into Duna\'s atmosphere and landed. In the current save it is on the surface. It still works. It was also WSA\'s first rover on another world and its first fully successful interplanetary mission.',
             locations: ['kerbin', 'solar', 'duna'],
             route: { start: 'kerbin/surface', legs: [{ to: 'kerbin/low' }, { to: 'duna/surface' }] },
             events: [
@@ -1196,7 +1175,7 @@ window.WSA = {
                   text: 'The spacecraft left Kerbin and flew round Kerbol towards Duna.' },
                 { at: 2, title: 'Straight into the atmosphere', basis: 'operator', source: 'operator', text: 'The entry speed was low enough to aerobrake on a path leading straight into Duna, without skipping through the atmosphere first.' },
                 { at: 2, title: 'On the surface of Duna', basis: 'save', source: 'save',
-                  text: 'DAWN-1 landed on Duna. It is there in the current save.' }
+                  text: 'DAWN-1 landed on Duna. It is there in the current save. It still works.' }
             ],
             replayNote: 'Milestones come from the saves; the paths between them are modelled on orbital mechanics.',
             evidence: ['Saves "dawn trans angle" (Kerbin orbit 109 × 109 km), "dawn first trans burn", "dawn crash test" (solar orbit), "dawn stuck", current persistent (landed on Duna)']
