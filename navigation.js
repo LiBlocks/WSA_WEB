@@ -105,7 +105,7 @@ function buildSettings() {
                 <button type="button" data-design="v1" aria-pressed="false">Version 1.0</button>
             </div>
         </div>
-        <div class="settings-egg" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px">
+        <div class="settings-egg" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px">
             <a class="settings-lab" href="#" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid currentColor; border-radius: 99px; color: inherit; opacity: 0.7; font-size: 0.8rem; text-decoration: none"></a>
             <button type="button" aria-label="A hidden egg" aria-expanded="false"
                 style="border: 0; background: none; cursor: pointer; font-size: 1.15rem; line-height: 1; padding: 8px; opacity: 0.55">🥚</button>
@@ -121,6 +121,12 @@ function buildSettings() {
         strip.setAttribute('aria-hidden', 'true');
         strip.style.cssText = 'position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 99999; pointer-events: none; background: linear-gradient(90deg, #ff9a3c, #ff5fa2, #7b8cff)';
         document.body.appendChild(strip);
+        // the design proposals and, here, the newer pages stand in for the ones they would replace
+        const designs = document.createElement('a');
+        designs.className = 'settings-lab'; designs.style.cssText = lab.style.cssText; designs.href = 'designs.html'; designs.textContent = 'Design proposals';
+        lab.after(designs);
+        const NEWER = { 'missions-archive.html': 'mockups/lab/missions.html', 'vehicles-programs.html': 'mockups/lab/hangar.html' };
+        document.querySelectorAll('.nav-menu a').forEach(a => { const to = NEWER[a.getAttribute('href')]; if (to) a.setAttribute('href', to); });
     }
     // the Easter egg: crack it open for the way back to the site's first version (kept as it was, in first/)
     const egg = panel.querySelector('.settings-egg button');
@@ -267,6 +273,7 @@ function buildWorlds() {
     bar.innerHTML = WORLDS_ICON;
     bar.addEventListener('click', () => open(bar));
     search.before(bar);
+    if (new URLSearchParams(location.search).has('worlds')) open(bar);
     document.querySelectorAll('[data-worlds]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); open(b); }));
     const foot = document.querySelector('.nav-drawer-foot');
     if (foot) {

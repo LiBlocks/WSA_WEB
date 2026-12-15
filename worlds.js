@@ -32,7 +32,11 @@ const DEF = Object.fromEntries(SYSTEM.map(b => [b.id, b]));
 const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 // the colour a world gives the sky around it
 const tint = id => { const d = DEF[id]; if (id === 'kerbol') return [255, 170, 90]; return d.atmo ? d.atmo.slice(0, 3).map(v => Math.round(v * 255)) : hex(d.c3); };
-const here = () => { const p = location.pathname.split('/').pop() || 'index.html', q = p.endsWith('.html') ? p : p + '.html'; return Math.max(0, STOPS.findIndex(s => s.page === q)); };
+// on the experimental copy the newer pages stand in for the ones they would replace
+const NEWER = location.hostname.startsWith('experimental.') ? { 'missions-archive.html': 'mockups/lab/missions.html', 'vehicles-programs.html': 'mockups/lab/hangar.html' } : {};
+const addressOf = s => NEWER[s.page] || s.page;
+const here = () => { const p = location.pathname.split('/').pop() || 'index.html', q = p.endsWith('.html') ? p : p + '.html', at = location.pathname.endsWith('/lab/' + q) ? q : null;
+    return Math.max(0, STOPS.findIndex(s => s.page === q || (at && NEWER[s.page]?.endsWith('/' + at)))); };
 
 let root = null, api = null, opener = null;
 
@@ -157,7 +161,7 @@ function start(dlg) {
         const s = STOPS[i], d = DEF[s.world];
         $('.wl-kicker').replaceChildren(el('span', '', null, d.name), ' · ', el('span', '', null, d.kind));
         $('.wl-line').textContent = s.line;
-        const go = $('.wl-go'); go.href = s.page; go.replaceChildren(el('span', '', null, 'Go to'), ' ', el('span', '', null, s.name));
+        const go = $('.wl-go'); go.href = addressOf(s); go.replaceChildren(el('span', '', null, 'Go to'), ' ', el('span', '', null, s.name));
         $('.wl-count').textContent = (i + 1) + ' / ' + STOPS.length;
         chips.forEach((c, k) => { if (k === i) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
         const c = chips[i]; $('.wl-dock').scrollTo({ left: c.offsetLeft - $('.wl-dock').clientWidth / 2 + c.offsetWidth / 2, behavior: first || reduced.matches ? 'instant' : 'smooth' });
@@ -226,12 +230,12 @@ function start(dlg) {
 
     // ---- going: dive into the world, then the page
     function go() {
-        const s = STOPS[goal], target = new URL(s.page, document.baseURI).href;
+        const s = STOPS[goal], target = new URL(addressOf(s), document.baseURI).href;
         if (new URL(location.href).pathname === new URL(target).pathname && !location.search) return api.close();
-        if (reduced.matches || flat) return void (location.href = s.page);
+        if (reduced.matches || flat) return void (location.href = addressOf(s));
         flight = { t: 0 }; dlg.classList.add('wl-going'); kick();
     }
-    function arrive() { location.href = STOPS[goal].page; }
+    function arrive() { location.href = addressOf(STOPS[goal]); }
     $('.wl-go').addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); go(); });
 
     // ---- moving: drag, swipe, wheel, keys, buttons

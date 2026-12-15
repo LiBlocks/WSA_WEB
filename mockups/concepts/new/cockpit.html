@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../../../">
+<title>Concept: Cockpit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#e6ecff;font-family:'Outfit','Segoe UI',system-ui,sans-serif;background:radial-gradient(90% 80% at 50% 0,#222a3d,#0b0e16 70%);padding:22px}
+.panel{max-width:1280px;margin:0 auto;border-radius:30px;padding:26px;background:linear-gradient(180deg,#2a3145,#151a28);border:2px solid #3c4560;box-shadow:inset 0 2px 0 #ffffff22,0 40px 100px #000a}
+.row{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;gap:22px}
+.well{border-radius:20px;background:#0a0d15;border:2px solid #232b40;box-shadow:inset 0 6px 24px #000c;padding:18px;position:relative}
+h3{margin:0 0 12px;font-size:12px;letter-spacing:.2em;color:#8ea0cf}
+.sw{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #1e2539}.sw:first-of-type{border-top:0}
+.tog{width:56px;height:30px;border-radius:15px;background:#1a2030;border:2px solid #394460;position:relative;flex:none}.tog::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:linear-gradient(#d9deea,#8b93a8);transition:.3s}
+.on .tog{background:#143a2a;border-color:#2fd38a}.on .tog::after{left:28px;background:linear-gradient(#eafff4,#4fe3a0)}
+.sw b{font-size:17px}.sw small{display:block;color:#8392bb}
+.led{margin-left:auto;width:12px;height:12px;border-radius:50%;background:#2a3350}.on .led{background:#3dffa8;box-shadow:0 0 12px #3dffa8}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g{aspect-ratio:1;border-radius:50%;background:conic-gradient(from 225deg,#2fd38a 0 100deg,#ffbd44 100deg 200deg,#ff5f57 200deg 270deg,#0000 270deg);display:grid;place-items:center;position:relative}
+.g::before{content:'';position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,#10141f,#070a11)}
+.g span{position:relative;text-align:center;font-size:12px;color:#8ea0cf}.g b{display:block;font-size:30px;color:#fff;letter-spacing:-.03em}
+.g i{position:absolute;left:50%;top:50%;width:3px;height:36%;background:#fff;transform-origin:bottom;transform:translate(-50%,-100%) rotate(var(--r));border-radius:2px}
+.screen{border-radius:14px;background:#02130d;color:#6cffc0;font-family:ui-monospace,monospace;font-size:14px;padding:14px;line-height:1.6;border:1px solid #1c5a40;min-height:150px}
+.big{display:flex;gap:12px;margin-top:18px}.btn{flex:1;text-align:center;padding:16px;border-radius:14px;font-weight:700;border:2px solid #394460;background:linear-gradient(#2e3650,#1b2134)}.btn.go{background:linear-gradient(#35d98f,#1c9e66);color:#04140d;border-color:#7dffc4}
+.note{max-width:1280px;margin:12px auto 0;font-size:12px;color:#7f8db0}
+@media(max-width:860px){.row{grid-template-columns:1fr}}
+</style></head><body><div class="panel">
+<div class="row">
+ <div class="well"><h3>NAVIGATION</h3>
+  <div class="sw on"><div class="tog"></div><div><b>Missions</b><small>Archive and map</small></div><div class="led"></div></div>
+  <div class="sw"><div class="tog"></div><div><b>Vehicles</b><small>Hangar, in 3D</small></div><div class="led"></div></div>
+  <div class="sw"><div class="tog"></div><div><b>Tools</b><small>Flight dynamics</small></div><div class="led"></div></div>
+  <div class="sw"><div class="tog"></div><div><b>Games</b><small>Fly the craft</small></div><div class="led"></div></div></div>
+ <div class="well"><h3>STATUS</h3><div class="gauges">
+  <div class="g" style="--r:-40deg"><i></i><span><b>200</b>KGOSS-1 km</span></div>
+  <div class="g" style="--r:30deg"><i></i><span><b>561</b>Astra-1 km</span></div></div>
+  <div class="screen" style="margin-top:16px">&gt; KGOSS-1 ........ orbiting, 38 crew<br>&gt; ASTRA-1 ........ telescope, 561 km<br>&gt; DAWN-1 ......... rover on Duna<br>&gt; SKYHOOK-1 ...... in development<span style="animation:b 1s steps(2) infinite"> _</span></div></div>
+ <div class="well"><h3>LAST FLIGHT</h3><img src="images/gallery/missions/minmus-firework-landing-burn.jpg" alt="" style="width:100%;border-radius:12px;display:block"><p style="color:#b8c4e4;margin:.8em 0 0">Minmus Firework: a crewed landing and eight fireworks.</p>
+  <div class="big"><div class="btn">ARCHIVE</div><div class="btn go">OPEN MAP</div></div></div>
+</div></div><div class="note">Concept: the menu is a row of switches, the numbers are gauges. Numbers are from the site; layout is an example.</div>
+<style>@keyframes b{50%{opacity:0}}</style></body></html>

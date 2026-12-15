@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../../../">
+<title>Concept: Station cutaway</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(80% 70% at 50% 40%,#16254d,#05070f 75%);color:#eaf0ff;font-family:'Outfit','Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+.wrap{position:relative;max-width:1300px;margin:0 auto;height:100vh;min-height:680px}
+h1{position:absolute;left:4vw;top:6vh;margin:0;font-size:clamp(34px,5vw,72px);line-height:.92;letter-spacing:-.04em}
+h1 small{display:block;font-size:16px;letter-spacing:0;color:#8fa6ff;font-weight:500;margin-bottom:10px}
+.station{position:absolute;left:50%;top:54%;width:min(62vw,780px);transform:translate(-50%,-50%);filter:drop-shadow(0 0 60px #4a7bff55)}
+.pin{position:absolute;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.pin .dot{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #ffffff30,0 0 24px #7ba0ff;flex:none}
+.pin .card{background:#0c1430d9;border:1px solid #ffffff2a;border-radius:16px;padding:10px 14px;backdrop-filter:blur(8px)}
+.pin b{display:block;font-size:17px}.pin small{color:#a9b8de;font-size:13px}
+.pin.r{flex-direction:row-reverse;text-align:right}
+.line{position:absolute;height:1px;background:linear-gradient(90deg,#fff9,#fff0)}
+.hint{position:absolute;left:4vw;bottom:5vh;color:#a9b8de;font-size:14px;max-width:34ch}
+.note{position:absolute;right:14px;bottom:8px;font-size:11px;color:#7f8db0}
+@media(max-width:860px){.station{width:92vw;top:46%}.pin .card{padding:6px 10px}.pin b{font-size:14px}.pin small{display:none}h1{top:3vh}}
+</style></head><body><div class="wrap">
+<h1><small>Pick a module</small>Walk through<br>KGOSS-1</h1>
+<img class="station" src="mockups/redesign/assets/kgoss.png" alt="">
+<a class="pin" style="left:6%;top:34%"><span class="dot"></span><span class="card"><b>The core</b><small>About WSA</small></span></a>
+<a class="pin r" style="right:6%;top:30%"><span class="dot"></span><span class="card"><b>Centrifuge</b><small>Goals &amp; achievements</small></span></a>
+<a class="pin" style="left:4%;top:64%"><span class="dot"></span><span class="card"><b>Fuel module</b><small>Missions archive</small></span></a>
+<a class="pin r" style="right:5%;top:62%"><span class="dot"></span><span class="card"><b>Docking ports</b><small>Games and simulators</small></span></a>
+<a class="pin" style="left:40%;top:86%"><span class="dot"></span><span class="card"><b>Haven capsule</b><small>Contact and support</small></span></a>
+<div class="hint">Every page is a module of the station. Hover a module to light it; click to go inside.</div>
+<div class="note">Concept: modules named from KGOSS-1's real parts; which page goes where is an example.</div></div></body></html>

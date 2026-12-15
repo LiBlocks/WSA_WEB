@@ -1306,6 +1306,7 @@ exact: {
  "Patches & insignia": "徽章與標誌",
  "Mission patches and the agency insignia": "任務徽章與機構標誌",
  "Close": "關閉",
+ "Design proposals": "設計提案",
  "Experimental version": "實驗版本",
  "Back to the main version": "回到主要版本",
  "WSA's third Duna attempt entered orbit around the planet, chose not to land with too little fuel, and returned to Kerbin.": "WSA 第三次挑戰 Duna 的任務進入了行星軌道，因燃料過少而決定不著陸，並返回 Kerbin。",

@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../../../">
+<title>Concept: Bento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07090f;color:#eef2fb;font-family:'Outfit','Segoe UI',system-ui,sans-serif;padding:20px}
+.top{display:flex;align-items:center;gap:14px;max-width:1360px;margin:0 auto 16px}.top b{font-size:20px;letter-spacing:.02em}.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{color:#c8d3ee;text-decoration:none;font-size:14px;padding:8px 14px;border-radius:99px;background:#ffffff10}
+.grid{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:14px}
+.t{position:relative;border-radius:26px;overflow:hidden;background:#111729;border:1px solid #ffffff14;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.t h2{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.05}.t p{margin:.4em 0 0;color:#b8c4e4;font-size:14px;max-width:34ch}
+.t .bg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center}.t .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,#070a14ee)}
+.num{font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:.9}.lab{color:#9fb0d8;font-size:13px}
+.a{grid-column:span 3;grid-row:span 3}.b{grid-column:span 3;grid-row:span 2}.c{grid-column:span 2;grid-row:span 1}.d{grid-column:span 1;grid-row:span 1}.e{grid-column:span 2;grid-row:span 2}.f{grid-column:span 2;grid-row:span 1}.g{grid-column:span 2;grid-row:span 1}.h{grid-column:span 4;grid-row:span 1}
+.t.hot{background:linear-gradient(135deg,#3454ff,#8a5bff)}.t.hot p,.t.hot .lab{color:#e3e8ff}.t.warm{background:linear-gradient(135deg,#ff8a3c,#ff4f7a)}.t.warm p,.t.warm .lab{color:#fff3ec}
+.orb{position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--a),var(--b) 55%,var(--c));box-shadow:inset -14px -16px 30px #0008}
+.craft{position:absolute;right:6%;top:6%;height:88%;filter:drop-shadow(0 14px 30px #0008)}
+.arrow{position:absolute;right:18px;top:18px;width:34px;height:34px;border-radius:50%;background:#ffffff1e;display:grid;place-items:center;font-size:16px}
+.note{max-width:1360px;margin:14px auto 0;font-size:12px;color:#7f8db0}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:130px}.a,.b,.h,.e{grid-column:span 2}.a{grid-row:span 3}.c,.f,.g{grid-column:span 2}.d{grid-column:span 1}.num{font-size:48px}}
+</style></head><body>
+<div class="top"><img src="images/wsa-logo.png" alt="" width="40" height="40"><b>Woody Space Agency</b><nav><a>Missions</a><a>Vehicles</a><a>Tools</a><a>Games</a><a>About</a></nav></div>
+<div class="grid">
+ <a class="t a"><div class="bg" style="background-image:url(mockups/redesign/assets/u-hero.jpg)"></div><span class="arrow">↗</span><h2 style="font-size:44px">Reusable spacecraft,<br>autonomous flight</h2><p>WSA builds boosters that land themselves and stations that stay up.</p></a>
+ <a class="t b"><div class="bg" style="background-image:url(images/gallery/missions/autoland-pad-landing.jpg)"></div><span class="arrow">↗</span><h2>A booster on the pad</h2><p>Aegis tests: the first target-pad landing.</p></a>
+ <a class="t c hot"><div class="num">3</div><div class="lab">worlds landed on</div></a>
+ <a class="t d warm"><div class="num">5</div><div class="lab">programs</div></a>
+ <a class="t e"><img class="craft" src="mockups/redesign/assets/kgoss.png" alt="" style="height:auto;width:80%;right:-4%;top:6%"><span class="arrow">↗</span><h2>KGOSS-1</h2><p>The station, 200 km up, with 38 crew aboard.</p></a>
+ <a class="t f"><div class="orb" style="--a:#c79be8;--b:#8a59c2;--c:#4b2b78"></div><h2>Mission map</h2><p>Replay every flight.</p></a>
+ <a class="t g"><div class="orb" style="--a:#d2d3d6;--b:#a9aaae;--c:#5d5f64"></div><h2>Planner</h2><p>Transfer windows.</p></a>
+ <a class="t h"><div class="bg" style="background-image:url(images/gallery/missions/minmus-firework-on-surface.jpg)"></div><span class="arrow">↗</span><h2>Eight fireworks on Minmus</h2><p>One crew, one celebration, one splashdown.</p></a>
+</div><div class="note">Concept: every page is a tile; tiles change size with importance. Pictures and numbers are the site's own.</div></body></html>

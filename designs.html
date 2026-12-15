@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Design proposals · Woody Space Agency (experimental)</title>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: #070a14; color: #eaf0ff; font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; background: #0d1325; border-bottom: 1px solid #ffffff1c; }
+.bar a.home { color: #9fc2ff; text-decoration: none; font-size: 14px; white-space: nowrap; }
+.bar h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+select, button, .open { font: inherit; font-size: 14px; color: #eaf0ff; background: #17203a; border: 1px solid #ffffff30; border-radius: 10px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+select { min-width: 240px; max-width: 100%; }
+button:hover, .open:hover { background: #26335a; }
+button[aria-pressed="true"] { background: #3454ff; border-color: #7b93ff; }
+.sp { flex: 1; }
+.about { padding: 8px 16px; font-size: 14px; color: #b8c4e4; background: #0a0f1e; border-bottom: 1px solid #ffffff14; min-height: 38px; }
+.about b { color: #fff; }
+.stage { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: stretch; background: #04060d; padding: 0; }
+.stage iframe { border: 0; width: 100%; height: 100%; background: #000; transition: width 0.25s; }
+.stage.phone { padding: 14px 0; }
+.stage.phone iframe { width: 390px; max-width: 100%; border-radius: 28px; border: 8px solid #1c2440; box-shadow: 0 30px 80px #000c; }
+@media (max-width: 760px) { select { min-width: 0; flex: 1; } .bar h1 { display: none; } }
+</style>
+</head>
+<body>
+<div class="bar">
+    <a class="home" href="index.html">← Experimental site</a>
+    <h1>Design proposals</h1>
+    <select id="pick" aria-label="Choose a design"></select>
+    <button type="button" id="prev" aria-label="Previous design">‹</button>
+    <button type="button" id="next" aria-label="Next design">›</button>
+    <span class="sp"></span>
+    <button type="button" id="desk" aria-pressed="true">Desktop</button>
+    <button type="button" id="phone" aria-pressed="false">Phone</button>
+    <a class="open" id="open" target="_blank" rel="noopener">Open full size ↗</a>
+</div>
+<div class="about" id="about"></div>
+<div class="stage" id="stage"><iframe id="view" title="Design preview" allow="fullscreen"></iframe></div>
+<script>
+// Everything here is a proposal or work in progress. Add a design by adding a line: [id, title, address, what it is].
+var GROUPS = [
+    ['New (16 December night)', [
+        ['bento', 'Bento tiles', 'mockups/concepts/new/bento.html', 'Every page is a tile in one grid; tiles are bigger when the page matters more. Friendly, modular, works well on phones.'],
+        ['cockpit', 'Cockpit panel', 'mockups/concepts/new/cockpit.html', 'The menu is a row of switches and the numbers are gauges. Playful, very "flight deck"; the price is that it asks more of the reader.'],
+        ['cutaway', 'Station cutaway', 'mockups/concepts/new/station-cutaway.html', 'KGOSS-1 as the menu: each page is a module you click. Uses the real station model.'],
+        ['patches', 'Patch wall', 'mockups/concepts/new/patch-wall.html', 'Bold, sticker-like mission patches in a wall. Loud and cheerful, a clear break from the dark look.'],
+        ['swiss', 'Swiss light', 'mockups/concepts/new/swiss-light.html', 'A light, typographic page with huge numerals and thin rules. Calm and serious; shows the site works without a dark sky.'],
+        ['trailer', 'Trailer', 'mockups/concepts/new/trailer.html', 'The site as a film: full-bleed photos, slow camera push, chapters instead of pages.']
+    ]],
+    ['Earlier ideas (15 December)', [
+        ['behind', 'Behind the craft (now on the main site)', 'mockups/concepts/behind-the-craft.html', 'Your pick for the top of Vehicles & Programs. Built and live.'],
+        ['mc', 'Mission control', 'mockups/concepts/more/mission-control.html', 'A console with craft on orbit and a mission log.'],
+        ['history', 'History you scroll through', 'mockups/concepts/more/history-scroll.html', 'One long line down the page, a chapter for each stage.'],
+        ['desk', 'The site as a desktop', 'mockups/concepts/more/desktop-os.html', 'Glass windows for Missions, Vehicles and the map, with a dock of worlds.'],
+        ['centre', 'The craft at the centre', 'mockups/concepts/more/craft-centre.html', 'One huge craft with callouts and big numbers.'],
+        ['time', 'A time machine', 'mockups/concepts/time-machine.html', 'Scroll through WSA\'s history as one journey.'],
+        ['specimens', 'Glass specimens', 'mockups/concepts/specimens.html', 'Craft as glass specimen blocks.'],
+        ['flags', 'Flag planets', 'mockups/concepts/flag-planets.html', 'Small worlds with a flag for each landing.']
+    ]],
+    ['Whole-site redesigns (14 December)', [
+        ['redesign', 'Eight directions, A to H', 'mockups/redesign/index.html', 'Orbit, Flight Manual, Expedition, Mission Control, Logbook, Travel Posters, Magazine, Showroom, each with a home page, a mission page and a tools page.']
+    ]],
+    ['Under development (working pages)', [
+        ['missions', 'New Missions page', 'mockups/lab/missions.html', 'The camera flies from the pad to orbit to the Mun, Minmus and Duna as you scroll; launches and dockings play; "Whole system" pulls back to a canvas you can drag across.'],
+        ['hangar', 'New Hangar (Showroom)', 'mockups/lab/hangar.html', 'The Vehicles page as a showroom: a live 3D craft, or a flat blueprint sheet.'],
+        ['worlds', 'Worlds menu', 'index.html?worlds=1', 'The planets as the menu: fly from world to world, each world is a page.']
+    ]],
+    ['The site as it is on this copy', [
+        ['home', 'Home', 'index.html', 'The homepage with the live Kerbol system.'],
+        ['vehicles', 'Vehicles & Programs', 'vehicles-programs.html', 'With the new top and the SkyHook story.'],
+        ['archive', 'Missions & archive (current)', 'missions-archive.html', 'The Missions page before the new journey version.'],
+        ['kgoss', 'KGOSS station', 'kgoss.html', 'The station page with the scroll story.']
+    ]]
+];
+var ALL = [];
+var pick = document.getElementById('pick'), view = document.getElementById('view'), about = document.getElementById('about'), open = document.getElementById('open'), stage = document.getElementById('stage');
+GROUPS.forEach(function (g) {
+    var og = document.createElement('optgroup'); og.label = g[0];
+    g[1].forEach(function (d) { ALL.push(d); var o = document.createElement('option'); o.value = d[0]; o.textContent = d[1]; og.appendChild(o); });
+    pick.appendChild(og);
+});
+function show(id, keep) {
+    var i = Math.max(0, ALL.findIndex(function (d) { return d[0] === id; })), d = ALL[i];
+    pick.value = d[0]; view.src = d[2]; open.href = d[2];
+    about.innerHTML = '<b></b> ' ; about.firstChild.textContent = d[1] + '.'; about.appendChild(document.createTextNode(' ' + d[3]));
+    if (!keep) history.replaceState(null, '', '#' + d[0]);
+    document.title = d[1] + ' · Design proposals';
+}
+function step(n) { var i = ALL.findIndex(function (d) { return d[0] === pick.value; }); show(ALL[(i + n + ALL.length) % ALL.length][0]); }
+pick.addEventListener('change', function () { show(pick.value); });
+document.getElementById('prev').addEventListener('click', function () { step(-1); });
+document.getElementById('next').addEventListener('click', function () { step(1); });
+function device(phone) { stage.classList.toggle('phone', phone); document.getElementById('phone').setAttribute('aria-pressed', phone); document.getElementById('desk').setAttribute('aria-pressed', !phone); try { localStorage.setItem('wsa-design-device', phone ? 'phone' : 'desk'); } catch (e) {} }
+document.getElementById('desk').addEventListener('click', function () { device(false); });
+document.getElementById('phone').addEventListener('click', function () { device(true); });
+document.addEventListener('keydown', function (e) { if (e.target.tagName === 'SELECT') return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+try { device(localStorage.getItem('wsa-design-device') === 'phone'); } catch (e) {}
+show(location.hash.slice(1) || ALL[0][0], true);
+</script>
+</body>
+</html>
