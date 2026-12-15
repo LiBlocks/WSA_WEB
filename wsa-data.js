@@ -102,7 +102,7 @@ window.WSA = {
             evidence: ['Vessel names in the saves: "WSA Minmus Fireworks + Aegis mk1.3", "OYR-1P \"Odysseus\" + Aegis-1.1 SH", "Project Kepler + AegisSH-1", "FAMMOK-3 DRSE AegisSH-1", "KGOSS-1 ISRU + AegisSH-1", "Aegis Mk1.6 Crew-2", "KGOSS1-MD Aegis1.1SH to Aegis1.7SH Recovery" test flights', 'Pad landing: operator\'s confirmation and video (videos/source/padPercisionLanding.mp4, recorded 15 November 2026); the AutoLand script announces "WITH AEGIS RECOVERABLE BOOSTER"', 'Aegis Mk1.7 and its catch hinge: operator; AutoLand repository commit d371aca "added catch hinge"']
         },
         {
-            id: 'skyhook', name: 'SkyHook', designation: 'SKYHOOK',
+            id: 'skyhook', name: 'SkyHook', story: 'skyhook-dev', poster: 'images/skyhook/full.webp', designation: 'SKYHOOK',
             category: 'ground', program: 'Aegis', role: 'Booster catching arms', status: 'in-development',
             summary: 'WSA\'s arms for catching a returning Aegis booster. The SkyHook Prototype is for testing how a catch works, and SkyHook-1, under development, is designed for a soft catch. A catch has not been demonstrated yet.',
             aliases: ['SkyHook-1', 'SkyHook Prototype', 'booster catch', 'catching arms', 'chopsticks'],

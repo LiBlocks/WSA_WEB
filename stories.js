@@ -2,6 +2,7 @@
 // on a page, or call mount() on one (the hangar pop-up does). The captions are ordinary text: without 3D they still read.
 import * as THREE from 'three';
 import { createStage, plume, clamp, smooth, lerp, reduced } from './stage3d.js';
+import { loadGlb } from './load-glb.js';
 
 const UPPER = ['Stage2', 'Stage3', 'Payload', 'Fairing'], SIDES = ['SideBoosterA', 'SideBoosterB'];
 const STACK = ['Core', ...SIDES, ...UPPER];
@@ -35,6 +36,22 @@ const FLIGHTS = {
             { h: 'Upstairs, one more drop', p: 'The second stage falls away and the last one finishes the climb.', v: { away: 0, drop2: 1, b3: 1 }, aim: ['Stage3', 'Fairing'], az: 2.4 },
             { h: 'The fairing opens', p: 'The telescope sees space for the first time, still folded.', v: { fair: 1, b3: 0 }, aim: ['Payload'], az: 2.8 },
             { h: 'Unfold', p: 'Panels, dishes and doors open. Today Astra-1 orbits about 561 × 562 km above Kerbin.', v: { deploy: 1, tug: 1 }, aim: ['Payload'], az: 3.4, zoom: 1.05 },
+        ],
+    },
+};
+// Development stories: one model holds every version (merge_dev.mjs), and parts new since the version before glow.
+// v: which version a caption shows; only: which of its new parts to light (all of them if not said).
+const DEVELOPMENT = {
+    'skyhook-dev': {
+        url: 'models/skyhook-dev.glb.gz', az: 0.7, el: 0.18,
+        credit: "Made from WSA's craft files with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+ and Station Parts Expansion Redux. The booster in the last picture also uses Airplane Plus, FreeIva, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.",
+        beats: [
+            { v: 'prototype', h: 'SkyHook Prototype', p: 'Built to test how a catch works: a booster hovering at catch height, and arms that close. It stands on wheels.' },
+            { v: 'skyhook1', h: 'SkyHook-1, braced', tag: 'In development', p: 'Twelve tank sections, more trusses and 27 struts go on, and the wheels are gone.', only: /Rockomax|truss|strut/i },
+            { v: 'skyhook1', h: 'A soft catch', tag: 'In development', p: 'The arm hinges are a new type. The arms are springy: they bend and let the caught booster slide slowly down toward the ground.', only: /hinge/ },
+            { v: 'skyhook1', h: 'Then, a hard catch', tag: 'Concept', p: 'The final SkyHook-1 design catches the booster and holds it. A catch has not been demonstrated yet.', only: /^$/ },
+            // played on its own clock (about six seconds) rather than by scrolling, so there is time to watch it
+            { v: 'skyhook1', h: 'How a catch would go', tag: 'Concept', p: 'The booster glides in with a slight tilt and its engines pointing at SkyHook, levels out, and the arms close under its catch hinges so it hangs from them. This is an illustration of the idea. A catch has not been demonstrated yet.', only: /^$/, catch: true, az: -1.0, el: 0.45, frame: { mid: [0, 26, 22], size: [36, 56, 52], end: { mid: [0, 24, 10], size: [30, 42, 30] } } },
         ],
     },
 };
@@ -199,6 +216,192 @@ function flight(host, def) {
     return () => { document.removeEventListener('scroll', moved, { capture: true }); removeEventListener('resize', moved); three.dispose(); };
 }
 
+// A picture of how a catch might go, not a record of one: no catch has been flown. The Aegis Mk1.7 booster glides in from
+// the open side of SkyHook-1's arms, engines first and tilted slightly towards the tower, levels out with its catch hinges
+// just above the arms, the arms close beneath the hinges, and the booster settles onto them. Numbers are metres in the
+// model's own frame (tower at x = 0, arms' tops at y = 33.25). Measured: with the booster's middle at y = 25.2 its hinge
+// plates are at y = 34.52, so `at` (where it hangs) is 1.27 lower; `settle` is the last drop onto the arms.
+const CATCH = { seconds: 6, pivotX: 2.8, pivotZ: 2.65, shut: 40.2, at: [0, 23.93, 10], settle: 1.3, tilt: 0.2, from: [0, 32, 40] };
+function catchRig(craft, scene) {
+    const side = { left: [], right: [] };
+    craft.updateWorldMatrix(true, true);
+    const at = new THREE.Vector3(), box = new THREE.Box3();
+    for (const part of craft.children) {
+        const name = part.userData.name || part.name, kind = name.split('|')[0].replace(/_\d+$/, '');
+        if (!name.includes('|') || (kind !== 'restock-truss-3' && kind !== 'strutConnector')) continue;
+        box.setFromObject(part); box.getCenter(at);
+        if (box.min.y > 30.4 && at.z > 3 && Math.abs(at.x) > 2.7) side[at.x < 0 ? 'left' : 'right'].push(part);
+    }
+    const arms = Object.entries(side).map(([which, parts]) => {
+        const sign = which === 'left' ? -1 : 1, pivot = new THREE.Group();
+        craft.add(pivot); pivot.position.copy(craft.worldToLocal(new THREE.Vector3(sign * CATCH.pivotX, 0, CATCH.pivotZ)));
+        craft.updateWorldMatrix(true, true);
+        for (const p of parts) pivot.attach(p);
+        return { pivot, sign };
+    });
+    const holder = new THREE.Group(), rig = { t: 1, index: -1, ready: false, parts: arms[0].pivot.children.length + arms[1].pivot.children.length };
+    holder.visible = false; scene.add(holder);
+
+    let hinges = () => {}, flaps = () => {}, mixer, fire;
+    loadGlb('models/aegis-mk17.glb.gz').then(gltf => {
+        const model = gltf.scene;
+        for (const n of SIDES) model.getObjectByName(n)?.removeFromParent();
+        model.traverse(o => {
+            if (!o.isMesh) return;
+            for (const m of [].concat(o.material)) { m.metalness = Math.min(m.metalness, 0.25); m.roughness = Math.max(m.roughness, 0.45); }
+        });
+        mixer = new THREE.AnimationMixer(model);
+        const clip = name => {
+            const c = THREE.AnimationClip.findByName(gltf.animations, name), a = mixer.clipAction(c);
+            a.play(); a.paused = true;
+            return f => { a.time = Math.min(clamp(f) * c.duration, c.duration - 5e-4); };
+        };
+        hinges = clip('HingesOut'); flaps = clip('FlapsFlip');
+        flaps(1); model.position.y = -12;                         // turns about its middle
+        fire = plume(2.2, 11); fire.position.set(0, 0.4, 0); model.add(fire);
+        holder.add(model); rig.ready = true; rig.set(rig.t);
+    }).catch(() => {});
+
+    // t runs 0..1: glide in and level out (0-0.58), the arms close under the hinges (0.5-0.8), engines off and the booster
+    // settles onto the arms (0.8-0.92), then it hangs there
+    const ramp = (t, a, b) => clamp((t - a) / (b - a));
+    rig.set = t => {
+        rig.t = t;
+        const glide = Math.sin(ramp(t, 0, 0.58) * Math.PI / 2), shut = smooth(ramp(t, 0.5, 0.8)), drop = ramp(t, 0.8, 0.92), [x, y, z] = CATCH.at;
+        holder.position.set(x, lerp(CATCH.from[1], y + CATCH.settle, glide) - CATCH.settle * drop * drop, lerp(CATCH.from[2], z, glide));
+        holder.rotation.x = CATCH.tilt * (1 - smooth(ramp(t, 0.05, 0.58)));
+        for (const a of arms) a.pivot.rotation.y = -a.sign * THREE.MathUtils.degToRad(CATCH.shut) * shut;
+        if (!rig.ready) return;
+        hinges(smooth(ramp(t, 0.02, 0.35)));
+        mixer.update(0);
+        const burn = t < 0.8 ? 1 : 0;
+        fire.visible = burn > 0; fire.scale.y = burn * (0.75 + 0.25 * Math.sin(t * 90));
+    };
+    rig.show = on => {
+        holder.visible = on && rig.ready;
+        if (!on) for (const a of arms) a.pivot.rotation.y = 0;
+    };
+    return rig;
+}
+
+function development(host, def) {
+    const { stage, say, fail } = shell(host);
+    const beats = element('div', 'st-beats', host);
+    let replay = null;
+    for (const b of def.beats) {
+        const card = element('div', 'st-card', element('section', 'st-beat', beats));
+        if (b.tag) element('span', 'st-tag', card, b.tag);
+        element('h3', '', card, b.h); element('p', '', card, b.p);
+        if (b.catch) { replay = element('button', 'st-replay', card, 'Replay'); replay.type = 'button'; }
+    }
+    credit(host, stage, def.credit);
+    let cam, versions, views, rig, at = 0, shown = -1;
+    const full = !!host.closest('dialog');
+
+    function target() {
+        const s = stage.getBoundingClientRect(), mid = s.top + s.height / 2;
+        const c = [...beats.children].map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
+        let i = 0;
+        while (i < c.length - 1 && mid >= c[i + 1]) i++;
+        const t = i + (i === c.length - 1 ? 0 : clamp((mid - c[i]) / (c[i + 1] - c[i])));
+        return reduced.matches ? Math.round(t) : t;
+    }
+
+    function setup({ model, scene, camera }) {
+        cam = camera; versions = {};
+        model.traverse(o => { if (o.userData.version) versions[o.userData.version] = o; });
+        const looks = new Map();                        // one dimmed and one glowing copy of each material
+        const look = m => {
+            if (!looks.has(m)) {
+                const dim = m.clone(), glow = m.clone();
+                dim.color.multiplyScalar(0.32); dim.envMapIntensity = 0.25;
+                glow.emissive.set(0xff9a1f); glow.emissiveIntensity = 0.6;
+                looks.set(m, { plain: m, dim, glow });
+            }
+            return looks.get(m);
+        };
+        const parts = {};
+        for (const [name, root] of Object.entries(versions)) {
+            parts[name] = [];
+            root.traverse(o => { if (o.name.includes('|') || o.userData.name?.includes('|')) parts[name].push(o); });
+        }
+        scene.updateMatrixWorld(true);
+        const last = def.beats.findIndex(b => b.catch);
+        if (last >= 0) { rig = catchRig(versions[def.beats[last].v].children[0], scene); rig.index = last; rig.set(reduced.matches ? 1 : 0); }
+        const centre = new THREE.Box3().setFromObject(versions[def.beats[0].v]).getCenter(new THREE.Vector3());
+        views = def.beats.map((b, i) => {
+            const whole = new THREE.Box3(), news = new THREE.Box3(), moving = [], skins = [];
+            whole.setFromObject(versions[b.v]);
+            for (const part of parts[b.v]) {
+                const kind = (part.userData.name || part.name).split('|')[0];
+                const fresh = !!part.userData.new && (!b.only || b.only.test(kind));
+                part.traverse(o => { if (o.isMesh) skins.push([o, o.userData.look ||= look(o.material), fresh]); });
+                if (!fresh) continue;
+                news.expandByObject(part);
+                // new parts arrive from outside: straight out from the middle of the craft
+                const p = part.getWorldPosition(new THREE.Vector3()), out = new THREE.Vector3(p.x - centre.x, 0, p.z - centre.z);
+                if (out.lengthSq() < 0.5) out.set(0, p.y > centre.y ? 1 : -1, 0);
+                out.normalize();
+                const local = part.parent.worldToLocal(p.clone().add(out)).sub(part.parent.worldToLocal(p.clone()));
+                moving.push({ part, rest: part.position.clone(), local });
+            }
+            // close in on what is new, but keep enough of the craft around it to see where it went
+            const size = whole.getSize(new THREE.Vector3()), mid = whole.getCenter(new THREE.Vector3());
+            if (!news.isEmpty()) {
+                const n = news.getSize(new THREE.Vector3()), c = news.getCenter(new THREE.Vector3());
+                mid.lerp(c, 0.4);
+                size.set(Math.max(n.x, size.x * 0.85), Math.max(n.y * 1.25, size.y * 0.85), Math.max(n.z, size.z * 0.85));
+            }
+            let end = null;
+            if (b.frame) { mid.fromArray(b.frame.mid); size.fromArray(b.frame.size); end = b.frame.end && { mid: new THREE.Vector3().fromArray(b.frame.end.mid), size: new THREE.Vector3().fromArray(b.frame.end.size) }; }
+            return { v: b.v, mid, size, end, moving, skins, lit: !news.isEmpty(), az: b.az ?? def.az + i * 0.32, el: b.el ?? def.el };      // Aegis: never end-on, where the three boosters hide each other
+        });
+        at = target(); shown = -1;
+    }
+
+    // the version of the nearest caption; its new parts fly in during the second half of the turn towards it
+    function pose(t) {
+        const i = Math.round(t), view = views[i], out = Math.min(1, Math.abs(t - i) * 2);
+        for (const [name, root] of Object.entries(versions)) root.visible = name === view.v;
+        for (const other of views) for (const m of other.moving) m.part.position.copy(m.rest);      // two captions can share a version
+        for (const [mesh, skin, fresh] of view.skins) mesh.material = fresh ? skin.glow : view.lit ? skin.dim : skin.plain;
+        for (const m of view.moving) m.part.position.copy(m.rest).addScaledVector(m.local, out * out * 9);
+    }
+
+    const center = new THREE.Vector3(), size = new THREE.Vector3();
+    let playing = false;
+    function frame(dt) {
+        const want = target();
+        at = reduced.matches || Math.abs(want - at) < 0.002 ? want : at + (want - at) * Math.min(1, dt * 7);
+        if (at !== shown) { shown = at; pose(at); }
+        if (rig) {
+            const on = Math.abs(at - rig.index) < 0.3;
+            rig.show(on);
+            if (!on) rig.set(reduced.matches ? 1 : 0);                        // ready to play again from the start
+            else if (rig.t < 1 || reduced.matches) rig.set(reduced.matches ? 1 : Math.min(1, rig.t + dt / CATCH.seconds));
+            playing = on && rig.t < 1;
+        }
+        const i = Math.min(views.length - 2, Math.floor(at)), f = at - i, a = views[i], b = views[i + 1];
+        center.lerpVectors(a.mid, b.mid, f); size.lerpVectors(a.size, b.size, f);
+        const end = rig && views[rig.index].end;
+        if (end) {                                                          // close in as the booster arrives
+            const k = clamp(1 - Math.abs(at - rig.index) * 3) * smooth((rig.t - 0.3) / 0.5);
+            center.lerp(end.mid, k); size.lerp(end.size, k);
+        }
+        const s = three.size(), d = distance(cam, size, s) * (full && s.w > 700 ? 0.96 : 1.02), az = lerp(a.az, b.az, f), el = lerp(a.el, b.el, f);
+        cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d).add(center);
+        cam.lookAt(center); offset(cam, s, full ? 0.09 : undefined);
+        return at !== want || playing;
+    }
+
+    const three = createStage(stage, { url: def.url, setup, frame, say, fail });
+    replay?.addEventListener('click', () => { if (rig) { rig.set(0); three.kick(); } });
+    const moved = () => { if (host.closest('dialog') || !document.body.classList.contains('dialog-open')) three.kick(); };
+    document.addEventListener('scroll', moved, { capture: true, passive: true });
+    addEventListener('resize', moved);
+    return () => { document.removeEventListener('scroll', moved, { capture: true }); removeEventListener('resize', moved); three.dispose(); };
+}
+
 // The station model taken apart into its modules: framing, lighting one of them, and the centrifuge's turn.
 export function stationRig({ gltf, model, scene }) {
     const groups = [0, 1, 2, 3, 4].map(i => model.getObjectByName('Module' + i));
@@ -301,6 +504,6 @@ function station(host) {
 /** Builds the story named on the element (data-story) and returns a function that takes it down again. */
 export function mount(host) {
     const name = host.dataset.story;
-    return name === 'kgoss' ? station(host) : flight(host, FLIGHTS[name]);
+    return name === 'kgoss' ? station(host) : DEVELOPMENT[name] ? development(host, DEVELOPMENT[name]) : flight(host, FLIGHTS[name]);
 }
 for (const host of document.querySelectorAll('[data-story]')) if (!host.closest('dialog')) mount(host);

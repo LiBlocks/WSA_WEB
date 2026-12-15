@@ -401,7 +401,7 @@
             dialog.scrollTop = 0;
             dialog.querySelector('.dialog-close').focus();
             const host = dialog.querySelector('.st');
-            if (host) import('./stories.js?v=2').then(m => { if (host.isConnected && dialog.open && !takeDown) takeDown = m.mount(host); });
+            if (host) import('./stories.js?v=4').then(m => { if (host.isConnected && dialog.open && !takeDown) takeDown = m.mount(host); });
         }
 
         window.WSAHangar = { open };

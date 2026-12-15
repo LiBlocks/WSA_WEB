@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vehicles & Programs | Woody Space Agency</title>
     <script src="page-init.js?v=16"></script>
-    <script src="i18n.js?v=24"></script>
+    <script src="i18n.js?v=26"></script>
     <script src="ui-boot.js?v=2"></script>
     <link rel="stylesheet" href="intro.css?v=12">
     <script src="intro.js?v=14"></script>
@@ -14,7 +14,8 @@
     <link rel="stylesheet" href="assistant.css?v=2">
     <link rel="stylesheet" href="ui2.css?v=1">
     <link rel="stylesheet" href="model-showcase.css?v=3">
-    <link rel="stylesheet" href="stories.css?v=2">
+    <link rel="stylesheet" href="stories.css?v=3">
+    <link rel="stylesheet" href="vehicles-hero.css?v=1">
     <script src="liquid-glass.js?v=27"></script>
     <script type="importmap">
         { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -51,19 +52,30 @@
         </nav>
     </header>
 
-    <section class="page-head">
-        <div class="container">
-            <h1 style="margin-bottom: 0.5rem;">Vehicles & Programs</h1>
-            <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
-                WSA's major vehicle families and aerospace programs.
-            </p>
-            <nav class="hg-jump" aria-label="On this page">
-                <a href="#hangar">Vehicle Hangar</a>
-                <a href="#aegis">Aegis</a>
-                <a href="#lyra">Lyra</a>
-                <a href="#aircraft">Aircraft &amp; spaceplanes</a>
-            </nav>
+    <section class="dp" id="dp" aria-labelledby="dp-title">
+        <div class="dp-word" aria-hidden="true">AEGIS</div>
+        <div class="dp-stage"><img class="dp-poster" src="images/aegis-mk17/full.webp" alt="" width="565" height="703"><p class="dp-status" role="status"></p></div>
+        <div class="container dp-top">
+            <h1 id="dp-title">Vehicles & Programs</h1>
+            <p>WSA's major vehicle families and aerospace programs.</p>
         </div>
+        <div class="dp-pane">
+            <div class="dp-pick" role="group" aria-label="Choose a craft">
+                <button type="button" data-craft="aegis" aria-pressed="true">Aegis</button>
+                <button type="button" data-craft="kgoss-1" aria-pressed="false">KGOSS</button>
+                <button type="button" data-craft="astra-1" aria-pressed="false">Astra</button>
+                <button type="button" data-craft="dawn-1" aria-pressed="false">DAWN</button>
+            </div>
+            <p class="dp-line" aria-live="polite">WSA's reusable booster family. An Aegis booster has now touched down on its landing pad.</p>
+            <button type="button" class="btn btn-primary dp-open" data-open-vehicle="aegis">Fly Aegis in 3D</button>
+        </div>
+        <nav class="hg-jump" aria-label="On this page">
+            <a href="#hangar">Vehicle Hangar</a>
+            <a href="#aegis">Aegis</a>
+            <a href="#lyra">Lyra</a>
+            <a href="#aircraft">Aircraft &amp; spaceplanes</a>
+        </nav>
+        <details class="dp-info"><summary>Model credits</summary><p>Made from WSA's craft file with Kerbal Space Program parts (Squad and Take-Two Interactive), ReStock and ReStock+, Station Parts Expansion Redux, Hullcam VDS, Airplane Plus, FreeIva, kOS and the Kerbal Reusability Expansion by EmbersArc. Unofficial fan content.</p></details>
     </section>
 
     <section id="hangar">
@@ -171,7 +183,7 @@
                 </div>
                 <div class="expandable-content">
                     <ul style="margin-left: 2rem; line-height: 1.9;">
-                        <li><strong>Booster catch (in development):</strong> a mechanical structure to catch and secure returning boosters instead of landing them on legs or recovering them from the sea. After considering a capture ring and cable systems, WSA chose to pursue an original chopstick-style design. Aegis Mk1.7 adds a hinge for the catch, and the arms are called SkyHook. The SkyHook Prototype is for testing how a catch works; SkyHook-1, under development, is designed for a soft catch, with springy arms that let the booster slide slowly down, and its final concept is a hard catch. A catch has not been demonstrated yet. It is separate from AutoLand.</li>
+                        <li><strong>Booster catch (in development):</strong> a mechanical structure to catch and secure returning boosters instead of landing them on legs or recovering them from the sea. After considering a capture ring and cable systems, WSA chose to pursue an original chopstick-style design. Aegis Mk1.7 adds a hinge for the catch, and the arms are called SkyHook. The SkyHook Prototype is for testing how a catch works; SkyHook-1, under development, is designed for a soft catch, with springy arms that let the booster slide slowly down, and its final concept is a hard catch. A catch has not been demonstrated yet. It is separate from AutoLand. <a href="vehicles-programs.html?vehicle=skyhook#hangar" style="color: var(--accent);">See how SkyHook developed</a></li>
                         <li><strong>Aegis flight automation (concept):</strong> automated ascent, staging, boostback burns and custom recovery locations. These would be parts of a wider Aegis automation system; AutoLand's job is the powered descent and landing.</li>
                         <li><strong>Mark II (planned):</strong> recovering side boosters.</li>
                         <li><strong>Mark V (possible):</strong> recovering the main booster.</li>
@@ -300,11 +312,12 @@
         </div>
     </footer>
 
-    <script src="wsa-data.js?v=28"></script>
+    <script src="wsa-data.js?v=29"></script>
     <script src="navigation.js?v=22"></script>
     <script src="assistant.js?v=2"></script>
-    <script src="features.js?v=12"></script>
+    <script src="features.js?v=14"></script>
     <script src="decorations.js?v=3"></script>
     <script type="module" src="model-showcase.js?v=9"></script>
+    <script type="module" src="vehicles-hero.js?v=1"></script>
 </body>
 </html>

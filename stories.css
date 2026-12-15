@@ -110,6 +110,12 @@
 .kg-read > .container { padding: clamp(1.1rem, 3vw, 2rem); border-radius: 18px; background: var(--bg-primary); border: 1px solid var(--border); }
 .kg-beats { padding: 0; pointer-events: none; }
 .kg-beats .st-beat { min-height: 90svh; }
+.st-replay {
+    margin-top: 0.8rem; min-height: 44px; padding: 0 1.1rem; font: inherit; font-size: 0.85rem; cursor: pointer;
+    border: 1px solid #2f436c; border-radius: 999px; background: rgba(10, 18, 36, 0.88); color: #e9eef8;
+}
+.st-replay:hover { border-color: #6fa8ff; }
+.st-replay:focus-visible { outline: 2px solid #9cc4ff; outline-offset: 2px; }
 .st-tag { display: inline-block; margin-bottom: 0.5rem; padding: 0.1rem 0.6rem; border: 1px solid #ffb454; border-radius: 999px; color: #ffb454; font-size: 0.78rem; }
 .kg-flat .kg-stage { background: #04060d url(images/kgoss-1/full.webp) center / contain no-repeat; }
 @media (max-width: 700px) { .kg-window .st-card { right: 0.8rem; top: 4.5rem; } }
