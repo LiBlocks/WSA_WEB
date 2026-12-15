@@ -71,6 +71,127 @@ export function element(tag, className, parent, text) {
     if (parent) parent.appendChild(e);
     return e;
 }
+// Reading stops: a story behaves like pages. It holds still while the reader scrolls and, once they have pushed far
+// enough, turns to the next caption by itself. Before the first caption and after the last, scrolling stays free.
+// groups() lists the captions of each story on the page; returns a function that takes the listeners off again.
+// ms: a fixed glide time, for lists of places; stories take longer so their animation can be watched.
+export function snapStops(scroller, groups, { ms } = {}) {
+    const page = scroller === window ? document.scrollingElement : scroller;
+    const off = new AbortController(), on = (type, fn, passive = true) => scroller.addEventListener(type, fn, { passive, signal: off.signal });
+    let timer = 0, raf = 0, rest = page.scrollTop, held = false, mine = false;       // mine: the reader moved the page, not a link
+    let finger = null, pushed = 0, turned = false, seen = -1e9, landed = 0;          // the touch and wheel gestures in hand
+
+    const asleep = () => reduced.matches || window.visualViewport?.scale > 1.01      // pinch-zoomed: panning is theirs
+        || (scroller === window && document.body.classList.contains('dialog-open'));
+    // a list or panel with its own scrolling keeps its own input
+    const nested = e => {
+        for (let n = e.target; n instanceof Element && n !== page && n !== document.body; n = n.parentElement)
+            if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
+        return false;
+    };
+    // where each caption sits in the middle of the screen
+    function stories() {
+        const top = scroller === window ? 0 : page.getBoundingClientRect().top + page.clientTop;
+        return groups().map(beats => beats.map(e => {
+            const r = e.getBoundingClientRect();
+            return Math.min(Math.max(r.top - top + page.scrollTop + (r.height - page.clientHeight) / 2, 0), page.scrollHeight - page.clientHeight);
+        })).filter(s => s.length);
+    }
+    // the page a push in this direction turns to, or null to let the page scroll normally
+    function aim(dir, push = 0) {
+        const y = page.scrollTop;
+        for (const s of stories()) {
+            const first = s[0], last = s[s.length - 1];
+            if (y >= first - 2 && y <= last + 2) return (dir > 0 ? s.find(v => v > y + 2) : s.findLast(v => v < y - 2)) ?? null;
+            const edge = dir > 0 ? first : last, gap = (edge - y) * dir;           // coming in: it takes over half way
+            if (gap > 0 && gap - push < page.clientHeight / 2) return edge;
+        }
+        return null;
+    }
+    function glide(to) {
+        cancelAnimationFrame(raf);
+        const from = page.scrollTop, time = ms ?? 400 + 700 * Math.min(1, Math.abs(to - from) / page.clientHeight), start = performance.now();
+        const step = now => {
+            const k = clamp((now - start) / time), e = k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2;
+            page.scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
+            if (k < 1) raf = requestAnimationFrame(step); else { raf = 0; rest = page.scrollTop; landed = performance.now(); mine = false; }
+        };
+        raf = requestAnimationFrame(step);
+    }
+    // after a scrollbar drag or a coasting swipe from outside: never rest between two captions
+    function settle() {
+        if (held || raf) return;
+        const y = page.scrollTop, dir = Math.sign(y - rest), wanted = mine;
+        rest = y; mine = false;
+        if (!wanted || !dir || asleep()) return;
+        for (const s of stories()) {
+            const first = s[0], last = s[s.length - 1], reach = page.clientHeight / 2;
+            const inside = y > first + 2 && y < last - 2, arriving = dir > 0 ? y < first && first - y < reach : y > last && y - last < reach;
+            const to = inside ? (dir > 0 ? s.find(v => v > y - 2) : s.findLast(v => v < y + 2)) : arriving ? (dir > 0 ? first : last) : null;
+            if (to != null) return Math.abs(to - y) > 2 ? glide(to) : undefined;
+        }
+    }
+    const later = () => { clearTimeout(timer); timer = setTimeout(settle, 140); };
+    const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; rest = page.scrollTop; } };
+
+    on('scroll', () => {
+        // coasting into a story stops at its door instead of flying through several pages
+        if (!raf && mine && !held && !asleep()) {
+            const y = page.scrollTop;
+            for (const s of stories()) {
+                const first = s[0], last = s[s.length - 1];
+                if (rest < first && y > first + 2) return glide(first);
+                if (rest > last && y < last - 2) return glide(last);
+            }
+        }
+        later();
+    });
+    on('wheel', e => {
+        if (e.ctrlKey || !e.deltaY || asleep() || nested(e)) return;
+        const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? page.clientHeight : 1), dir = Math.sign(dy);
+        const quiet = e.timeStamp - seen > 180;
+        seen = e.timeStamp;
+        // one gesture, one page: a trackpad keeps sending after the fingers lift, ever more weakly
+        if (quiet || (!raf && Math.abs(dy) >= 40 && e.timeStamp - landed > 400)) { pushed = 0; turned = false; }
+        if (raf || turned) return e.preventDefault();
+        const to = aim(dir, Math.abs(dy));
+        if (to === null) { pushed = 0; mine = true; return; }
+        e.preventDefault();
+        pushed = Math.sign(pushed) === dir ? pushed + dy : dy;
+        if (Math.abs(pushed) >= 40) { turned = true; glide(to); }              // one click of a mouse wheel is enough
+    }, false);
+    on('keydown', e => {
+        if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' '].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey || asleep()) return;
+        if (e.target.closest?.('input, textarea, select, button, [contenteditable]') || nested(e)) return;
+        if (raf) return e.preventDefault();
+        const to = aim(e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey) ? -1 : 1, 40);
+        if (to === null) { mine = true; return; }
+        e.preventDefault(); glide(to);
+    }, false);
+    on('mousedown', e => { if (e.target === page || e.target === document.documentElement) { stop(); mine = true; } });   // the scrollbar
+    on('touchstart', e => {
+        held = true;
+        const t = e.touches[0];
+        finger = e.touches.length === 1 && !asleep() && !nested(e) ? { x: t.clientX, y: t.clientY, holds: null, done: false } : null;
+    });
+    on('touchmove', e => {
+        if (!finger || e.touches.length > 1) { mine = true; return; }
+        const dx = finger.x - e.touches[0].clientX, dy = finger.y - e.touches[0].clientY;
+        if (finger.holds === null) {
+            if (!dx && !dy) return;
+            // decided on the first movement: after that the browser no longer lets a scroll be stopped
+            finger.holds = !!raf || (Math.abs(dy) >= Math.abs(dx) && aim(Math.sign(dy)) !== null);
+        }
+        if (!finger.holds) { stop(); mine = true; return; }
+        e.preventDefault();
+        if (finger.done || raf || Math.abs(dy) < 50) return;
+        const to = aim(Math.sign(dy));
+        if (to !== null) { finger.done = true; glide(to); }
+    }, false);
+    for (const type of ['touchend', 'touchcancel']) on(type, e => { held = e.touches.length > 0; finger = null; later(); });
+    return () => { off.abort(); clearTimeout(timer); cancelAnimationFrame(raf); };
+}
+
 function shell(host) {
     host.replaceChildren();
     host.classList.remove('st-failed');
@@ -117,8 +238,7 @@ function flight(host, def) {
         let i = 0;
         while (i < c.length - 1 && mid >= c[i + 1]) i++;
         const f = i === c.length - 1 ? 0 : clamp((mid - c[i]) / (c[i + 1] - c[i]));
-        const t = i + smooth((f - 0.18) / 0.64);                  // hold near each caption, move in between
-        return reduced.matches ? Math.round(t) : t;
+        return reduced.matches ? Math.round(i + f) : i + f;       // the stops do the holding (snapStops)
     }
 
     function setup({ gltf, model, scene, camera }) {
@@ -213,7 +333,8 @@ function flight(host, def) {
     const moved = () => { if (host.closest('dialog') || !document.body.classList.contains('dialog-open')) three.kick(); };
     document.addEventListener('scroll', moved, { capture: true, passive: true });      // capture: a pop-up scrolls itself
     addEventListener('resize', moved);
-    return () => { document.removeEventListener('scroll', moved, { capture: true }); removeEventListener('resize', moved); three.dispose(); };
+    const unsnap = snapStops(host.closest('dialog') || window, () => host.classList.contains('st-failed') ? [] : [[...beats.children]]);
+    return () => { unsnap(); document.removeEventListener('scroll', moved, { capture: true }); removeEventListener('resize', moved); three.dispose(); };
 }
 
 // A picture of how a catch might go, not a record of one: no catch has been flown. The Aegis Mk1.7 booster glides in from
@@ -399,7 +520,8 @@ function development(host, def) {
     const moved = () => { if (host.closest('dialog') || !document.body.classList.contains('dialog-open')) three.kick(); };
     document.addEventListener('scroll', moved, { capture: true, passive: true });
     addEventListener('resize', moved);
-    return () => { document.removeEventListener('scroll', moved, { capture: true }); removeEventListener('resize', moved); three.dispose(); };
+    const unsnap = snapStops(host.closest('dialog') || window, () => host.classList.contains('st-failed') ? [] : [[...beats.children]]);
+    return () => { unsnap(); document.removeEventListener('scroll', moved, { capture: true }); removeEventListener('resize', moved); three.dispose(); };
 }
 
 // The station model taken apart into its modules: framing, lighting one of them, and the centrifuge's turn.

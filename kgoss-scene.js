@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createStage, clamp, smooth, lerp, reduced } from './stage3d.js';
 import { loadGlb } from './load-glb.js';
-import { element, offset, stationRig, moduleAt, moduleControls } from './stories.js';
+import { element, offset, stationRig, moduleAt, moduleControls, snapStops } from './stories.js?v=4';
 
 const BUILD = [                                   // module group (in the save's order) and its caption, in the order they flew
     [1, 'The core', 'Launched first and released in a 200 km orbit.'],
@@ -49,11 +49,13 @@ function reading() {
         const c = [...s.querySelectorAll('.st-beat')].map(e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; });
         let i = 0;
         while (i < c.length - 1 && mid >= c[i + 1]) i++;
-        const f = !c.length || i === c.length - 1 ? 0 : smooth((clamp((mid - c[i]) / (c[i + 1] - c[i])) - 0.18) / 0.64);
+        const f = !c.length || i === c.length - 1 ? 0 : clamp((mid - c[i]) / (c[i + 1] - c[i]));      // the stops do the holding
         at = reduced.matches ? Math.round(i + f) : i + f;
     }
     return { name, at };
 }
+
+snapStops(window, () => document.body.classList.contains('kg-flat') ? [] : ['build', 'dock'].map(n => [...document.querySelectorAll(`[data-scene="${n}"] .st-beat`)]));
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 async function setup(ctx) {
