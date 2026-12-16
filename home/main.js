@@ -73,7 +73,7 @@ async function startUniverse() {
                 if (!state.retried) {
                     state.retried = true;
                     setTimeout(() => { if (isV2()) startUniverse(); }, 2000);
-                }
+                } else root.setAttribute('data-home-webgl', 'lost');          // lost twice: the still picture stays, not a skeleton
             });
             u.on('flatglass', on => {
                 state.flat = !!on;
@@ -133,7 +133,7 @@ const viewHeight = () => document.documentElement.clientHeight || innerHeight;
 // Where each section sits (page coordinates), and the part of the screen its panels leave free for the camera
 function measureSections() {
     state.viewH = viewHeight();
-    state.sections = SCROLL_PATH.map(s => {
+    state.sections = SCROLL_PATH.filter(s => !s.pg).map(s => {
         const el = document.querySelector(s.section);
         if (!el) return null;
         const r = el.getBoundingClientRect();
@@ -184,7 +184,7 @@ function measureRegions() {
     const narrow = W / H < 0.95;
     const regions = {};
     SCROLL_PATH.forEach((entry, i) => {
-        if (!entry.avoid || (narrow && i > 0)) return;
+        if (!entry.avoid || (narrow && i > 0 && !entry.pg)) return;
         const els = [...document.querySelectorAll(entry.avoid)].filter(e => e.getClientRects().length);
         if (!els.length) return;
         let l = Infinity, r = -Infinity, t = Infinity;
@@ -272,6 +272,7 @@ function onScroll() {
                 if (s.mood) state.scrollMood[s.mood] = Math.max(state.scrollMood[s.mood], 0.7 * Math.max(0, 1 - Math.abs(f - i)));
             });
         }
+        if (state.lock != null) f = state.lock;           // a page of the orbit variant: its own world, wherever the page is scrolled
         if (u && !(state.explore && state.explore.active)) {
             u.setFollow(mode);
             u.setScroll(f);
@@ -431,6 +432,9 @@ export const home = {
     get universe() { return state.universe; },
     get explore() { return state.explore; },
     isV2,
+    // ?variant=orbit: hold the camera at one place on the path (an index past the homepage's sections; null lets the scroll steer again)
+    lockPath(i) { state.lock = i; onScroll(); },
+    remeasure() { measureSections(); onScroll(); },
     setEffects(v) {
         prefs.set('effects', v === 'full' ? null : v);
         root.setAttribute('data-home-effects', v);

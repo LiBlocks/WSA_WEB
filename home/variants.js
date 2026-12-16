@@ -1,9 +1,10 @@
 // Homepage proposals, only on the experimental copy of the site and only when the address asks for one:
 //   index.html?variant=reel    the trailer's look as one band of the scrolling homepage, not a page of its own
-//   index.html?variant=orbit   the "Orbit" direction on the live system: the site's sections as five worlds you fly to
+//   index.html?variant=orbit   every page of the top menu is a world: choosing a page flies the camera there while the content swaps
+//   index.html?variant=orbit-cards   the earlier Orbit idea: the site's sections as five worlds, each opening a card
 // Everything else about the homepage (the universe, its sections, Explore mode) is the real one. Nothing here runs
 // without the address asking for it (home/main.js only loads this file then).
-import { SCROLL_PATH } from './universe/environments.js';
+import { SCROLL_PATH, POSES } from './universe/environments.js';
 import { SYSTEM, NOTES } from './universe/bodies.js';
 import { body as bodyData, surfaceGravity } from '../celestial-bodies.js';
 
@@ -15,11 +16,11 @@ const fmt = (n, d = 0) => n.toLocaleString('en', { maximumFractionDigits: d, min
 
 export async function applyVariant(home) {
     const v = new URLSearchParams(location.search).get('variant');
-    if ((v !== 'reel' && v !== 'orbit') || !home.isV2()) return;
+    if (!['reel', 'orbit', 'orbit-cards'].includes(v) || !home.isV2()) return;
     root.dataset.variant = v;
     sheet('proposal.css?v=1');
-    sheet('home/variants.css?v=1');
-    if (v === 'reel') await reel(); else orbit(home);
+    sheet('home/variants.css?v=3');
+    if (v === 'reel') await reel(); else if (v === 'orbit') await pages(home); else orbitCards(home);
 }
 
 // ---------- the reel ----------
@@ -173,7 +174,7 @@ const SECTIONS = [
 const DEF = Object.fromEntries(SYSTEM.map(b => [b.id, b]));
 const rgb = a => a ? `rgb(${a.slice(0, 3).map(v => Math.round(v * 255)).join(' ')} / ${a[3] ? Math.min(1, a[3] * 0.7) : 0.5})` : 'rgb(190 205 255 / 0.4)';
 
-function orbit(home) {
+function orbitCards(home) {
     let active = false, cur = null, opener = null, inerted = [], observer = null;
     const hero = document.querySelector('.hero-actions');
 
@@ -323,4 +324,163 @@ function orbit(home) {
     }, true);
     // the card is built from English strings, so it is filled again when the language changes
     addEventListener('wsa-langchange', () => { if (cur) fill(cur); });
+}
+
+
+// ---------- pages as worlds ----------
+// The top menu's pages are worlds of the Kerbol system. Choosing one flies the camera to its world and swaps the page's
+// content in place: the document, the sky and the header stay, nothing navigates, and only the content has a transition
+// (a short fade and rise). Each page is fetched once and kept (hidden) so going back is instant and its scripts and 3D
+// views are set up only once. Which world stands for which page is a design choice, not a fact about the pages.
+
+const PAGES = [
+    { id: 'home', file: 'index', world: 'kerbin' },
+    { id: 'news', file: 'news', world: 'mun' },
+    { id: 'about', file: 'about', world: 'kerbol', pose: 'engineering' },       // the star, seen from afar with Kerbin's orbit
+    { id: 'goals', file: 'goals-achievements', world: 'minmus' },
+    { id: 'vehicles', file: 'vehicles-programs', world: 'eve' },
+    { id: 'missions', file: 'missions-archive', world: 'duna', pose: 'missions' },
+    { id: 'gallery', file: 'gallery', world: 'jool' },
+    { id: 'autoland', file: 'autoland', world: 'ike' },
+    { id: 'tools', file: 'flight-dynamics', world: 'moho' },
+    { id: 'games', file: 'games', world: 'laythe' },
+];
+// A pose for a world, composed like the homepage's own (Kerbin from the side with the star behind it), scaled to its size
+function worldPose(id) {
+    const R = DEF[id].r;
+    return { origin: id, frame: id, at: [-6.75 * R, 3.25 * R, 1.1 * R], look: [0.19 * R, 0, 0], fov: 34, shift: 0.42, orbits: 0.35, subject: id, halo: 1.3,
+        narrow: { at: [-10.5 * R, 4.25 * R, 0.6 * R], look: [0.25 * R, 0, -3.25 * R], fov: 50, shift: 0 } };
+}
+const fileOf = href => {
+    const u = new URL(href, location.href);
+    if (u.origin !== location.origin) return null;
+    const f = u.pathname.replace(/\.html$/, '').split('/').pop() || 'index';
+    return PAGES.find(p => p.file === f) || null;
+};
+
+async function pages(home) {
+    const homeCount = SCROLL_PATH.length;
+    PAGES.forEach((p, i) => {
+        if (p.id === 'home') return;
+        p.name = 'pg-' + p.id;
+        POSES[p.name] = p.pose ? { ...POSES[p.pose] } : worldPose(p.world);
+        p.index = SCROLL_PATH.length;
+        SCROLL_PATH.push({ section: null, pose: p.name, mood: null, pg: true, avoid: '.pg-keepout' });
+    });
+    const byId = Object.fromEntries(PAGES.map(p => [p.id, p]));
+    // The camera composes the world beside the page's words: an invisible block over the left half (only while a page is open)
+    const keepout = el('div', 'pg-keepout', document.body); keepout.setAttribute('aria-hidden', 'true');
+    document.body.querySelectorAll(':scope > section').forEach(s => { s.dataset.pg = 'home'; });
+    const footer = document.querySelector('body > footer');
+    const kept = { home: { bodyClass: '', title: document.title } };
+    let current = 'home', busy = null;
+
+    const sectionsOf = id => [...document.querySelectorAll(`body > section[data-pg="${id}"]`)];
+    const play = (list, cls, ms) => new Promise(done => {
+        if (reduced.matches || !list.length) return done();
+        list.forEach(s => s.classList.add(cls));
+        setTimeout(() => { list.forEach(s => s.classList.remove(cls)); done(); }, ms);
+    });
+
+    // Fetch a page once: its stylesheets, its sections, then the scripts it needs that this page has not got
+    async function mount(p) {
+        const res = await fetch(p.file + '.html');
+        if (!res.ok) throw new Error(p.file + ' ' + res.status);
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const base = h => new URL(h, location.href).pathname.split('/').slice(-2).join('/').replace(/\?.*/, '');
+        const have = new Set([...document.querySelectorAll('link[rel=stylesheet]')].map(l => base(l.getAttribute('href'))));
+        await Promise.all([...doc.querySelectorAll('link[rel=stylesheet]')].filter(l => !have.has(base(l.getAttribute('href')))).map(l => new Promise(ok => {
+            const n = el('link'); n.rel = 'stylesheet'; n.href = l.getAttribute('href'); n.onload = n.onerror = ok; document.head.append(n);
+        })));
+        kept[p.id] = { bodyClass: doc.body.className, title: doc.title };
+        for (const s of doc.body.querySelectorAll(':scope > section')) {
+            const n = document.importNode(s, true); n.dataset.pg = p.id; footer.before(n);
+        }
+        sectionsOf(p.id)[0]?.classList.add('pg-first');
+        return doc;
+    }
+    async function boot(p, doc) {
+        window.WSAFeatures?.mount();
+        const loaded = new Set([...document.scripts].map(s => base2(s.getAttribute('src'))));
+        for (const s of doc.body.querySelectorAll('script[src]')) {
+            const src = s.getAttribute('src'), key = base2(src);
+            if (loaded.has(key)) continue;
+            loaded.add(key);
+            if (s.type === 'module') await import(new URL(src, location.href).href);
+            else await new Promise(ok => { const n = el('script'); n.src = src; n.onload = n.onerror = ok; document.body.append(n); });
+        }
+    }
+    const base2 = h => (h || '').replace(/\?.*/, '');
+
+    const urlFor = (p, hash = '') => (p.id === 'home' ? 'index.html?variant=orbit' : `index.html?variant=orbit&page=${p.id}`) + hash;
+
+    async function show(id, { push = true, hash = '' } = {}) {
+        const p = byId[id];
+        if (!p || (id === current && !hash)) return;
+        if (busy) await busy;
+        const from = current;
+        current = id;
+        let doc = null;
+        // the camera starts at once; the content follows
+        home.lockPath(p.id === 'home' ? 0 : p.index);                  // home: the hero's place, until the page is back at the top
+        const out = play(sectionsOf(from), 'pg-out', 200);
+        try { if (!kept[id]) doc = await mount(p); }
+        catch (e) { console.warn(e); current = from; home.lockPath(from === 'home' ? null : byId[from].index); location.href = p.file + '.html' + hash; return; }
+        await out;
+        sectionsOf(from).forEach(s => s.classList.add('pg-off'));
+        sectionsOf(id).forEach(s => s.classList.remove('pg-off'));
+        keepout.classList.toggle('on', id !== 'home');
+        root.dataset.page = id;
+        document.body.className = [...document.body.classList].filter(c => !c.startsWith('hg-')).concat(kept[id].bodyClass.split(' ').filter(Boolean)).join(' ');
+        document.title = kept[id].title;
+        document.querySelectorAll('.nav-menu a, #nav-drawer a').forEach(a => {
+            const t = fileOf(a.getAttribute('href'));
+            a.classList.toggle('active', !!t && t.id === id);
+            if (t && t.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+        if (push) history.pushState({ pg: id }, '', urlFor(p, hash));
+        window.scrollTo(0, 0);
+        const incoming = sectionsOf(id);
+        const shown = play(incoming, 'pg-in', 480);
+        if (doc) await boot(p, doc);
+        if (id === 'home') home.lockPath(null);
+        home.remeasure();
+        const h1 = incoming.map(s => s.querySelector('h1')).find(Boolean);
+        if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+        await shown;
+    }
+    const go = (id, opt) => (busy = show(id, opt).finally(() => { busy = null; }));
+
+    // Links to the menu's pages stay in the page (captured first, so the site's own page-change effect never starts)
+    document.addEventListener('click', e => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest?.('a[href]');
+        if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+        const p = fileOf(a.href), u = new URL(a.href, location.href);
+        if (!p) return;
+        if (u.search && !(p.id === 'home' && u.search.includes('variant='))) return;        // a link with a query (gallery?album=…) loads as a page of its own
+        e.preventDefault();
+        go(p.id, { hash: u.hash });
+    }, true);
+    window.addEventListener('popstate', () => {
+        const id = new URLSearchParams(location.search).get('page') || 'home';
+        if (byId[id]) go(id, { push: false });
+    });
+
+    // Opened on a page's own address: start there, the camera already in its place
+    const want = new URLSearchParams(location.search).get('page');
+    if (want && byId[want] && want !== 'home') {
+        const p = byId[want];
+        current = want;
+        const doc = await mount(p);
+        sectionsOf('home').forEach(s => s.classList.add('pg-off'));
+        keepout.classList.add('on');
+        root.dataset.page = want;
+        document.body.className = [...document.body.classList].concat(kept[want].bodyClass.split(' ').filter(Boolean)).join(' ');
+        document.title = kept[want].title;
+        home.lockPath(p.index);
+        document.querySelectorAll('.nav-menu a, #nav-drawer a').forEach(a => { const t = fileOf(a.getAttribute('href')); a.classList.toggle('active', !!t && t.id === want); });
+        await boot(p, doc);
+    }
 }

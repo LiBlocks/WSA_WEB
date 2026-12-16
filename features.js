@@ -2,6 +2,8 @@
 // and Flight Gallery albums.
 // All content comes from wsa-data.js; this file only renders it.
 (function () {
+    // A page can be swapped into the homepage (home/variants.js, ?variant=orbit) and mounted later: each root is set up once
+    const claim = id => { const r = document.getElementById(id); if (!r || r.dataset.mounted) return null; r.dataset.mounted = '1'; return r; };
     const data = window.WSA;
     if (!data) return;
 
@@ -273,7 +275,7 @@
     }
 
     function initHangar() {
-        const root = document.getElementById('hangar-root');
+        const root = claim('hangar-root');
         if (!root) return;
 
         const total = data.VEHICLES.length;
@@ -471,7 +473,7 @@
     }
 
     function initTimeline() {
-        const root = document.getElementById('timeline-root');
+        const root = claim('timeline-root');
         if (!root) return;
 
         const programs = [...new Set(data.MILESTONES.map(m => m.program))];
@@ -616,7 +618,7 @@
     }
 
     function initMissionArchive() {
-        const root = document.getElementById('missions-root');
+        const root = claim('missions-root');
         if (!root || !data.MISSIONS) return;
         const programs = missionPrograms();
         root.innerHTML = `
@@ -686,7 +688,7 @@
 
     // Home page: the newest one or two stories, with a link to the rest on news.html
     function initLatestNews() {
-        const root = document.getElementById('latest-news-root');
+        const root = claim('latest-news-root');
         if (!root) return;
         const items = newsByDate().slice(0, 2);
         if (!items.length) { root.closest('section').hidden = true; return; }
@@ -713,7 +715,7 @@
 
     // news.html: every story, newest first (a featured one, a release, opens with its picture)
     function initNews() {
-        const root = document.getElementById('news-root');
+        const root = claim('news-root');
         if (!root) return;
         const items = newsByDate();
         root.innerHTML = items.length ? items.map(n => `
@@ -733,7 +735,7 @@
     }
 
     function initStatusLegend() {
-        const root = document.getElementById('status-legend-root');
+        const root = claim('status-legend-root');
         if (!root) return;
         root.innerHTML = Object.values(data.STATUSES).map(s => `
             <div class="status-card">
@@ -745,7 +747,7 @@
     /* ---------- Flight Gallery ---------- */
 
     function initGallery() {
-        const root = document.getElementById('gallery-root');
+        const root = claim('gallery-root');
         if (!root) return;
 
         const albums = data.GALLERY;
@@ -956,6 +958,7 @@
         }
     }
 
+    window.WSAFeatures = { mount() { initHangar(); initTimeline(); initMissionArchive(); initLatestNews(); initNews(); initStatusLegend(); initGallery(); } };
     initHangar();
     initSearch();
     initTimeline();

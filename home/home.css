@@ -77,19 +77,56 @@
     background-color: var(--home-void);
 }
 
-/* The still sky: the intro film's last frame (Kerbin's twilight ring) on the right, the galaxy's glow */
+/* The glow of the galaxy, behind everything */
 .home-sky::before {
     content: "";
     position: absolute;
     inset: 0;
     background:
         radial-gradient(ellipse 60% 45% at 78% 46%, rgba(120, 150, 230, 0.16), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 86% 78%, rgba(170, 60, 110, 0.12), transparent 70%);
+    opacity: 0.85;
+    transition: opacity 1.2s ease;
+}
+
+/* The loading skeleton: a soft disc where Kerbin will be (measured from the hero camera: centre and radius as a share of the
+   screen), with a pale sweep passing over it. It fades out when the live sky takes over. --sk-r is the radius. */
+.home-sky {
+    --sk-x: 75.5%; --sk-y: 45%;
+    --sk-r: min(21.7vh, 14.2vw);
+    --sk-r: min(21.7lvh, 14.2vw);
+}
+@media (max-width: 1199px) { .home-sky { --sk-x: 78.5%; --sk-y: 44.5%; --sk-r: min(21.7vh, 11.8vw); --sk-r: min(21.7lvh, 11.8vw); } }
+@media (max-aspect-ratio: 5/4) { .home-sky { --sk-x: 50%; --sk-y: 27.5%; --sk-r: 9.5vh; --sk-r: 9.5lvh; } }
+.home-sky::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--sk-x) - var(--sk-r));
+    top: calc(var(--sk-y) - var(--sk-r));
+    width: calc(var(--sk-r) * 2);
+    height: calc(var(--sk-r) * 2);
+    border-radius: 50%;
+    background:
+        linear-gradient(105deg, transparent 38%, rgba(190, 210, 255, 0.16) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat,
+        radial-gradient(circle at 36% 38%, rgba(130, 160, 225, 0.3), rgba(70, 95, 160, 0.16) 62%, rgba(70, 95, 160, 0.07));
+    box-shadow: 0 0 0 1px rgba(150, 180, 240, 0.14), 0 0 calc(var(--sk-r) * 0.35) rgba(100, 140, 230, 0.12);
+    animation: home-sk-sweep 2.4s ease-in-out infinite;
+    transition: opacity 1.2s ease;
+}
+@keyframes home-sk-sweep { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+.home-sky.is-live::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .home-sky::after { animation: none; } }
+
+/* Without the live sky (no WebGL, it failed, or the background is off) the skeleton would shimmer for ever: the still
+   picture of the intro film's last frame takes its place */
+:root[data-home-webgl] .home-sky::after, :root[data-home-effects="off"] .home-sky::after { display: none; }
+:root[data-home-webgl] .home-sky::before, :root[data-home-effects="off"] .home-sky::before {
+    background:
+        radial-gradient(ellipse 60% 45% at 78% 46%, rgba(120, 150, 230, 0.16), transparent 70%),
         radial-gradient(ellipse 50% 35% at 86% 78%, rgba(170, 60, 110, 0.12), transparent 70%),
         url("../media/intro/wsa-intro-end.webp") 78% 48% / auto 115% no-repeat;
-    opacity: 0.85;
     -webkit-mask-image: linear-gradient(90deg, transparent 32%, #000 62%);
     mask-image: linear-gradient(90deg, transparent 32%, #000 62%);
-    transition: opacity 1.2s ease;
 }
 
 :root[data-theme="light"] .home-sky {
@@ -106,23 +143,12 @@
     background-size: 340px 340px, 520px 520px, 610px 610px, 430px 430px, 290px 290px, 470px 470px, 380px 380px, 560px 560px;
 }
 
-/* The light still sky: an orbit and a planet drawn in ink, like a plate from an observatory */
+/* Light theme: the same skeleton, in ink */
 :root[data-theme="light"] .home-sky::after {
-    content: "";
-    position: absolute;
-    right: -12vmin;
-    top: 50%;
-    width: 78vmin;
-    height: 78vmin;
-    transform: translateY(-50%);
-    border-radius: 50%;
-    background: radial-gradient(circle at 38% 40%, rgba(70, 100, 170, 0.16), rgba(24, 32, 47, 0.1) 62%, transparent 63%);
-    box-shadow: 0 0 0 1px rgba(24, 32, 47, 0.12), 0 0 0 9vmin rgba(24, 32, 47, 0), 0 0 0 calc(9vmin + 1px) rgba(24, 32, 47, 0.08);
-    transition: opacity 1.2s ease;
-}
-
-.home-sky.is-live::after {
-    opacity: 0;
+    background:
+        linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat,
+        radial-gradient(circle at 38% 40%, rgba(70, 100, 170, 0.16), rgba(24, 32, 47, 0.1) 62%, rgba(24, 32, 47, 0.05));
+    box-shadow: 0 0 0 1px rgba(24, 32, 47, 0.12), 0 0 0 calc(var(--sk-r) * 0.12) rgba(24, 32, 47, 0.04);
 }
 
 :root[data-theme="light"] .home-sky::before {

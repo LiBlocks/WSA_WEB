@@ -2,7 +2,7 @@
 // the KGOSS page. It loads when the host is nearly on screen, draws only while something changes, and can be torn down.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { loadGlb } from './load-glb.js';
+import { loadGlb, modelSkeleton } from './load-glb.js';
 
 export const clamp = v => Math.min(1, Math.max(0, v));
 export const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
@@ -28,7 +28,8 @@ function starfield() {
 export function createStage(host, { url, setup, frame, say = () => {}, fail = () => {}, fps = 60 }) {
     const abort = new AbortController();
     let renderer, scene, camera, env, raf = 0, last = 0, onScreen = false, booted = false, ready = false, dead = false, size = { w: 1, h: 1 };
-    const failed = () => { say('The 3D view is not available on this device.'); fail(); };
+    const sk = modelSkeleton(host);                       // there from the start, so the stage is never an empty box while the model is on its way
+    const failed = () => { sk.remove(); say('The 3D view is not available on this device.'); fail(); };
 
     async function boot() {
         if (booted || dead) return;
@@ -48,7 +49,7 @@ export function createStage(host, { url, setup, frame, say = () => {}, fail = ()
         scene.add(starfield());
         camera = new THREE.PerspectiveCamera(30, 1, 0.5, 3000);
         let gltf;
-        try { gltf = await loadGlb(url, done => say(`Loading the 3D model… ${Math.round(done * 100)}%`), abort.signal); }
+        try { gltf = await loadGlb(url, done => { sk.progress(done); say(`Loading the 3D model… ${Math.round(done * 100)}%`); }, abort.signal); }
         catch (e) { if (!dead) failed(); return; }
         if (dead) return;
         gltf.scene.traverse(o => {
@@ -57,7 +58,7 @@ export function createStage(host, { url, setup, frame, say = () => {}, fail = ()
         });
         scene.add(gltf.scene);
         setup({ gltf, model: gltf.scene, scene, camera, renderer });
-        ready = true; say(''); resize();
+        ready = true; sk.remove(); say(''); resize();
     }
     function resize() {
         const w = host.clientWidth, h = host.clientHeight;
@@ -86,7 +87,7 @@ export function createStage(host, { url, setup, frame, say = () => {}, fail = ()
     return {
         kick, size: () => size, ready: () => ready,
         dispose() {
-            dead = true; abort.abort(); cancelAnimationFrame(raf);
+            dead = true; sk.remove(); abort.abort(); cancelAnimationFrame(raf);
             seen.disconnect(); near.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', kick);
             if (!renderer) return;
             scene?.traverse(o => {

@@ -103,9 +103,10 @@
 .orb-dock .orb-world { display: none; }
 .orb-card {
     position: fixed; z-index: 4; right: clamp(0.8rem, 2vw, 1.6rem); top: 84px; bottom: calc(1.4rem + 92px); width: min(420px, 34vw); min-width: 340px;
-    display: flex; flex-direction: column; padding: 0; overflow: hidden; border-top: 3px solid var(--world, rgba(190, 210, 255, 0.5));
+    display: flex; flex-direction: column; padding: 0; overflow: hidden;
 }
 .orb-scroll { flex: 1; min-height: 0; overflow: auto; padding: 1.3rem 1.4rem 1.6rem; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); }
+.orb-kind::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.5rem; border-radius: 50%; background: var(--world, #a9c2ff); box-shadow: 0 0 10px var(--world, transparent); }
 .orb-kind { margin: 0 0 0.25rem; font-size: 0.85rem; letter-spacing: 0.04em; color: #a9c2ff; }
 .orb-title { margin: 0; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1; letter-spacing: -0.03em; color: #fff; }
 .orb-line { margin: 0.6rem 0 1rem; font-size: 1rem; line-height: 1.45; color: #d6e0f7; }
@@ -143,3 +144,26 @@
 :root.home-v2[data-theme="light"] .reel .pr-word { color: rgba(70, 105, 190, 0.16); -webkit-text-stroke-color: rgba(60, 95, 180, 0.75); }
 /* the panes are dark glass: over the light sky they stay dark enough to read */
 :root[data-theme="light"][data-liquid-glass] .orb-card, :root[data-theme="light"][data-liquid-glass] .orb-dock, :root[data-theme="light"][data-liquid-glass] .reel-pane { background: rgba(10, 15, 32, 0.88); }
+
+/* ---------- Orbit: the pages as worlds (home/variants.js pages()) ---------- */
+/* Only the content changes: the page that is leaving fades and sinks a little, the one arriving rises into place */
+:root[data-variant="orbit"] body > section.pg-off { display: none !important; }
+@keyframes pg-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes pg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
+:root[data-variant="orbit"] body > section.pg-in { animation: pg-in 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+:root[data-variant="orbit"] body > section.pg-out { animation: pg-out 0.2s ease-in both; pointer-events: none; }
+/* Stands where the page's words are, so the camera puts the world in the space beside them */
+.pg-keepout { display: none; position: fixed; left: 0; top: 0; bottom: 0; width: 50vw; pointer-events: none; visibility: hidden; }
+.pg-keepout.on { display: block; }
+@media (prefers-reduced-motion: reduce) {
+    :root[data-variant="orbit"] body > section.pg-in, :root[data-variant="orbit"] body > section.pg-out { animation: none; }
+}
+/* the homepage's loading skeleton stands where Kerbin is: on another page's address it would be in the wrong place */
+:root[data-variant="orbit"][data-page]:not([data-page="home"]) .home-sky::after { display: none; }
+/* A heading is not something to focus visibly: it only takes focus so a screen reader starts at the new page */
+:root[data-variant="orbit"] body > section h1[tabindex="-1"]:focus { outline: none; }
+/* Portrait screens: each page opens on its world, in the space above the page's first section (as the homepage's hero does) */
+@media (max-aspect-ratio: 19/20) {
+    .pg-keepout { top: 34svh; width: 100vw; }
+    :root[data-variant="orbit"] body > section.pg-first { margin-top: 28svh; }
+}

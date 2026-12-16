@@ -21,3 +21,13 @@ export async function loadGlb(url, onProgress, signal) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     return new Promise((ok, no) => loader.parse(buf, '', ok, no));
 }
+
+// A shimmering stand-in for a model that is still downloading: a soft shape in the middle, a sheen over the stage and a
+// progress line along the bottom (skeleton.css). `host` must be positioned. Call progress(0..1) while loading, then remove().
+export function modelSkeleton(host) {
+    const sk = document.createElement('div');
+    sk.className = 'sk-model'; sk.setAttribute('aria-hidden', 'true');
+    sk.innerHTML = '<i class="sk-sheen"></i><i class="sk-blob"></i><i class="sk-bar"></i>';
+    host.appendChild(sk);
+    return { progress: f => sk.style.setProperty('--sk-p', f), remove: () => sk.remove() };
+}
