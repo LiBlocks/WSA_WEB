@@ -73,7 +73,7 @@ async function startUniverse() {
                 if (!state.retried) {
                     state.retried = true;
                     setTimeout(() => { if (isV2()) startUniverse(); }, 2000);
-                }
+                } else root.setAttribute('data-home-webgl', 'lost');          // lost twice: the still picture stays, not a skeleton
             });
             u.on('flatglass', on => {
                 state.flat = !!on;

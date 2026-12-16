@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { loadGlb } from './load-glb.js';
+import { loadGlb, modelSkeleton } from './load-glb.js';
 
 // One entry per showcase card (data-showcase="..."). A view poses the mechanisms (0..1 of their real clip), hides node groups and frames the camera.
 const BOOSTERS = ['SideBoosterA', 'SideBoosterB'];
@@ -42,6 +42,7 @@ function setup(root, cfg) {
     const fly = { t: 1, from: { y: 0, d: 1 }, to: { y: 0, d: 1 } };
     let idleSince = 0, interacting = false;
 
+    let sk;                                                                // the loading skeleton (load-glb.js), on while the model downloads
     const say = text => { status.textContent = text; };
     const showView = name => {
         view = name; const v = VIEWS[name];
@@ -69,6 +70,7 @@ function setup(root, cfg) {
 
     async function boot() {
         if (booted) return; booted = true; loadBtn.hidden = true;
+        sk = modelSkeleton(stage);
         say(root.dataset.loadingText || 'Loading the 3D model…');
         try {
             renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -104,13 +106,13 @@ function setup(root, cfg) {
         grade(model);
         camera.position.set(height * 0.55, height * 0.42, height * 0.95); controls.target.set(0, box.min.y + height * 0.5, 0);
         resize(); say('');
-        poster.hidden = true; root.classList.add('av-live');
+        poster.hidden = true; root.classList.add('av-live'); sk.remove();
         showView(view); fly.t = 1; camera.position.setLength(dist(height) * 1.0 + 0); controls.update();
         applyFly(1); kick();
     }
     function fetchModel() {
         const text = root.dataset.loadingText || 'Loading the 3D model…';
-        return loadGlb(url, done => say(`${text} ${Math.round(done * 100)}%`));
+        return loadGlb(url, done => { sk.progress(done); say(`${text} ${Math.round(done * 100)}%`); });
     }
     function grade(m) {                       // colours: lift the game's dim textures a little and keep paint from looking like bare metal
         m.traverse(o => {
@@ -118,7 +120,7 @@ function setup(root, cfg) {
             for (const mat of [].concat(o.material)) { mat.envMapIntensity = 0.55; mat.metalness = Math.min(mat.metalness, 0.25); mat.roughness = Math.max(mat.roughness, 0.45); }
         });
     }
-    function fail() { say(root.dataset.failText || 'The 3D view is not available on this device. The pictures below show the same views.'); poster.hidden = false; root.classList.add('av-failed'); if (renderer) renderer.domElement.remove(); loadBtn.hidden = true; }      // stays booted: no retry loop
+    function fail() { sk?.remove(); say(root.dataset.failText || 'The 3D view is not available on this device. The pictures below show the same views.'); poster.hidden = false; root.classList.add('av-failed'); if (renderer) renderer.domElement.remove(); loadBtn.hidden = true; }      // stays booted: no retry loop
     function resize() {
         const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || !renderer) return;
         renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); kick();

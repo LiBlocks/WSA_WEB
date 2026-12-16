@@ -1,0 +1,71 @@
+/* Skeletons: shapes that stand where something will be while it is still on its way. Everything here is decoration
+   (aria-hidden or a background); the pages keep their own "Loading…" lines for screen readers. */
+:root { --sk-base: rgba(130, 155, 205, 0.13); --sk-hi: rgba(175, 200, 255, 0.3); }
+:root[data-theme="light"] { --sk-base: rgba(24, 32, 47, 0.07); --sk-hi: rgba(24, 32, 47, 0.15); }
+
+@keyframes sk-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes sk-slide { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+
+/* ---------- Images that are still downloading (skeleton.js adds .sk-img) ---------- */
+img.sk-img {
+    background: linear-gradient(105deg, var(--sk-base) 35%, var(--sk-hi) 50%, var(--sk-base) 65%) 0 0 / 250% 100%, var(--sk-base);
+    animation: sk-slide 1.5s ease-in-out infinite;
+}
+
+/* ---------- A 3D model on its way (load-glb.js modelSkeleton): sheen, a soft shape, a progress line ---------- */
+.sk-model { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.sk-sheen {
+    position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 38%, rgba(160, 190, 255, 0.07) 50%, transparent 62%);
+    animation: sk-sweep 2.2s ease-in-out infinite;
+}
+.sk-blob {                                       /* a stand-in for the model: tall, because most of the craft are */
+    position: absolute; left: 50%; top: 46%; width: min(15%, 9rem); height: min(52%, 22rem); transform: translate(-50%, -50%);
+    border-radius: 48% 48% 40% 40% / 30% 30% 22% 22%;
+    background: linear-gradient(105deg, rgba(130, 160, 220, 0.1) 35%, rgba(175, 200, 255, 0.24) 50%, rgba(130, 160, 220, 0.1) 65%) 0 0 / 250% 100%;
+    box-shadow: 0 0 0 1px rgba(150, 180, 240, 0.12), 0 0 3rem rgba(90, 130, 210, 0.12);
+    animation: sk-slide 1.8s ease-in-out infinite;
+}
+.sk-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--sk-p, 0) * 100%); background: var(--accent, #7fb0ff); opacity: 0.85; transition: width 0.25s ease-out; }
+img ~ .sk-model .sk-blob { display: none; }      /* a stage that already shows the craft's picture (the hangar, the showcases): only the sheen and the line go over it */
+
+/* ---------- Game and map loading screens: a stand-in for the screen (readouts, view, controls) behind the card ---------- */
+.sk-hud { position: relative; }
+.sk-hud::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.9;
+    background:
+        linear-gradient(var(--sk-base), var(--sk-base)) 1.2rem 1.2rem / min(11rem, 28%) 3.2rem no-repeat,
+        linear-gradient(var(--sk-base), var(--sk-base)) calc(100% - 1.2rem) 1.2rem / min(9rem, 24%) 5.5rem no-repeat,
+        linear-gradient(var(--sk-base), var(--sk-base)) 1.2rem calc(100% - 1.2rem) / min(14rem, 36%) 2.4rem no-repeat,
+        linear-gradient(var(--sk-base), var(--sk-base)) calc(100% - 1.2rem) calc(100% - 1.2rem) / min(7rem, 20%) 2.4rem no-repeat;
+    -webkit-mask-image: linear-gradient(105deg, #000 30%, rgba(0, 0, 0, 0.45) 50%, #000 70%);
+    mask-image: linear-gradient(105deg, #000 30%, rgba(0, 0, 0, 0.45) 50%, #000 70%);
+    -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+    animation: sk-mask 1.8s ease-in-out infinite;
+}
+@keyframes sk-mask { from { -webkit-mask-position: 160% 0; mask-position: 160% 0; } to { -webkit-mask-position: -60% 0; mask-position: -60% 0; } }
+.sk-hud > [class*="-card"] { position: relative; }
+.sk-hud > [class*="-card"]::after {              /* the card's own line: an indeterminate bar under the text */
+    content: ''; display: block; height: 3px; margin: 0.9rem auto 0; width: 9rem; max-width: 100%; border-radius: 2px;
+    background: linear-gradient(105deg, rgba(150, 180, 240, 0.18) 35%, rgba(190, 212, 255, 0.7) 50%, rgba(150, 180, 240, 0.18) 65%) 0 0 / 250% 100%;
+    animation: sk-slide 1.4s ease-in-out infinite;
+}
+
+/* The mission map: the Sun and a few orbits, drawn as outlines, behind its loading card */
+@keyframes sk-pulse { 50% { opacity: 0.45; } }
+.mm-stage:has(#mm-loading:not([hidden]))::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: min(88%, 40rem); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(circle,
+        var(--sk-hi) 0 2.2%, transparent 2.7% 21.5%, var(--sk-base) 22% 22.6%, transparent 23% 37.5%, var(--sk-base) 38% 38.6%, transparent 39% 55.5%,
+        var(--sk-base) 56% 56.6%, transparent 57% 69.5%, var(--sk-base) 70% 70.6%, transparent 71%);
+    animation: sk-pulse 1.8s ease-in-out infinite;
+}
+#mm-loading::after { content: ''; display: block; height: 3px; margin: 0.8rem auto 0; width: 9rem; max-width: 100%; border-radius: 2px;
+    background: linear-gradient(105deg, rgba(150, 180, 240, 0.18) 35%, rgba(190, 212, 255, 0.7) 50%, rgba(150, 180, 240, 0.18) 65%) 0 0 / 250% 100%;
+    animation: sk-slide 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    .mm-stage:has(#mm-loading:not([hidden]))::before, #mm-loading::after { animation: none; }
+    img.sk-img, .sk-sheen, .sk-blob, .sk-hud::before, .sk-hud > [class*="-card"]::after { animation: none; }
+    .sk-sheen { display: none; }
+}
