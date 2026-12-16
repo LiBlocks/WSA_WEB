@@ -1,0 +1,145 @@
+/* Homepage proposals (experimental): the reel and the orbit track. Only loaded when the address says ?variant=reel or ?variant=orbit
+   (home/variants.js). Same dark sky, glass panes and huge outlined names as History, Trailer and the top of Vehicles & Programs. */
+
+/* ---------- the reel ---------- */
+/* (selectors start with :root.home-v2 so they beat the homepage's own "body > section p { color: inherit }") */
+:root.home-v2 .reel { position: relative; padding: clamp(5rem, 11vw, 8rem) 0 clamp(2rem, 5vw, 4rem); color: #eaf0ff; }
+:root.home-v2 .reel .pr-word { color: var(--pr-fill); }
+:root.home-v2 .reel-wrap { position: relative; width: min(1240px, calc(100% - 2rem)); margin: 0 auto; }
+:root.home-v2 .reel-word { position: absolute; z-index: 4; left: clamp(1rem, 3vw, 2.2rem); top: 0; transform: translateY(-48%); white-space: nowrap; pointer-events: none; }
+:root.home-v2 .reel-frame {
+    position: relative; height: clamp(460px, 78vh, 800px); border-radius: 30px; overflow: hidden; isolation: isolate; background: #000;
+    border: 1px solid rgba(190, 210, 255, 0.24); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+:root.home-v2 .reel-stage { position: absolute; inset: 0; background: #000; }
+:root.home-v2 .reel-scene { position: absolute; inset: -4%; opacity: 0; transition: opacity 1.4s ease; }
+:root.home-v2 .reel-scene.on { opacity: 1; }
+:root.home-v2 .reel-scene img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: var(--ox, 50%) var(--oy, 50%); animation: reel-push 9s ease-out both paused; filter: saturate(0.95) brightness(0.82); }
+:root.home-v2 .reel-scene.on img { animation-play-state: running; }
+:root.home-v2 .reel-frame.paused .reel-scene.on img { animation-play-state: paused; }
+@keyframes reel-push { from { transform: scale(1.02); } to { transform: scale(1.14) translate3d(var(--dx, -1.5%), var(--dy, -1%), 0); } }
+:root.home-v2 .reel-scene.cut img { object-fit: contain; padding: 7% 10%; filter: drop-shadow(0 20px 60px rgba(90, 130, 255, 0.35)); }
+:root.home-v2 .reel-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(130% 100% at 30% 55%, transparent 35%, rgba(0, 0, 0, 0.7)), linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 24%, transparent 52%, rgba(0, 0, 0, 0.85)); }
+:root.home-v2 .reel-shade::after {
+    content: ''; position: absolute; inset: -10%; opacity: 0.12; mix-blend-mode: overlay; animation: reel-grain 0.8s steps(4) infinite;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@keyframes reel-grain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -2%); } }
+:root.home-v2 .reel-frame.stopped .reel-shade::after, :root.home-v2 .reel-frame.paused .reel-shade::after { animation-play-state: paused; }
+:root.home-v2 .reel-pane { position: absolute; z-index: 3; left: clamp(0.9rem, 2.4vw, 2rem); bottom: 5.2rem; width: min(500px, calc(100% - 1.8rem)); padding: 1.2rem 1.4rem 1.35rem; }
+:root.home-v2 .reel-kicker { margin: 0 0 0.3rem; font-size: 0.85rem; letter-spacing: 0.06em; color: #a9c2ff; }
+:root.home-v2 .reel-title { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.08; letter-spacing: -0.02em; color: #fff; }
+:root.home-v2 .reel-line { margin: 0.55rem 0 1rem; font-size: 1.04rem; line-height: 1.45; color: #d6e0f7; }
+:root.home-v2 .reel-links { margin: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+:root.home-v2 .reel-links .pr-btn { min-height: 44px; padding: 0 1.15rem; font-size: 0.95rem; }
+:root.home-v2 .reel-pane.swap { animation: reel-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes reel-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+:root.home-v2 .reel-bar { position: absolute; z-index: 3; left: clamp(0.9rem, 2.4vw, 2rem); right: clamp(0.9rem, 2.4vw, 2rem); bottom: 1.1rem; display: flex; align-items: center; gap: 0.55rem; }
+:root.home-v2 .reel-bar .pr-ico { width: 40px; height: 40px; flex: none; }
+:root.home-v2 .reel-segs { flex: 1; display: flex; gap: 6px; margin: 0 0.6rem; }
+:root.home-v2 .reel-seg { flex: 1; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+:root.home-v2 .reel-seg::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.25); }
+:root.home-v2 .reel-seg i { position: absolute; left: 0; top: 12px; height: 4px; border-radius: 4px; background: #fff; width: 0; box-shadow: 0 0 10px rgba(255, 255, 255, 0.7); }
+:root.home-v2 .reel-seg.done i { width: 100%; }
+:root.home-v2 .reel-seg.now i { animation: reel-fill var(--dur, 7s) linear both; }
+:root.home-v2 .reel-frame.paused .reel-seg.now i { animation-play-state: paused; }
+@keyframes reel-fill { from { width: 0; } to { width: 100%; } }
+:root.home-v2 .reel-count { margin: 0; min-width: 3.4rem; text-align: right; font-size: 0.9rem; font-variant-numeric: tabular-nums; color: #cbd6ef; }
+:root.home-v2 .reel-play .i-play, :root.home-v2 .reel-frame.stopped .reel-play .i-pause { display: none; }
+:root.home-v2 .reel-frame.stopped .reel-play .i-play { display: block; }
+:root.home-v2 .reel-seg:focus-visible, :root.home-v2 .reel-links .pr-btn:focus-visible { outline: 2px solid #9fc2ff; outline-offset: 3px; }
+@media (max-width: 760px) {
+    :root.home-v2 .reel { padding-top: 4.2rem; }
+    :root.home-v2 .reel-frame { height: min(78vh, 640px); border-radius: 24px; }
+    :root.home-v2 .reel-pane { bottom: 4.6rem; padding: 1rem 1.1rem 1.1rem; }
+    :root.home-v2 .reel-line { font-size: 0.98rem; margin-bottom: 0.8rem; }
+    :root.home-v2 .reel-count { display: none; }
+    :root.home-v2 .reel-segs { margin: 0 0.3rem; gap: 4px; }
+    :root.home-v2 .reel-bar { gap: 0.35rem; right: 4rem; }
+    :root.home-v2 .reel-links .ghost { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .reel-scene { transition: none; } .reel-scene img, .reel-shade::after { animation: none; } .reel-pane.swap { animation: none; } }
+
+/* ---------- the orbit ---------- */
+.orb-track { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; margin: 0 0 1.1rem; color: var(--home-ink, #eef1fa); }
+.orb-track::before {
+    content: ''; position: absolute; left: 0; right: 0; top: calc(var(--base) * 0.675); height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(180, 205, 255, 0.55) 10%, rgba(180, 205, 255, 0.55) 90%, transparent);
+}
+.orb-stop {
+    --pl: calc(var(--base, 54px) * var(--k, 1));
+    position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0; border: 0; background: none;
+    font: inherit; color: inherit; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent;
+}
+.orb-track { --base: 54px; }
+.orb-planet {
+    display: block; width: var(--pl); height: var(--pl); margin: calc((var(--base) * 1.35 - var(--pl)) / 2) 0; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 33% 28%, var(--c3) 0, var(--c1) 46%, var(--c2) 100%);
+    box-shadow: inset -7px -9px 16px rgba(0, 0, 0, 0.6), 0 0 22px var(--glow);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+}
+.orb-planet.gas { background: repeating-linear-gradient(7deg, rgba(255, 255, 255, 0.16) 0 5px, transparent 5px 12px), radial-gradient(circle at 33% 28%, var(--c3) 0, var(--c1) 46%, var(--c2) 100%); }
+.orb-name { font-size: 0.84rem; font-weight: 700; letter-spacing: -0.005em; line-height: 1.1; }
+.orb-world { font-size: 0.7rem; opacity: 0.62; line-height: 1; }
+.orb-stop:hover .orb-planet, .orb-stop:focus-visible .orb-planet { transform: scale(1.14); box-shadow: inset -7px -9px 16px rgba(0, 0, 0, 0.6), 0 0 34px var(--glow); }
+.orb-stop:focus-visible { outline: none; }
+.orb-stop:focus-visible .orb-planet { outline: 2px solid #9fc2ff; outline-offset: 4px; }
+.orb-stop[aria-pressed="true"] .orb-planet { transform: scale(1.14); box-shadow: 0 0 0 2px #fff, inset -7px -9px 16px rgba(0, 0, 0, 0.6), 0 0 34px var(--glow); }
+.orb-stop[aria-pressed="true"] .orb-name { color: #fff; }
+
+/* in the hero: the track is the way in, so it leads the buttons */
+.orb-hero { max-width: 34rem; }
+:root[data-variant="orbit"] .hero-actions { flex-direction: column; align-items: stretch; }
+:root[data-variant="orbit"] .hero-actions > .btn:not(.home-explore-btn) { display: none; }
+:root[data-variant="orbit"] .hero-actions > .home-explore-btn { align-self: flex-start; }
+:root[data-variant="orbit"] .hero-actions { gap: 0.4rem; }
+
+/* out there: the same track, docked at the bottom, and the card beside the world */
+.orb-dock { --base: 38px; position: fixed; z-index: 4; left: 50%; bottom: max(0.9rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(540px, calc(100% - 1.4rem)); margin: 0; padding: 0.55rem 1.1rem 0.6rem;
+    border-radius: 24px; border: 1px solid var(--pr-glass-edge, rgba(190, 210, 255, 0.22)); background: rgba(10, 15, 32, 0.74); color: #eaf0ff; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45); }
+:root[data-liquid-glass] .orb-dock { backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); background: rgba(10, 15, 32, 0.5); }
+.orb-dock::before { top: calc(0.55rem + var(--base) * 0.675); left: 1.1rem; right: 1.1rem; }
+.orb-dock[hidden], .orb-card[hidden] { display: none; }
+.orb-dock .orb-world { display: none; }
+.orb-card {
+    position: fixed; z-index: 4; right: clamp(0.8rem, 2vw, 1.6rem); top: 84px; bottom: calc(1.4rem + 92px); width: min(420px, 34vw); min-width: 340px;
+    display: flex; flex-direction: column; padding: 0; overflow: hidden; border-top: 3px solid var(--world, rgba(190, 210, 255, 0.5));
+}
+.orb-scroll { flex: 1; min-height: 0; overflow: auto; padding: 1.3rem 1.4rem 1.6rem; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.4rem), transparent); }
+.orb-kind { margin: 0 0 0.25rem; font-size: 0.85rem; letter-spacing: 0.04em; color: #a9c2ff; }
+.orb-title { margin: 0; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1; letter-spacing: -0.03em; color: #fff; }
+.orb-line { margin: 0.6rem 0 1rem; font-size: 1rem; line-height: 1.45; color: #d6e0f7; }
+.orb-pages { list-style: none; margin: 0 0 1.1rem; padding: 0; display: grid; gap: 0.45rem; }
+.orb-page { display: grid; gap: 0.1rem; padding: 0.65rem 0.85rem; border-radius: 16px; text-decoration: none; color: #eaf0ff; border: 1px solid var(--pr-glass-edge, rgba(190, 210, 255, 0.22)); background: rgba(255, 255, 255, 0.06); transition: background 0.2s ease, border-color 0.2s ease; }
+.orb-page b { font-size: 1rem; }
+.orb-page span { font-size: 0.86rem; color: #bccaec; line-height: 1.35; }
+.orb-page:hover, .orb-page:focus-visible { background: rgba(120, 160, 255, 0.2); border-color: rgba(190, 210, 255, 0.5); outline: none; }
+.orb-world-box { padding: 0.9rem 0 0.9rem; border-top: 1px solid var(--pr-glass-edge, rgba(190, 210, 255, 0.22)); }
+.orb-world-name { margin: 0 0 0.3rem; font-size: 1.05rem; color: #fff; }
+.orb-world-note { margin: 0 0 0.4rem; font-size: 0.9rem; line-height: 1.45; color: #cdd8f2; }
+.orb-facts { margin: 0 0 0.6rem; font-size: 0.82rem; color: #9fb0d6; }
+.orb-here h4 { margin: 0 0 0.25rem; font-size: 0.82rem; color: #a9c2ff; letter-spacing: 0.03em; }
+.orb-here ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: 0.9rem; }
+.orb-here a { color: #cfe0ff; }
+.orb-here .none { color: #9fb0d6; }
+.orb-actions { display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.1rem 1rem; border-top: 1px solid var(--pr-glass-edge, rgba(190, 210, 255, 0.22)); }
+.orb-actions .pr-ico { width: 42px; height: 42px; }
+.orb-actions .orb-back { margin-left: auto; min-height: 42px; padding: 0 1.1rem; font-size: 0.92rem; }
+:root.orbit-on .home-label, :root.orbit-on .wsa-ai-launcher { display: none; }
+@media (max-width: 899px) {
+    /* a phone or a small tablet: the card is a sheet above the track, and the world stays in the space above it */
+    .orb-card { left: 0.7rem; right: 0.7rem; width: auto; min-width: 0; top: auto; bottom: calc(0.9rem + 82px); max-height: 40vh; border-radius: 22px; }
+    .orb-scroll { padding: 1rem 1.1rem 0.4rem; }
+    .orb-title { font-size: 1.7rem; }
+    .orb-line { margin-bottom: 0.7rem; font-size: 0.95rem; }
+    .orb-actions { padding: 0.55rem 0.9rem 0.75rem; }
+    .orb-dock { padding: 0.5rem 0.8rem 0.55rem; }
+    .orb-name { font-size: 0.74rem; }
+}
+@media (max-width: 899px) and (max-height: 640px) { .orb-card { max-height: 34vh; } }
+@media (prefers-reduced-motion: reduce) { .orb-planet { transition: none; } }
+:root.orbit-on .menu-fab, :root.orbit-on .menu-fab.visible { display: none !important; }
+/* the frame is always a dark screen; the name crosses its edge, so on the light sky its outline needs to read there too */
+:root.home-v2[data-theme="light"] .reel .pr-word { color: rgba(70, 105, 190, 0.16); -webkit-text-stroke-color: rgba(60, 95, 180, 0.75); }
+/* the panes are dark glass: over the light sky they stay dark enough to read */
+:root[data-theme="light"][data-liquid-glass] .orb-card, :root[data-theme="light"][data-liquid-glass] .orb-dock, :root[data-theme="light"][data-liquid-glass] .reel-pane { background: rgba(10, 15, 32, 0.88); }

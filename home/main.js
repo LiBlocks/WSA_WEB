@@ -553,4 +553,5 @@ function stopV2() {
 
 initSettings(home, prefs);
 if (window.WSADesign) window.WSADesign.onChange = v => home.useVersion(v);
-if (isV2()) startV2();
+// ?variant=reel or ?variant=orbit (experimental copy): a homepage proposal shapes the page before the universe starts
+if (isV2()) (/[?&]variant=/.test(location.search) ? import('./variants.js').then(m => m.applyVariant(home)).catch(e => console.warn(e)) : Promise.resolve()).then(startV2);
